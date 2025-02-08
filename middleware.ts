@@ -15,6 +15,6 @@ export const config = {
          * Feel free to modify this pattern to include more paths.
          */
         //                                                        👇🏻-> Exclude HomePage by using $ sign
-        '/((?!_next/static|_next/image|products/men|products/women|$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|products/men|products/women|products/details/|$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }
