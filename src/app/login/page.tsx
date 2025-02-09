@@ -1,10 +1,9 @@
 'use client';
-
 import { login, signup } from './actions';
 import { Button, Input, Form } from '@heroui/react';
 import { useState } from 'react';
 
-export const EyeSlashFilledIcon = (props: React.SVGProps<SVGSVGElement>) => {
+function EyeSlashFilledIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       aria-hidden="true"
@@ -38,9 +37,9 @@ export const EyeSlashFilledIcon = (props: React.SVGProps<SVGSVGElement>) => {
       />
     </svg>
   );
-};
+}
 
-export const EyeFilledIcon = (props: React.SVGProps<SVGSVGElement>) => {
+function EyeFilledIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       aria-hidden="true"
@@ -62,11 +61,10 @@ export const EyeFilledIcon = (props: React.SVGProps<SVGSVGElement>) => {
       />
     </svg>
   );
-};
+}
 
 export default function LoginPage() {
   const [isVisible, setIsVisible] = useState(false);
-
   const toggleVisibility = () => setIsVisible(!isVisible);
 
   return (
@@ -75,35 +73,29 @@ export default function LoginPage() {
         <h1 className="text-center text-xl">Sign or Sign up in to continue</h1>
       </div>
       <div className="w-full max-w-xs m-auto">
-        <Form className="" validationBehavior="native">
+        <Form validationBehavior="native">
           <Input
             isRequired
             isClearable
-            className="max-w-xs"
-            defaultValue="john@buymore.com"
             label="Email"
             placeholder="Enter your email"
             type="email"
             id="email"
             name="email"
             variant="bordered"
-            onClear={() => console.log('input cleared')}
           />
-
           <Input
             isRequired
-            className="max-w-xs mt-3"
             endContent={
               <button
                 aria-label="toggle password visibility"
-                className="focus:outline-none"
                 type="button"
                 onClick={toggleVisibility}
               >
                 {isVisible ? (
-                  <EyeSlashFilledIcon className="text-2xl text-default-400 pointer-events-none" />
+                  <EyeSlashFilledIcon className="text-2xl text-default-400" />
                 ) : (
-                  <EyeFilledIcon className="text-2xl text-default-400 pointer-events-none" />
+                  <EyeFilledIcon className="text-2xl text-default-400" />
                 )}
               </button>
             }
@@ -121,7 +113,6 @@ export default function LoginPage() {
             <div>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth={1.5}
                 stroke="currentColor"
@@ -137,7 +128,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               formAction={signup}
-              className="bg-gradient-to-tr from-pink-500 to-yellow-500 text-white shadow-lg"
+              className="bg-gradient-to-tr from-pink-500 to-yellow-500 text-white"
             >
               Sign up
             </Button>
