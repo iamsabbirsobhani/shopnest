@@ -11,7 +11,6 @@ export default function NavSignOutBtn() {
       console.error('Sign out error', error);
     } else {
       console.log('Sign out successful');
-      router.push('/');
       router.prefetch('/');
       window.location.reload();
     }
