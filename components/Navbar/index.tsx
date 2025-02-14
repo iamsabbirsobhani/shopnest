@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import NavSignOutBtn from './components/options/NavSignOutBtn';
+import AuthenticatedOptions from './components/options/AuthenticatedOptions';
 import { createClient } from '@/utils/supabase/server';
 
 export default async function Navbar() {
@@ -40,7 +40,7 @@ export default async function Navbar() {
 
         <ul className="flex w-fit items-center">
           {data?.user?.email ? (
-            <NavSignOutBtn />
+            <AuthenticatedOptions />
           ) : (
             <li className="m-2">
               <Link href="/login" className="flex w-fit items-center group">
