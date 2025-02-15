@@ -31,7 +31,11 @@ export default async function UserProfile() {
         <div className="w-80 m-auto">
           <div className="flex w-80 justify-between bg-gray-100 p-3">
             <h1 className="cursor-default">E-mail address</h1>
-            <Link href="/user/profile/edit/email">
+            <Link
+              href="/user/profile/"
+              className="cursor-not-allowed"
+              aria-disabled
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
