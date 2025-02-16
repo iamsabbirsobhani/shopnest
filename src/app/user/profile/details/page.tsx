@@ -32,7 +32,7 @@ export default async function UserProfile() {
           <div className="flex w-80 justify-between bg-gray-100 p-3">
             <h1 className="cursor-default">E-mail address</h1>
             <Link
-              href="/user/profile/"
+              href="/user/profile/details"
               className="cursor-not-allowed"
               aria-disabled
             >
@@ -62,7 +62,7 @@ export default async function UserProfile() {
         <div className="w-80 m-auto mt-5">
           <div className="flex w-80 justify-between bg-gray-100 p-3">
             <h1 className="cursor-default">Billing Address</h1>
-            <Link href="/user/profile/edit/address">
+            <Link href="/user/profile/edit/billing-address">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"

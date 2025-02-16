@@ -44,7 +44,10 @@ export default function AuthenticatedOptions() {
         </button>
       </li>
       <li className="m-2">
-        <Link href="/user/profile" className="flex w-fit items-center group">
+        <Link
+          href="/user/profile/details"
+          className="flex w-fit items-center group"
+        >
           <button className="flex w-fit items-center group">
             <svg
               xmlns="http://www.w3.org/2000/svg"
