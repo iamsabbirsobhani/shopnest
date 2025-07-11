@@ -62,6 +62,44 @@ export default function ProductImageViewer({
     setLoadingStates((prev) => ({ ...prev, [imageId]: false }));
   };
 
+  const [magnifier, setMagnifier] = useState<{
+    show: boolean;
+    x: number;
+    y: number;
+    imageSrc: string;
+    mouseX: number;
+    mouseY: number;
+  }>({ show: false, x: 0, y: 0, imageSrc: '', mouseX: 0, mouseY: 0 });
+
+  const handleMouseMove = (
+    e: React.MouseEvent<HTMLDivElement>,
+    imageSrc: string,
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+    setMagnifier({
+      show: true,
+      x,
+      y,
+      imageSrc,
+      mouseX: e.clientX,
+      mouseY: e.clientY,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setMagnifier({
+      show: false,
+      x: 0,
+      y: 0,
+      imageSrc: '',
+      mouseX: 0,
+      mouseY: 0,
+    });
+  };
+
   return (
     <div className="flex flex-col lg:flex-row gap-4 w-full">
       {/* Thumbnail Images */}
@@ -107,8 +145,10 @@ export default function ProductImageViewer({
           {images.map(({ id, url }) => (
             <SwiperSlide key={id}>
               <div
-                className="relative w-full"
+                className="relative w-full cursor-crosshair"
                 style={{ paddingBottom: '100%' }}
+                onMouseMove={(e) => handleMouseMove(e, url)}
+                onMouseLeave={handleMouseLeave}
               >
                 {loadingStates[id] !== false && (
                   <Skeleton className="absolute inset-0 rounded" />
@@ -178,6 +218,26 @@ export default function ProductImageViewer({
             </button>
           </>
         )}
+      </div>
+
+      {/* Magnifier */}
+      <div
+        className={`fixed w-80 h-80 border-2 border-gray-300 bg-white shadow-2xl rounded-lg overflow-hidden z-50 pointer-events-none ${
+          magnifier.show ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{
+          left: magnifier.show ? `${magnifier.mouseX - 160}px` : '0px',
+          top: magnifier.show ? `${magnifier.mouseY - 160}px` : '0px',
+        }}
+      >
+        <div
+          className="w-full h-full bg-cover bg-no-repeat"
+          style={{
+            backgroundImage: `url(${magnifier.imageSrc})`,
+            backgroundPosition: `${magnifier.x}% ${magnifier.y}%`,
+            backgroundSize: '400%',
+          }}
+        />
       </div>
     </div>
   );
