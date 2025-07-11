@@ -12,9 +12,10 @@ export const config = {
          * - _next/static (static files)
          * - _next/image (image optimization files)
          * - favicon.ico (favicon file)
+         * - products/ (product pages)
+         * - product/details/ (product detail pages)
          * Feel free to modify this pattern to include more paths.
          */
-        //                                                        👇🏻-> Exclude HomePage by using $ sign
-        '/((?!_next/static|_next/image|products/men|products/women|products/details/|$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|products/|product/details/|$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     domains: ["res.cloudinary.com"],
+    // quality: 100,
+    formats: ['image/webp', 'image/avif'],
   },
 };
 

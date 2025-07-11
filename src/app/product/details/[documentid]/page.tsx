@@ -47,15 +47,17 @@ export async function generateMetadata(
 }
 
 const getProduct = async (documentId: string) => {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
   const res = await fetch(
-    `https://apistorehub.azurewebsites.net/api/products?filters[documentId][$eq]=${documentId}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
+    `${baseUrl}/api/products?filters[documentId][$eq]=${documentId}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
   );
   const product = await res.json();
   return product;
 };
 const getInventories = async (documentId: string) => {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
   const res = await fetch(
-    `https://apistorehub.azurewebsites.net/api/inventories?filters[product][documentId][$eq]=${documentId}&populate=*`,
+    `${baseUrl}/api/inventories?filters[product][documentId][$eq]=${documentId}&populate=*`,
   );
   const product = await res.json();
   return product;
@@ -73,7 +75,7 @@ export default async function ProductDetails({ params }: Props) {
   //   ProductImage: product.data[0].productImages[0].formats.small.url,
   // });
   return (
-    <div className="max-w-7xl m-auto mt-[5vh]">
+    <div className="max-w-6xl mx-auto mt-[5vh] px-4 sm:px-6 lg:px-8">
       <div className="mb-[2vh] mt-[2vh]">
         <Breadcrumbs aria-label="breadcrumbs">
           <Link color="primary" href="/">
@@ -112,13 +114,13 @@ export default async function ProductDetails({ params }: Props) {
           ))}
         </Breadcrumbs>
       </div>
-      <div className="grid grid-cols-2 content-center gap-10">
-        <section className="">
-          <div className="max-w-lg relative ml-auto mr-3">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
+        <section className="lg:w-2/3">
+          <div className="relative">
             <ProductImageViewer product={product.data} />
           </div>
         </section>
-        <section className="max-w-80">
+        <section className="w-full lg:w-1/3 lg:max-w-80">
           <h1 className="text-gray-700 font-light text-base">
             {product.data[0].productName}
           </h1>
@@ -147,11 +149,11 @@ export default async function ProductDetails({ params }: Props) {
               ),
             )}
           </Select>
-          <div className="mt-5 flex items-center justify-between">
-            <button className="uppercase bg-green-700 p-2 text-gray-50 px-3 w-60">
+          <div className="mt-5 flex items-center justify-between gap-4">
+            <button className="uppercase bg-green-700 p-2 text-gray-50 px-3 flex-1 lg:w-60">
               Add to bag
             </button>
-            <div className="bg-gray-200 w-10 h-10 rounded-full flex items-center justify-center mr-3 group cursor-pointer">
+            <div className="bg-gray-200 w-10 h-10 rounded-full flex items-center justify-center group cursor-pointer flex-shrink-0">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"

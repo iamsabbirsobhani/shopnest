@@ -33,7 +33,7 @@ export default async function RelatedProducts({
           }) =>
             product.documentId !== id ? (
               <MuiLink
-                href={`/products/details/${product.documentId}`}
+                href={`/product/details/${product.documentId}`}
                 key={product.id}
               >
                 <ProductCard

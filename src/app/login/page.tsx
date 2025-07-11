@@ -107,7 +107,12 @@ export default function LoginPage() {
             variant="bordered"
           />
           <div className="flex justify-between w-full items-center mt-3">
-            <Button formAction={login} color="primary" type="submit">
+            <Button
+              formAction={login}
+              color="primary"
+              type="submit"
+              data-testid="login-button"
+            >
               Login
             </Button>
             <div>

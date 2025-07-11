@@ -6,10 +6,12 @@ import Breadcrumbs from '@mui/joy/Breadcrumbs';
 import Typography from '@mui/joy/Typography';
 import HomeIcon from '@mui/icons-material/Home';
 
+const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+
 const getProducts = async (gender: string) => {
   try {
     const response = await fetch(
-      `https://apistorehub.azurewebsites.net/api/products?populate=productImages&filters[product_gender][GenderName][$eq]=${gender}&filters[product_gender][GenderName][$eq]=Unisex&populate=product_gender`,
+      `${baseUrl}/api/products?populate=productImages&filters[product_gender][GenderName][$eq]=${gender}&filters[product_gender][GenderName][$eq]=Unisex&populate=product_gender`,
       { cache: 'no-store' }, // Use `no-store` for dynamic data
     );
     const data = await response.json();
@@ -54,7 +56,7 @@ export default async function ProductContainer({ gender }: { gender: string }) {
             productImages: ProductImage[];
           }) => (
             <MuiLink
-              href={`/products/details/${product.documentId}`}
+              href={`/product/details/${product.documentId}`}
               key={product.id}
             >
               <ProductCard

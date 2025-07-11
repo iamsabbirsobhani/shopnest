@@ -19,10 +19,17 @@ interface Product {
   productImages: {
     id: string;
     formats: {
-      small: {
+      small?: {
+        url: string;
+      };
+      medium?: {
+        url: string;
+      };
+      thumbnail?: {
         url: string;
       };
     };
+    url: string; // Original image URL
   }[];
   productName: string;
 }
@@ -44,97 +51,108 @@ export default function ProductImageViewer({
   const images = currentProduct?.productImages || [];
 
   return (
-    <div className="relative">
-      <Swiper
-        // Add any modules you need:
-        modules={[Navigation, Pagination, Scrollbar, A11y, Zoom]}
-        spaceBetween={50}
-        slidesPerView={1}
-        zoom
-        // Save the Swiper instance once it's initialized:
-        onSwiper={(swiper) => setSwiperInstance(swiper)}
-        onSlideChange={(swiper) => setSwiperInstance(swiper)}
-      >
-        {images.map(({ id, formats }) => (
-          <SwiperSlide key={id}>
+    <div className="flex flex-col lg:flex-row gap-4 w-full">
+      {/* Thumbnail Images */}
+      <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-hidden">
+        {images.map(({ id, formats, url }) => (
+          <div key={id} className="flex-shrink-0">
             <Image
-              src={formats.small.url}
+              src={formats.medium?.url || formats.small?.url || url}
               alt={currentProduct?.productName || 'Product Image'}
-              width={600}
-              height={500}
-              // If you'd like to prioritize loading the first image (to reduce flicker):
+              width={80}
+              height={80}
+              quality={95}
+              className="w-20 h-20 rounded cursor-pointer border-2 border-transparent hover:border-green-500"
+              style={{
+                objectFit: 'cover',
+                minWidth: '80px',
+                minHeight: '80px',
+              }}
               priority
             />
-          </SwiperSlide>
+          </div>
         ))}
-      </Swiper>
+      </div>
 
-      {/* Prev/Next buttons, positioned absolutely in the middle left/right */}
-      {swiperInstance && (
-        <>
-          <button
-            className="
-              absolute
-              left-2
-              top-1/2
-              -translate-y-1/2
-              z-10
- text-green-500
-              p-2
-              px-3
-              rounded
-              hover:text-green-800
-            "
-            onClick={() => swiperInstance.slidePrev()}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15.75 19.5 8.25 12l7.5-7.5"
-              />
-            </svg>
-          </button>
-          <button
-            className="
-              absolute
-              right-2
-              top-1/2
-              -translate-y-1/2
-              z-10
+      {/* Main Image Carousel */}
+      <div className="flex-1 min-w-0 relative">
+        <Swiper
+          modules={[Navigation, Pagination, Scrollbar, A11y, Zoom]}
+          spaceBetween={20}
+          slidesPerView={1}
+          zoom
+          className="w-full"
+          onSwiper={(swiper) => setSwiperInstance(swiper)}
+          onSlideChange={(swiper) => setSwiperInstance(swiper)}
+        >
+          {images.map(({ id, url }) => (
+            <SwiperSlide key={id}>
+              <div
+                className="relative w-full"
+                style={{ paddingBottom: '100%' }}
+              >
+                <Image
+                  src={url} // Use original URL for highest quality
+                  alt={currentProduct?.productName || 'Product Image'}
+                  fill
+                  quality={100}
+                  className="rounded"
+                  style={{
+                    objectFit: 'contain',
+                    objectPosition: 'center',
+                  }}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority
+                />
+              </div>
+            </SwiperSlide>
+          ))}
+        </Swiper>
 
-              text-green-500
-              p-2
-              px-3
-              rounded
-              hover:text-green-800
-            "
-            onClick={() => swiperInstance.slideNext()}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-6"
+        {/* Navigation arrows inside the slider */}
+        {swiperInstance && (
+          <>
+            <button
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg transition-all duration-200 hover:scale-110"
+              onClick={() => swiperInstance.slidePrev()}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m8.25 4.5 7.5 7.5-7.5 7.5"
-              />
-            </svg>
-          </button>
-        </>
-      )}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+                stroke="currentColor"
+                className="w-5 h-5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.75 19.5 8.25 12l7.5-7.5"
+                />
+              </svg>
+            </button>
+            <button
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white text-gray-800 p-2 rounded-full shadow-lg transition-all duration-200 hover:scale-110"
+              onClick={() => swiperInstance.slideNext()}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2}
+                stroke="currentColor"
+                className="w-5 h-5"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m8.25 4.5 7.5 7.5-7.5 7.5"
+                />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
