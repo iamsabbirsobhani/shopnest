@@ -13,6 +13,7 @@ import 'swiper/css/pagination';
 import 'swiper/css/zoom';
 
 import Image from 'next/image';
+import { Skeleton } from '@heroui/react';
 
 // Define the product interface:
 interface Product {
@@ -45,29 +46,47 @@ export default function ProductImageViewer({
 }: ProductImageViewerProps) {
   // Store the Swiper instance in state to use it outside <Swiper> (e.g., in Prev/Next buttons):
   const [swiperInstance, setSwiperInstance] = useState<SwiperCore | null>(null);
+  const [loadingStates, setLoadingStates] = useState<{
+    [key: string]: boolean;
+  }>({});
 
   // Optional: Destructure the product array for simpler usage:
   const currentProduct = product?.[0];
   const images = currentProduct?.productImages || [];
+
+  const handleImageLoad = (imageId: string) => {
+    setLoadingStates((prev) => ({ ...prev, [imageId]: false }));
+  };
+
+  const handleImageError = (imageId: string) => {
+    setLoadingStates((prev) => ({ ...prev, [imageId]: false }));
+  };
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 w-full">
       {/* Thumbnail Images */}
       <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-hidden">
         {images.map(({ id, formats, url }) => (
-          <div key={id} className="flex-shrink-0">
+          <div key={id} className="flex-shrink-0 relative">
+            {loadingStates[id] !== false && (
+              <Skeleton className="w-20 h-20 rounded" />
+            )}
             <Image
               src={formats.medium?.url || formats.small?.url || url}
               alt={currentProduct?.productName || 'Product Image'}
               width={80}
               height={80}
               quality={95}
-              className="w-20 h-20 rounded cursor-pointer border-2 border-transparent hover:border-green-500"
+              className={`w-20 h-20 rounded cursor-pointer border-2 border-transparent hover:border-green-500 ${
+                loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'
+              }`}
               style={{
                 objectFit: 'cover',
                 minWidth: '80px',
                 minHeight: '80px',
               }}
+              onLoad={() => handleImageLoad(id)}
+              onError={() => handleImageError(id)}
               priority
             />
           </div>
@@ -91,16 +110,23 @@ export default function ProductImageViewer({
                 className="relative w-full"
                 style={{ paddingBottom: '100%' }}
               >
+                {loadingStates[id] !== false && (
+                  <Skeleton className="absolute inset-0 rounded" />
+                )}
                 <Image
                   src={url} // Use original URL for highest quality
                   alt={currentProduct?.productName || 'Product Image'}
                   fill
                   quality={100}
-                  className="rounded"
+                  className={`rounded transition-opacity duration-300 ${
+                    loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'
+                  }`}
                   style={{
                     objectFit: 'contain',
                     objectPosition: 'center',
                   }}
+                  onLoad={() => handleImageLoad(id)}
+                  onError={() => handleImageError(id)}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   priority
                 />
