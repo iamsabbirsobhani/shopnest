@@ -1,20 +1,36 @@
 import { ProductImage } from '@/types';
 import ProductCard from '../ProductCard';
-// import Link from 'next/link';
 import MuiLink from '@mui/joy/Link';
 import Breadcrumbs from '@mui/joy/Breadcrumbs';
 import Typography from '@mui/joy/Typography';
 import HomeIcon from '@mui/icons-material/Home';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 
-const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+const baseUrl =
+  process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
 
-const getProducts = async (gender: string) => {
+const getProducts = async (gender: string, category?: string) => {
   try {
-    const response = await fetch(
-      `${baseUrl}/api/products?populate=productImages&filters[product_gender][GenderName][$eq]=${gender}&filters[product_gender][GenderName][$eq]=Unisex&populate=product_gender`,
-      { cache: 'no-store' }, // Use `no-store` for dynamic data
-    );
+    let url = `${baseUrl}/api/products?populate=productImages&populate=product_gender&populate=product_type`;
+
+    // Add gender filter
+    if (gender === 'Male' || gender === 'Female') {
+      url += `&filters[product_gender][GenderName][$eq]=${gender}`;
+    } else {
+      // For Unisex, include both Male and Female
+      url += `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Female`;
+    }
+
+    // Add category filter if provided
+    if (category) {
+      url += `&filters[product_type][productTypeName][$eqi]=${category}`;
+    }
+
+    console.log('API URL:', url); // Debug log
+
+    const response = await fetch(url, { cache: 'no-store' });
     const data = await response.json();
+    console.log('API Response:', data); // Debug log
     return data;
   } catch (error) {
     console.error('Error fetching products:', error);
@@ -22,32 +38,137 @@ const getProducts = async (gender: string) => {
   }
 };
 
-export default async function ProductContainer({ gender }: { gender: string }) {
-  const products = await getProducts(gender);
-  // console.log({ products: products.data });
+// Get all categories
+const getCategories = async () => {
+  try {
+    const url = `${baseUrl}/api/product-types?populate=*`;
+
+    console.log('Categories API URL:', url); // Debug log
+
+    const response = await fetch(url, { cache: 'no-store' });
+    const data = await response.json();
+    console.log('Categories API Response:', data); // Debug log
+    return data;
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    return { data: [] };
+  }
+};
+
+interface ProductContainerProps {
+  gender: string;
+  category?: string;
+  showCategoryFilter?: boolean;
+}
+
+export default async function ProductContainer({
+  gender,
+  category,
+  showCategoryFilter = false,
+}: ProductContainerProps) {
+  const products = await getProducts(gender, category);
+  const categories = await getCategories();
+
+  const genderDisplay =
+    gender === 'Female' ? 'Women' : gender === 'Male' ? 'Men' : 'Unisex';
+  const genderSlug =
+    gender === 'Female' ? 'women' : gender === 'Male' ? 'men' : 'unisex';
+
   return (
-    <div className="max-w-7xl m-auto mt-[3vh]">
-      <div className="mb-[2vh] mt-[2vh]">
-        <Breadcrumbs aria-label="breadcrumbs">
-          <MuiLink color="primary" href="/">
-            <div className="text-sm flex items-center text-gray-600">
-              <HomeIcon fontSize="small" className="w-4 h-4" sx={{ mr: 0.5 }} />
+    <div className="max-w-7xl mx-auto mt-[3vh] px-4 sm:px-6 lg:px-8">
+      {/* Enhanced Breadcrumbs */}
+      <div className="mb-6 mt-4">
+        <Breadcrumbs
+          aria-label="breadcrumbs"
+          separator={<ChevronRightIcon fontSize="small" />}
+          sx={{
+            '--Breadcrumbs-gap': '8px',
+            '--Breadcrumbs-separatorColor': '#9CA3AF',
+          }}
+        >
+          <MuiLink
+            color="primary"
+            href="/"
+            className="hover:text-green-600 transition-colors duration-200"
+          >
+            <div className="text-sm flex items-center text-gray-600 hover:text-green-600">
+              <HomeIcon fontSize="small" className="w-4 h-4 mr-1" />
               Buy More
             </div>
           </MuiLink>
-          {[gender === 'Female' ? 'Women' : 'Men'].map((item: string) => (
-            <MuiLink key={item} color="neutral" href="#">
-              <p className="text-sm text-gray-600">{item}</p>
+
+          <MuiLink
+            color="primary"
+            href={`/products/${genderSlug}`}
+            className="hover:text-green-600 transition-colors duration-200"
+          >
+            <span className="text-sm text-gray-600 hover:text-green-600">
+              {genderDisplay}
+            </span>
+          </MuiLink>
+
+          {category && (
+            <MuiLink
+              color="primary"
+              href={`/products/${genderSlug}/${category.toLowerCase()}`}
+              className="hover:text-green-600 transition-colors duration-200"
+            >
+              <span className="text-sm text-gray-600 hover:text-green-600 capitalize">
+                {category}
+              </span>
             </MuiLink>
-          ))}
-          <Typography>
-            <span className="text-sm font-semibold text-red-500">Buy More</span>{' '}
-            Products
-          </Typography>
+          )}
+
+          {!category && (
+            <Typography>
+              <span className="text-sm font-medium text-gray-900">
+                All Products
+              </span>
+            </Typography>
+          )}
         </Breadcrumbs>
       </div>
-      <div className="grid grid-cols-5 gap-5 text-gray-600">
-        {products.data.map(
+
+      {/* Category Filter Section */}
+      {showCategoryFilter && (
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            Categories
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <MuiLink
+              href={`/products/${genderSlug}`}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                !category
+                  ? 'bg-green-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              All
+            </MuiLink>
+            {categories.data?.map(
+              (cat: { id: string; productTypeName: string }) => (
+                <MuiLink
+                  key={cat.id}
+                  href={`/products/${genderSlug}/${cat.productTypeName.toLowerCase()}`}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                    category?.toLowerCase() ===
+                    cat.productTypeName.toLowerCase()
+                      ? 'bg-green-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {cat.productTypeName}
+                </MuiLink>
+              ),
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Products Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
+        {products.data?.map(
           (product: {
             id: string;
             documentId: string;
@@ -58,6 +179,7 @@ export default async function ProductContainer({ gender }: { gender: string }) {
             <MuiLink
               href={`/product/details/${product.documentId}`}
               key={product.id}
+              className="group"
             >
               <ProductCard
                 key={product.id}
@@ -69,6 +191,18 @@ export default async function ProductContainer({ gender }: { gender: string }) {
           ),
         )}
       </div>
+
+      {/* No Products Message */}
+      {(!products.data || products.data.length === 0) && (
+        <div className="text-center py-12">
+          <div className="text-gray-500 text-lg mb-2">No products found</div>
+          <p className="text-gray-400 text-sm">
+            {category
+              ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
+              : `No products available for ${genderDisplay.toLowerCase()}`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

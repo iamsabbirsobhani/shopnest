@@ -7,8 +7,9 @@ import Option from '@mui/joy/Option';
 import ProductImageViewer from '@/components/ProductImageViewer';
 import Breadcrumbs from '@mui/joy/Breadcrumbs';
 import Link from '@mui/joy/Link';
-// import Typography from '@mui/joy/Typography';
+import Typography from '@mui/joy/Typography';
 import HomeIcon from '@mui/icons-material/Home';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import RelatedProducts from '@/components/RelatedProducts';
 import type { Metadata, ResolvingMetadata } from 'next';
 
@@ -47,7 +48,8 @@ export async function generateMetadata(
 }
 
 const getProduct = async (documentId: string) => {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  const baseUrl =
+    process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
   const res = await fetch(
     `${baseUrl}/api/products?filters[documentId][$eq]=${documentId}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
   );
@@ -55,7 +57,8 @@ const getProduct = async (documentId: string) => {
   return product;
 };
 const getInventories = async (documentId: string) => {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  const baseUrl =
+    process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
   const res = await fetch(
     `${baseUrl}/api/inventories?filters[product][documentId][$eq]=${documentId}&populate=*`,
   );
@@ -76,14 +79,26 @@ export default async function ProductDetails({ params }: Props) {
   // });
   return (
     <div className="max-w-6xl mx-auto mt-[5vh] px-4 sm:px-6 lg:px-8">
-      <div className="mb-[2vh] mt-[2vh]">
-        <Breadcrumbs aria-label="breadcrumbs">
-          <Link color="primary" href="/">
-            <div className="text-sm flex items-center text-gray-600">
-              <HomeIcon fontSize="small" className="w-4 h-4" sx={{ mr: 0.5 }} />
+      <div className="mb-6 mt-4">
+        <Breadcrumbs
+          aria-label="breadcrumbs"
+          separator={<ChevronRightIcon fontSize="small" />}
+          sx={{
+            '--Breadcrumbs-gap': '8px',
+            '--Breadcrumbs-separatorColor': '#9CA3AF',
+          }}
+        >
+          <Link
+            color="primary"
+            href="/"
+            className="hover:text-green-600 transition-colors duration-200"
+          >
+            <div className="text-sm flex items-center text-gray-600 hover:text-green-600">
+              <HomeIcon fontSize="small" className="w-4 h-4 mr-1" />
               Buy More
             </div>
           </Link>
+
           <Link
             color="primary"
             href={
@@ -91,27 +106,37 @@ export default async function ProductDetails({ params }: Props) {
                 ? '/products/women'
                 : '/products/men'
             }
+            className="hover:text-green-600 transition-colors duration-200"
           >
-            <p className="text-sm text-gray-600">
+            <span className="text-sm text-gray-600 hover:text-green-600">
               {product && product.data[0].product_gender.GenderName === 'Female'
                 ? 'Women'
                 : product.data[0].product_gender.GenderName === 'Male'
                 ? 'Men'
                 : product.data[0].product_gender.GenderName}
-            </p>
+            </span>
           </Link>
-          <Link color="primary" href="#">
-            <p className="text-sm text-gray-600">
+
+          <Link
+            color="primary"
+            href={`/products/${
+              product && product.data[0].product_gender.GenderName === 'Female'
+                ? 'women'
+                : 'men'
+            }/${product.data[0].product_type.productTypeName.toLowerCase()}`}
+            className="hover:text-green-600 transition-colors duration-200"
+          >
+            <span className="text-sm text-gray-600 hover:text-green-600 capitalize">
               {product.data[0].product_type.productTypeName}
-            </p>
+            </span>
           </Link>
-          {[product.data[0].productName].map((item: string) => (
-            <Link key={item} color="neutral" href="#">
-              <p className="break-words text-sm">
-                {item.slice(0, 60)} {item.length > 60 ? '...' : ''}
-              </p>
-            </Link>
-          ))}
+
+          <Typography>
+            <span className="text-sm font-medium text-gray-900 break-words">
+              {product.data[0].productName.slice(0, 60)}{' '}
+              {product.data[0].productName.length > 60 ? '...' : ''}
+            </span>
+          </Typography>
         </Breadcrumbs>
       </div>
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
