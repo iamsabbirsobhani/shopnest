@@ -1,6 +1,5 @@
 import { ProductImage } from '@/types';
 import ProductCard from '../ProductCard';
-import MuiLink from '@mui/joy/Link';
 
 const getProduct = async (type: string, gender: string) => {
   const res = await fetch(
@@ -32,17 +31,13 @@ export default async function RelatedProducts({
             productImages: ProductImage[];
           }) =>
             product.documentId !== id ? (
-              <MuiLink
-                href={`/product/details/${product.documentId}`}
+              <ProductCard
                 key={product.id}
-              >
-                <ProductCard
-                  key={product.id}
-                  imgUrl={product.productImages[1]?.formats?.small?.url || ''}
-                  title={product.productName}
-                  price={product.productPrice}
-                />
-              </MuiLink>
+                imgUrl={product.productImages[1]?.formats?.small?.url || ''}
+                title={product.productName}
+                price={product.productPrice}
+                documentId={product.documentId}
+              />
             ) : null,
         )
       ) : (

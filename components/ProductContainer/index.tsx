@@ -176,18 +176,13 @@ export default async function ProductContainer({
             productPrice: number;
             productImages: ProductImage[];
           }) => (
-            <MuiLink
-              href={`/product/details/${product.documentId}`}
+            <ProductCard
               key={product.id}
-              className="group"
-            >
-              <ProductCard
-                key={product.id}
-                imgUrl={product.productImages[1]?.formats?.small?.url || ''}
-                title={product.productName}
-                price={product.productPrice}
-              />
-            </MuiLink>
+              imgUrl={product.productImages[1]?.formats?.small?.url || ''}
+              title={product.productName}
+              price={product.productPrice}
+              documentId={product.documentId}
+            />
           ),
         )}
       </div>
