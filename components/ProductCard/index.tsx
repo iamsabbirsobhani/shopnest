@@ -11,11 +11,13 @@ export default function ProductCard({
   title,
   price,
   documentId,
+  allImages = [],
 }: {
   imgUrl: string;
   title: string;
   price: number;
   documentId: string;
+  allImages?: string[];
 }) {
   const [imageLoading, setImageLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
@@ -180,6 +182,7 @@ export default function ProductCard({
         imgUrl={imgUrl}
         title={title}
         price={price}
+        allImages={allImages}
       />
     </>
   );

@@ -37,6 +37,9 @@ export default async function RelatedProducts({
                 title={product.productName}
                 price={product.productPrice}
                 documentId={product.documentId}
+                allImages={product.productImages.map(
+                  (img: ProductImage) => img.url,
+                )}
               />
             ) : null,
         )

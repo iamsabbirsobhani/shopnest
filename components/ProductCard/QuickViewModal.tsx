@@ -1,0 +1,362 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+
+interface QuickViewModalProps {
+  open: boolean;
+  onClose: () => void;
+  imgUrl: string;
+  title: string;
+  price: number;
+  allImages?: string[]; // Array of all product images
+}
+
+export default function QuickViewModal({
+  open,
+  onClose,
+  imgUrl,
+  title,
+  price,
+  allImages = [],
+}: QuickViewModalProps) {
+  const modalRef = useRef<HTMLDivElement>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageLoading, setImageLoading] = useState(true);
+  const [thumbnailLoading, setThumbnailLoading] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const [magnifier, setMagnifier] = useState<{
+    show: boolean;
+    x: number;
+    y: number;
+    imageRect: {
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    } | null;
+  }>({
+    show: false,
+    x: 0,
+    y: 0,
+    imageRect: null,
+  });
+
+  // Use allImages if provided, otherwise use single imgUrl
+  const images = allImages.length > 0 ? allImages : [imgUrl];
+  const currentImage = images[currentImageIndex];
+
+  // Close on ESC
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
+  // Focus trap
+  useEffect(() => {
+    if (open && modalRef.current) {
+      modalRef.current.focus();
+    }
+  }, [open]);
+
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [open]);
+
+  // Reset image index and loading states when modal opens
+  useEffect(() => {
+    if (open) {
+      setCurrentImageIndex(0);
+      setImageLoading(true);
+      // Initialize all thumbnails as loading
+      const initialThumbnailLoading: { [key: number]: boolean } = {};
+      images.forEach((_, index) => {
+        initialThumbnailLoading[index] = true;
+      });
+      setThumbnailLoading(initialThumbnailLoading);
+    }
+  }, [open, images]);
+
+  // Reset loading state when image changes
+  useEffect(() => {
+    setImageLoading(true);
+  }, [currentImageIndex]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
+
+    // Check if mouse is within the image bounds (with 40px margin for rectangle)
+    const isWithinImage =
+      mouseX >= rect.left + 40 &&
+      mouseX <= rect.right - 40 &&
+      mouseY >= rect.top + 40 &&
+      mouseY <= rect.bottom - 40;
+
+    if (isWithinImage) {
+      // Calculate the position within the image (0-100%) for the rectangle center
+      const x = ((mouseX - rect.left) / rect.width) * 100;
+      const y = ((mouseY - rect.top) / rect.height) * 100;
+
+      setMagnifier({
+        show: true,
+        x,
+        y,
+        imageRect: {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        },
+      });
+    } else {
+      setMagnifier((prev) => ({ ...prev, show: false }));
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setMagnifier((prev) => ({ ...prev, show: false }));
+  };
+
+  const handleImageChange = (index: number) => {
+    setCurrentImageIndex(index);
+    setImageLoading(true);
+  };
+
+  const handleImageLoad = () => {
+    setImageLoading(false);
+  };
+
+  const handleThumbnailLoad = (index: number) => {
+    setThumbnailLoading((prev) => ({ ...prev, [index]: false }));
+  };
+
+  const handleThumbnailClick = (index: number) => {
+    handleImageChange(index);
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-all">
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="relative bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-2 sm:mx-0 animate-fadeIn overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+      >
+        {/* Close button */}
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white text-gray-600 hover:text-gray-900 transition-colors z-20"
+          aria-label="Close quick view"
+        >
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+
+        {/* Modal content */}
+        <div className="flex flex-col lg:flex-row">
+          {/* Image Section */}
+          <div className="w-full lg:w-2/3 p-4 sm:p-6">
+            <div className="space-y-4">
+              {/* Main Image with Zoom */}
+              <div className="relative">
+                <div
+                  className="relative w-full aspect-square max-h-[500px] rounded-lg overflow-hidden bg-gray-50 cursor-crosshair"
+                  onMouseMove={handleMouseMove}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  {/* Skeleton Loading for Main Image */}
+                  {imageLoading && (
+                    <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg">
+                      <div className="flex items-center justify-center h-full">
+                        <div className="w-16 h-16 border-4 border-gray-300 border-t-green-600 rounded-full animate-spin"></div>
+                      </div>
+                    </div>
+                  )}
+
+                  <Image
+                    src={currentImage}
+                    alt={`${title} - Image ${currentImageIndex + 1}`}
+                    fill
+                    className={`object-contain transition-opacity duration-300 ${
+                      imageLoading ? 'opacity-0' : 'opacity-100'
+                    }`}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    priority={false}
+                    onLoad={handleImageLoad}
+                  />
+                </div>
+
+                {/* Dotted Rectangle Overlay */}
+                {magnifier.show && !imageLoading && (
+                  <div
+                    className="fixed border-2 border-dashed border-blue-500 bg-blue-500 bg-opacity-10 pointer-events-none z-30"
+                    style={{
+                      left: `${
+                        magnifier.imageRect!.left +
+                        (magnifier.x / 100) * magnifier.imageRect!.width -
+                        40
+                      }px`,
+                      top: `${
+                        magnifier.imageRect!.top +
+                        (magnifier.y / 100) * magnifier.imageRect!.height -
+                        40
+                      }px`,
+                      width: '80px',
+                      height: '80px',
+                    }}
+                  />
+                )}
+
+                {/* Magnifier Window */}
+                {magnifier.show && magnifier.imageRect && !imageLoading && (
+                  <div
+                    className="fixed w-[300px] h-[300px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-40 pointer-events-none"
+                    style={{
+                      left: (() => {
+                        const rightEdge =
+                          magnifier.imageRect!.left +
+                          magnifier.imageRect!.width +
+                          20;
+                        const windowWidth = window.innerWidth;
+                        const magnifierWidth = 300;
+
+                        if (rightEdge + magnifierWidth > windowWidth) {
+                          return `${
+                            magnifier.imageRect!.left - magnifierWidth - 20
+                          }px`;
+                        }
+                        return `${rightEdge}px`;
+                      })(),
+                      top: '20px',
+                    }}
+                  >
+                    <div
+                      className="w-full h-full bg-cover bg-no-repeat"
+                      style={{
+                        backgroundImage: `url(${currentImage})`,
+                        backgroundPosition: `${magnifier.x}% ${magnifier.y}%`,
+                        backgroundSize: '400%',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Thumbnail Carousel */}
+              {images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-2">
+                  {images.map((image, index) => (
+                    <button
+                      key={index}
+                      onClick={() => handleThumbnailClick(index)}
+                      className={`flex-shrink-0 relative w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
+                        currentImageIndex === index
+                          ? 'border-green-500 scale-105'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      {/* Skeleton Loading for Thumbnails */}
+                      {thumbnailLoading[index] && (
+                        <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg">
+                          <div className="flex items-center justify-center h-full">
+                            <div className="w-6 h-6 border-2 border-gray-300 border-t-green-600 rounded-full animate-spin"></div>
+                          </div>
+                        </div>
+                      )}
+
+                      <Image
+                        src={image}
+                        alt={`${title} thumbnail ${index + 1}`}
+                        fill
+                        className={`object-cover transition-opacity duration-300 ${
+                          thumbnailLoading[index] ? 'opacity-0' : 'opacity-100'
+                        }`}
+                        sizes="64px"
+                        priority={false}
+                        onLoad={() => handleThumbnailLoad(index)}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Product Info Section */}
+          <div className="w-full lg:w-1/3 p-4 sm:p-6 lg:border-l lg:border-gray-200">
+            <div className="space-y-4">
+              <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 line-clamp-2">
+                {title}
+              </h2>
+
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-bold text-gray-900">
+                  ${price}
+                </span>
+                <span className="text-lg text-gray-500 line-through">
+                  ${Math.round(price * 1.2)}
+                </span>
+                <span className="text-sm bg-red-100 text-red-700 px-2 py-1 rounded-full font-medium">
+                  -20%
+                </span>
+              </div>
+
+              {/* Rating */}
+              <div className="flex items-center gap-2">
+                <div className="flex items-center">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <svg
+                      key={star}
+                      className="w-4 h-4 text-yellow-400 fill-current"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+                <span className="text-sm text-gray-500">(24 reviews)</span>
+              </div>
+
+              <button className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 text-base shadow-sm">
+                Add to Cart
+              </button>
+
+              <div className="text-xs text-gray-500 text-center">
+                Hover over the image to zoom
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

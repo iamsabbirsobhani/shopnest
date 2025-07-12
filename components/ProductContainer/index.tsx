@@ -182,6 +182,9 @@ export default async function ProductContainer({
               title={product.productName}
               price={product.productPrice}
               documentId={product.documentId}
+              allImages={product.productImages.map(
+                (img: ProductImage) => img.url,
+              )}
             />
           ),
         )}
