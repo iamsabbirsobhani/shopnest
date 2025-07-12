@@ -2,6 +2,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useCartActions } from '@/store/hooks';
+import { CartItem } from '@/store/reducers';
+import { ShoppingCart } from 'lucide-react';
+import { useToast } from '@/components/Toast/ToastContext';
 
 interface QuickViewModalProps {
   open: boolean;
@@ -20,6 +24,8 @@ export default function QuickViewModal({
   price,
   allImages = [],
 }: QuickViewModalProps) {
+  const { addToCart } = useCartActions();
+  const { showToast } = useToast();
   const modalRef = useRef<HTMLDivElement>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [imageLoading, setImageLoading] = useState(true);
@@ -152,22 +158,22 @@ export default function QuickViewModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-all">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-all p-2 sm:p-4">
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-2 sm:mx-0 animate-fadeIn overflow-hidden"
+        className="relative bg-white rounded-xl shadow-2xl w-full max-w-sm sm:max-w-md lg:max-w-2xl xl:max-w-4xl mx-2 sm:mx-0 animate-fadeIn overflow-hidden"
         role="dialog"
         aria-modal="true"
       >
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white text-gray-600 hover:text-gray-900 transition-colors z-20"
+          className="absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white text-gray-600 hover:text-gray-900 transition-colors z-20"
           aria-label="Close quick view"
         >
           <svg
-            className="w-5 h-5"
+            className="w-4 h-4 sm:w-5 sm:h-5"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -184,12 +190,12 @@ export default function QuickViewModal({
         {/* Modal content */}
         <div className="flex flex-col lg:flex-row">
           {/* Image Section */}
-          <div className="w-full lg:w-2/3 p-4 sm:p-6">
-            <div className="space-y-4">
+          <div className="w-full lg:w-2/3 p-3 sm:p-4 lg:p-6">
+            <div className="space-y-3 sm:space-y-4">
               {/* Main Image with Zoom */}
               <div className="relative">
                 <div
-                  className="relative w-full aspect-square max-h-[500px] rounded-lg overflow-hidden bg-gray-50 cursor-crosshair"
+                  className="relative w-full aspect-square max-h-[300px] sm:max-h-[400px] lg:max-h-[500px] rounded-lg overflow-hidden bg-gray-50 cursor-crosshair"
                   onMouseMove={handleMouseMove}
                   onMouseLeave={handleMouseLeave}
                 >
@@ -197,7 +203,7 @@ export default function QuickViewModal({
                   {imageLoading && (
                     <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg">
                       <div className="flex items-center justify-center h-full">
-                        <div className="w-16 h-16 border-4 border-gray-300 border-t-green-600 rounded-full animate-spin"></div>
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 border-4 border-gray-300 border-t-green-600 rounded-full animate-spin"></div>
                       </div>
                     </div>
                   )}
@@ -239,7 +245,7 @@ export default function QuickViewModal({
                 {/* Magnifier Window */}
                 {magnifier.show && magnifier.imageRect && !imageLoading && (
                   <div
-                    className="fixed w-[300px] h-[300px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-40 pointer-events-none"
+                    className="fixed w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] lg:w-[300px] lg:h-[300px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-40 pointer-events-none"
                     style={{
                       left: (() => {
                         const rightEdge =
@@ -247,7 +253,12 @@ export default function QuickViewModal({
                           magnifier.imageRect!.width +
                           20;
                         const windowWidth = window.innerWidth;
-                        const magnifierWidth = 300;
+                        const magnifierWidth =
+                          window.innerWidth < 640
+                            ? 200
+                            : window.innerWidth < 1024
+                            ? 250
+                            : 300;
 
                         if (rightEdge + magnifierWidth > windowWidth) {
                           return `${
@@ -273,12 +284,12 @@ export default function QuickViewModal({
 
               {/* Thumbnail Carousel */}
               {images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-2">
+                <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-2">
                   {images.map((image, index) => (
                     <button
                       key={index}
                       onClick={() => handleThumbnailClick(index)}
-                      className={`flex-shrink-0 relative w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
+                      className={`flex-shrink-0 relative w-12 h-12 sm:w-16 sm:h-16 rounded-lg overflow-hidden border-2 transition-all duration-200 ${
                         currentImageIndex === index
                           ? 'border-green-500 scale-105'
                           : 'border-gray-200 hover:border-gray-300'
@@ -288,7 +299,7 @@ export default function QuickViewModal({
                       {thumbnailLoading[index] && (
                         <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg">
                           <div className="flex items-center justify-center h-full">
-                            <div className="w-6 h-6 border-2 border-gray-300 border-t-green-600 rounded-full animate-spin"></div>
+                            <div className="w-4 h-4 sm:w-6 sm:h-6 border-2 border-gray-300 border-t-green-600 rounded-full animate-spin"></div>
                           </div>
                         </div>
                       )}
@@ -300,7 +311,7 @@ export default function QuickViewModal({
                         className={`object-cover transition-opacity duration-300 ${
                           thumbnailLoading[index] ? 'opacity-0' : 'opacity-100'
                         }`}
-                        sizes="64px"
+                        sizes="(max-width: 640px) 48px, 64px"
                         priority={false}
                         onLoad={() => handleThumbnailLoad(index)}
                       />
@@ -312,20 +323,20 @@ export default function QuickViewModal({
           </div>
 
           {/* Product Info Section */}
-          <div className="w-full lg:w-1/3 p-4 sm:p-6 lg:border-l lg:border-gray-200">
-            <div className="space-y-4">
-              <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 line-clamp-2">
+          <div className="w-full lg:w-1/3 p-3 sm:p-4 lg:p-6 lg:border-l lg:border-gray-200">
+            <div className="space-y-3 sm:space-y-4">
+              <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold text-gray-900 line-clamp-2">
                 {title}
               </h2>
 
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-gray-900">
+                <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">
                   ${price}
                 </span>
-                <span className="text-lg text-gray-500 line-through">
+                <span className="text-base sm:text-lg lg:text-xl text-gray-500 line-through">
                   ${Math.round(price * 1.2)}
                 </span>
-                <span className="text-sm bg-red-100 text-red-700 px-2 py-1 rounded-full font-medium">
+                <span className="text-xs sm:text-sm bg-red-100 text-red-700 px-2 py-1 rounded-full font-medium">
                   -20%
                 </span>
               </div>
@@ -336,21 +347,41 @@ export default function QuickViewModal({
                   {[1, 2, 3, 4, 5].map((star) => (
                     <svg
                       key={star}
-                      className="w-4 h-4 text-yellow-400 fill-current"
+                      className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400 fill-current"
                       viewBox="0 0 20 20"
                     >
                       <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                     </svg>
                   ))}
                 </div>
-                <span className="text-sm text-gray-500">(24 reviews)</span>
+                <span className="text-xs sm:text-sm text-gray-500">
+                  (24 reviews)
+                </span>
               </div>
 
-              <button className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 text-base shadow-sm">
+              {/* Add to Cart Button */}
+              <button
+                onClick={() => {
+                  const cartItem: CartItem = {
+                    id: `quick-view-${Date.now()}`,
+                    documentId: `quick-view-${Date.now()}`,
+                    productName: title,
+                    productPrice: price,
+                    productImage: currentImage,
+                    size: 'M', // Default size for quick view
+                    quantity: 1,
+                    maxQuantity: 10,
+                  };
+                  addToCart(cartItem);
+                  showToast('Added to cart successfully!', 'success');
+                }}
+                className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 sm:py-3 lg:py-4 px-4 sm:px-6 rounded-lg transition-colors duration-200 text-sm sm:text-base shadow-sm flex items-center justify-center gap-2"
+              >
+                <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4" />
                 Add to Cart
               </button>
 
-              <div className="text-xs text-gray-500 text-center">
+              <div className="text-xs sm:text-sm text-gray-500 text-center">
                 Hover over the image to zoom
               </div>
             </div>

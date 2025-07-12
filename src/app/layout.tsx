@@ -5,6 +5,9 @@ import Navbar from '@/components/Navbar';
 import localFont from 'next/font/local';
 import Footer from '@/components/Footer';
 import { HeroProviders } from './HeroProviders';
+import Cart from '@/components/Cart';
+import { ToastProvider } from '@/components/Toast/ToastContext';
+import RouteLoadingProvider from '@/components/RouteLoadingProvider';
 
 export const metadata: Metadata = {
   title: 'Buy More',
@@ -26,9 +29,14 @@ export default async function RootLayout({
       <body className={`${hmSansRegular.className} `}>
         <HeroProviders>
           <Providers>
-            <Navbar />
-            <div>{children}</div>
-            <Footer />
+            <ToastProvider>
+              <RouteLoadingProvider>
+                <Navbar />
+                <div>{children}</div>
+                <Footer />
+                <Cart />
+              </RouteLoadingProvider>
+            </ToastProvider>
           </Providers>
         </HeroProviders>
       </body>
