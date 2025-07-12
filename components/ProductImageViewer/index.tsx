@@ -49,6 +49,7 @@ export default function ProductImageViewer({
   const [loadingStates, setLoadingStates] = useState<{
     [key: string]: boolean;
   }>({});
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   // Optional: Destructure the product array for simpler usage:
   const currentProduct = product?.[0];
@@ -60,6 +61,14 @@ export default function ProductImageViewer({
 
   const handleImageError = (imageId: string) => {
     setLoadingStates((prev) => ({ ...prev, [imageId]: false }));
+  };
+
+  // Handle thumbnail hover to change the main image
+  const handleThumbnailHover = (index: number) => {
+    if (swiperInstance) {
+      swiperInstance.slideTo(index);
+      setActiveImageIndex(index);
+    }
   };
 
   const [magnifier, setMagnifier] = useState<{
@@ -139,7 +148,7 @@ export default function ProductImageViewer({
     <div className="flex flex-col lg:flex-row gap-4 w-full">
       {/* Thumbnail Images */}
       <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-hidden">
-        {images.map(({ id, formats, url }) => (
+        {images.map(({ id, formats, url }, index) => (
           <div key={id} className="flex-shrink-0 relative">
             {loadingStates[id] !== false && (
               <Skeleton className="w-20 h-20 rounded" />
@@ -150,9 +159,11 @@ export default function ProductImageViewer({
               width={80}
               height={80}
               quality={95}
-              className={`w-20 h-20 rounded cursor-pointer border-2 border-transparent hover:border-green-500 ${
-                loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'
-              }`}
+              className={`w-20 h-20 rounded cursor-pointer border-2 transition-all duration-200 ${
+                activeImageIndex === index
+                  ? 'border-green-500 scale-105'
+                  : 'border-transparent hover:border-green-300'
+              } ${loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'}`}
               style={{
                 objectFit: 'cover',
                 minWidth: '80px',
@@ -160,6 +171,7 @@ export default function ProductImageViewer({
               }}
               onLoad={() => handleImageLoad(id)}
               onError={() => handleImageError(id)}
+              onMouseEnter={() => handleThumbnailHover(index)}
               priority
             />
           </div>
@@ -175,7 +187,10 @@ export default function ProductImageViewer({
           zoom
           className="w-full"
           onSwiper={(swiper) => setSwiperInstance(swiper)}
-          onSlideChange={(swiper) => setSwiperInstance(swiper)}
+          onSlideChange={(swiper) => {
+            setSwiperInstance(swiper);
+            setActiveImageIndex(swiper.activeIndex);
+          }}
         >
           {images.map(({ id, url }) => (
             <SwiperSlide key={id}>
