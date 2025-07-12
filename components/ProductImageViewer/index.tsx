@@ -69,35 +69,70 @@ export default function ProductImageViewer({
     imageSrc: string;
     mouseX: number;
     mouseY: number;
-  }>({ show: false, x: 0, y: 0, imageSrc: '', mouseX: 0, mouseY: 0 });
+    imageRect: {
+      left: number;
+      top: number;
+      width: number;
+      height: number;
+    } | null;
+    zoomRatio: number;
+  }>({
+    show: false,
+    x: 0,
+    y: 0,
+    imageSrc: '',
+    mouseX: 0,
+    mouseY: 0,
+    imageRect: null,
+    zoomRatio: 4,
+  });
 
   const handleMouseMove = (
     e: React.MouseEvent<HTMLDivElement>,
     imageSrc: string,
   ) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
 
-    setMagnifier({
-      show: true,
-      x,
-      y,
-      imageSrc,
-      mouseX: e.clientX,
-      mouseY: e.clientY,
-    });
+    // Check if mouse is within the image bounds (with 60px margin for rectangle)
+    const isWithinImage =
+      mouseX >= rect.left + 60 &&
+      mouseX <= rect.right - 60 &&
+      mouseY >= rect.top + 60 &&
+      mouseY <= rect.bottom - 60;
+
+    if (isWithinImage) {
+      // Calculate the center of the rectangle area (60px from edges)
+      const rectangleCenterX = mouseX;
+      const rectangleCenterY = mouseY;
+
+      // Calculate the position within the image (0-100%) for the rectangle center
+      const x = ((rectangleCenterX - rect.left) / rect.width) * 100;
+      const y = ((rectangleCenterY - rect.top) / rect.height) * 100;
+
+      setMagnifier({
+        show: true,
+        x,
+        y,
+        imageSrc,
+        mouseX,
+        mouseY,
+        imageRect: {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        },
+        zoomRatio: 4,
+      });
+    } else {
+      setMagnifier((prev) => ({ ...prev, show: false }));
+    }
   };
 
   const handleMouseLeave = () => {
-    setMagnifier({
-      show: false,
-      x: 0,
-      y: 0,
-      imageSrc: '',
-      mouseX: 0,
-      mouseY: 0,
-    });
+    setMagnifier((prev) => ({ ...prev, show: false }));
   };
 
   return (
@@ -146,19 +181,19 @@ export default function ProductImageViewer({
             <SwiperSlide key={id}>
               <div
                 className="relative w-full cursor-crosshair"
-                style={{ paddingBottom: '100%' }}
                 onMouseMove={(e) => handleMouseMove(e, url)}
                 onMouseLeave={handleMouseLeave}
               >
                 {loadingStates[id] !== false && (
-                  <Skeleton className="absolute inset-0 rounded" />
+                  <Skeleton className="w-full h-96 rounded" />
                 )}
                 <Image
                   src={url} // Use original URL for highest quality
                   alt={currentProduct?.productName || 'Product Image'}
-                  fill
+                  width={800}
+                  height={600}
                   quality={100}
-                  className={`rounded transition-opacity duration-300 ${
+                  className={`w-full h-auto rounded transition-opacity duration-300 ${
                     loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'
                   }`}
                   style={{
@@ -220,25 +255,49 @@ export default function ProductImageViewer({
         )}
       </div>
 
-      {/* Magnifier */}
-      <div
-        className={`fixed w-80 h-80 border-2 border-gray-300 bg-white shadow-2xl rounded-lg overflow-hidden z-50 pointer-events-none ${
-          magnifier.show ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{
-          left: magnifier.show ? `${magnifier.mouseX - 160}px` : '0px',
-          top: magnifier.show ? `${magnifier.mouseY - 160}px` : '0px',
-        }}
-      >
+      {/* Dotted Rectangle Overlay */}
+      {magnifier.show && (
         <div
-          className="w-full h-full bg-cover bg-no-repeat"
+          className="fixed border-2 border-dashed border-blue-500 bg-blue-500 bg-opacity-10 pointer-events-none z-40"
           style={{
-            backgroundImage: `url(${magnifier.imageSrc})`,
-            backgroundPosition: `${magnifier.x}% ${magnifier.y}%`,
-            backgroundSize: '400%',
+            left: `${magnifier.mouseX - 60}px`,
+            top: `${magnifier.mouseY - 60}px`,
+            width: '120px',
+            height: '120px',
           }}
         />
-      </div>
+      )}
+
+      {/* Magnifier Window */}
+      {magnifier.show && magnifier.imageRect && (
+        <div
+          className="fixed w-[500px] h-[500px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-50 pointer-events-none"
+          style={{
+            left: (() => {
+              const rightEdge =
+                magnifier.imageRect.left + magnifier.imageRect.width + 20;
+              const windowWidth = window.innerWidth;
+              const magnifierWidth = 500;
+
+              // If magnifier would go off-screen to the right, position it to the left of the image
+              if (rightEdge + magnifierWidth > windowWidth) {
+                return `${magnifier.imageRect.left - magnifierWidth - 20}px`;
+              }
+              return `${rightEdge}px`;
+            })(),
+            top: '20px',
+          }}
+        >
+          <div
+            className="w-full h-full bg-cover bg-no-repeat"
+            style={{
+              backgroundImage: `url(${magnifier.imageSrc})`,
+              backgroundPosition: `${magnifier.x}% ${magnifier.y}%`,
+              backgroundSize: `${magnifier.zoomRatio * 100}%`,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
