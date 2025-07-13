@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useCart } from '@/store/hooks';
+import { useCart, useCartActions } from '@/store/hooks';
 import {
   CheckCircle,
   Truck,
@@ -16,7 +17,8 @@ import {
 } from 'lucide-react';
 
 export default function OrderConfirmationPage() {
-  const { cartItems, clearCart } = useCart();
+  const { cartItems } = useCart();
+  const { clearCart } = useCartActions();
   const router = useRouter();
   const [orderNumber] = useState(`ORD-${Date.now().toString().slice(-8)}`);
   const [estimatedDelivery] = useState(() => {
@@ -124,7 +126,8 @@ export default function OrderConfirmationPage() {
             Thank you for your order!
           </h1>
           <p className="text-gray-600 mb-4">
-            We've received your order and will begin processing it right away.
+            We&apos;ve received your order and will begin processing it right
+            away.
           </p>
           <div className="bg-green-50 border border-green-200 rounded-lg p-4 inline-block">
             <p className="text-sm text-green-800">
@@ -148,10 +151,11 @@ export default function OrderConfirmationPage() {
                     className="flex items-center space-x-4"
                   >
                     <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-                      <img
+                      <Image
                         src={item.productImage}
                         alt={item.productName}
-                        className="w-full h-full object-cover"
+                        fill
+                        className="object-cover"
                       />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -229,7 +233,7 @@ export default function OrderConfirmationPage() {
             {/* Next Steps */}
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                What's Next?
+                What&apos;s Next?
               </h2>
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
@@ -241,8 +245,8 @@ export default function OrderConfirmationPage() {
                       Order Confirmation Email
                     </h3>
                     <p className="text-sm text-gray-600">
-                      We've sent a confirmation email with your order details
-                      and tracking information.
+                      We&apos;ve sent a confirmation email with your order
+                      details and tracking information.
                     </p>
                   </div>
                 </div>
@@ -256,7 +260,7 @@ export default function OrderConfirmationPage() {
                       Shipping Updates
                     </h3>
                     <p className="text-sm text-gray-600">
-                      You'll receive email updates as your order ships.
+                      You&apos;ll receive email updates as your order ships.
                       Estimated delivery: {estimatedDelivery}
                     </p>
                   </div>

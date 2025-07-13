@@ -12,8 +12,6 @@ import {
   Truck,
   Shield,
   ArrowLeft,
-  CheckCircle,
-  AlertCircle,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -61,7 +59,7 @@ interface FormErrors {
 }
 
 export default function CheckoutPage() {
-  const { cartItems, cartTotal, cartItemCount } = useCart();
+  const { cartItems, cartItemCount } = useCart();
   const { showToast } = useToast();
   const router = useRouter();
 
@@ -97,7 +95,6 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(false);
   const [showCvv, setShowCvv] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
   const [shippingMethod, setShippingMethod] = useState('standard');
   const [paymentMethod, setPaymentMethod] = useState('card');
 
@@ -288,7 +285,7 @@ export default function CheckoutPage() {
 
       showToast('Order placed successfully!', 'success');
       router.push('/order-confirmation');
-    } catch (error) {
+    } catch {
       showToast('Payment failed. Please try again.', 'error');
     } finally {
       setIsLoading(false);
