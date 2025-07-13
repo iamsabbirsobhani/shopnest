@@ -9,6 +9,7 @@ import {
 } from '@mui/joy';
 import AddToCartButton from '@/components/AddToCartButton';
 import ProductImageViewer from '@/components/ProductImageViewer';
+import RelatedProductsClient from '@/components/RelatedProducts/RelatedProductsClient';
 import { ProductResponse, InventoryResponse, Inventory } from '@/types';
 
 function ProductDetailsClient({
@@ -374,6 +375,16 @@ function ProductDetailsClient({
             </AccordionGroup>
           </div>
         </div>
+
+        {/* Related Products Section */}
+        {product.data[0]?.product_type?.productTypeName &&
+          product.data[0]?.product_gender?.GenderName && (
+            <RelatedProductsClient
+              currentProductType={product.data[0].product_type.productTypeName}
+              currentProductGender={product.data[0].product_gender.GenderName}
+              currentProductId={product.data[0].documentId}
+            />
+          )}
       </div>
     </div>
   );

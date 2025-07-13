@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const getProduct = async (documentId: string) => {
   try {
     const response = await fetch(
-      `${baseUrl}/api/products?filters[documentId][$eq]=${documentId}&populate=*`,
+      `${baseUrl}/api/products?filters[documentId][$eq]=${documentId}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
       { cache: 'no-store' },
     );
     const data = await response.json();
