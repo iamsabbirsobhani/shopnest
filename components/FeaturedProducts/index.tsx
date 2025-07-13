@@ -1,0 +1,208 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { Heart, ShoppingCart, Star, TrendingUp } from 'lucide-react';
+import { useState } from 'react';
+
+const featuredProducts = [
+  {
+    id: 1,
+    name: 'Premium Cotton T-Shirt',
+    price: 29.99,
+    originalPrice: 39.99,
+    image: '/hero/1.png',
+    rating: 4.8,
+    reviews: 124,
+    isNew: true,
+    isHot: false,
+    discount: 25,
+  },
+  {
+    id: 2,
+    name: 'Slim Fit Jeans',
+    price: 79.99,
+    originalPrice: 99.99,
+    image: '/hero/2.png',
+    rating: 4.9,
+    reviews: 89,
+    isNew: false,
+    isHot: true,
+    discount: 20,
+  },
+  {
+    id: 3,
+    name: 'Casual Blazer',
+    price: 129.99,
+    originalPrice: 159.99,
+    image: '/hero/1.png',
+    rating: 4.7,
+    reviews: 67,
+    isNew: true,
+    isHot: false,
+    discount: 19,
+  },
+  {
+    id: 4,
+    name: 'Summer Dress',
+    price: 59.99,
+    originalPrice: 79.99,
+    image: '/hero/2.png',
+    rating: 4.6,
+    reviews: 156,
+    isNew: false,
+    isHot: true,
+    discount: 25,
+  },
+];
+
+export default function FeaturedProducts() {
+  const [wishlist, setWishlist] = useState<number[]>([]);
+
+  const toggleWishlist = (productId: number) => {
+    setWishlist((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId],
+    );
+  };
+
+  return (
+    <section className="py-20 bg-white">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-800 px-4 py-2 rounded-full text-sm font-medium mb-4">
+            <TrendingUp className="w-4 h-4" />
+            Featured Products
+          </div>
+          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+            Trending Now
+          </h2>
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            Discover our most popular and trending products loved by customers
+            worldwide
+          </p>
+        </div>
+
+        {/* Products Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          {featuredProducts.map((product) => (
+            <div
+              key={product.id}
+              className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100"
+            >
+              {/* Product Image */}
+              <div className="relative overflow-hidden">
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  width={300}
+                  height={400}
+                  className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+
+                {/* Badges */}
+                <div className="absolute top-4 left-4 flex flex-col gap-2">
+                  {product.isNew && (
+                    <span className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                      NEW
+                    </span>
+                  )}
+                  {product.isHot && (
+                    <span className="bg-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                      HOT
+                    </span>
+                  )}
+                </div>
+
+                {/* Discount Badge */}
+                <div className="absolute top-4 right-4">
+                  <span className="bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                    -{product.discount}%
+                  </span>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="absolute bottom-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <button
+                    onClick={() => toggleWishlist(product.id)}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                      wishlist.includes(product.id)
+                        ? 'bg-red-500 text-white'
+                        : 'bg-white text-gray-600 hover:bg-red-500 hover:text-white'
+                    }`}
+                  >
+                    <Heart
+                      className={`w-5 h-5 ${
+                        wishlist.includes(product.id) ? 'fill-current' : ''
+                      }`}
+                    />
+                  </button>
+                  <button className="w-10 h-10 bg-green-600 hover:bg-green-700 text-white rounded-full flex items-center justify-center transition-all duration-300">
+                    <ShoppingCart className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Product Info */}
+              <div className="p-6">
+                {/* Rating */}
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="flex gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < Math.floor(product.rating)
+                            ? 'fill-yellow-400 text-yellow-400'
+                            : 'text-gray-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm text-gray-500">
+                    ({product.reviews})
+                  </span>
+                </div>
+
+                {/* Product Name */}
+                <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-green-600 transition-colors">
+                  {product.name}
+                </h3>
+
+                {/* Price */}
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-2xl font-bold text-gray-900">
+                    ${product.price}
+                  </span>
+                  <span className="text-lg text-gray-500 line-through">
+                    ${product.originalPrice}
+                  </span>
+                </div>
+
+                {/* Add to Cart Button */}
+                <Link href={`/product/details/${product.id}`}>
+                  <button className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 group-hover:bg-green-600 group-hover:shadow-lg">
+                    <ShoppingCart className="w-5 h-5" />
+                    Add to Cart
+                  </button>
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* View All Button */}
+        <div className="text-center">
+          <Link href="/products">
+            <button className="bg-gray-900 hover:bg-gray-800 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-300 flex items-center gap-2 mx-auto shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+              View All Products
+              <TrendingUp className="w-5 h-5" />
+            </button>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
