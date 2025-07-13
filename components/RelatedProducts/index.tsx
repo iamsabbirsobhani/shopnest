@@ -1,5 +1,8 @@
+'use client';
+
 import { ProductImage } from '@/types';
 import ProductCard from '../ProductCard';
+import { useEffect, useState } from 'react';
 
 const getProduct = async (type: string, gender: string) => {
   const res = await fetch(
@@ -17,7 +20,7 @@ const getInventories = async (documentId: string) => {
   return inventories;
 };
 
-export default async function RelatedProducts({
+export default function RelatedProducts({
   type,
   gender,
   id,
@@ -26,26 +29,70 @@ export default async function RelatedProducts({
   gender: string;
   id: string;
 }) {
-  const products = await getProduct(type, gender);
-
-  // Fetch inventories for each product
-  const productsWithInventories = await Promise.all(
-    products.data.map(
-      async (product: {
+  const [productsWithInventories, setProductsWithInventories] = useState<
+    Array<{
+      id: string;
+      documentId: string;
+      productName: string;
+      productPrice: number;
+      productImages: ProductImage[];
+      inventories: Array<{
         id: string;
-        documentId: string;
-        productName: string;
-        productPrice: number;
-        productImages: ProductImage[];
-      }) => {
-        const inventories = await getInventories(product.documentId);
-        return {
-          ...product,
-          inventories: inventories.data || [],
-        };
-      },
-    ),
-  );
+        size: { sizeName: string; id: string };
+        quantity: number;
+      }>;
+    }>
+  >([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const products = await getProduct(type, gender);
+
+        // Fetch inventories for each product
+        const productsWithInventoriesData = await Promise.all(
+          products.data.map(
+            async (product: {
+              id: string;
+              documentId: string;
+              productName: string;
+              productPrice: number;
+              productImages: ProductImage[];
+            }) => {
+              const inventories = await getInventories(product.documentId);
+              return {
+                ...product,
+                inventories: inventories.data || [],
+              };
+            },
+          ),
+        );
+
+        setProductsWithInventories(productsWithInventoriesData);
+      } catch (error) {
+        console.error('Error fetching related products:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [type, gender, id]);
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5">
+        {[...Array(6)].map((_, index) => (
+          <div
+            key={index}
+            className="bg-gray-200 animate-pulse rounded-lg aspect-[3/4]"
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 lg:gap-5 text-gray-600">
