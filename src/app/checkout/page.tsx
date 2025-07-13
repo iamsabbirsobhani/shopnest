@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useCart } from '@/store/hooks';
-import Image from 'next/image';
+import { useCart, useCartActions } from '@/store/hooks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/Toast/ToastContext';
+import SimpleCart from '@/components/SimpleCart';
 import {
   CreditCard,
   Lock,
@@ -60,8 +60,11 @@ interface FormErrors {
 
 export default function CheckoutPage() {
   const { cartItems, cartItemCount } = useCart();
+  const { closeCart } = useCartActions();
   const { showToast } = useToast();
   const router = useRouter();
+  const [simpleCartHeight, setSimpleCartHeight] = useState(0);
+  const simpleCartRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState<FormData>({
     email: '',
@@ -98,13 +101,33 @@ export default function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState('standard');
   const [paymentMethod, setPaymentMethod] = useState('card');
 
-  // Redirect if cart is empty
+  // Redirect if cart is empty and auto-close cart popup
   useEffect(() => {
     if (cartItemCount === 0) {
       router.push('/');
       showToast('Your cart is empty', 'error');
     }
   }, [cartItemCount, router, showToast]);
+
+  // Auto-close cart popup when checkout page loads
+  useEffect(() => {
+    closeCart();
+  }, [closeCart]);
+
+  // Measure SimpleCart height for dynamic positioning
+  useEffect(() => {
+    const updateCartHeight = () => {
+      if (simpleCartRef.current) {
+        const height = simpleCartRef.current.offsetHeight;
+        setSimpleCartHeight(height);
+      }
+    };
+
+    updateCartHeight();
+    window.addEventListener('resize', updateCartHeight);
+
+    return () => window.removeEventListener('resize', updateCartHeight);
+  }, [cartItems]); // Re-measure when cart items change
 
   const shippingMethods = [
     {
@@ -1028,43 +1051,21 @@ export default function CheckoutPage() {
             </form>
           </div>
 
-          {/* Order Summary */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-8">
+          {/* Right Column - Cart and Order Summary */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Simple Cart */}
+            <div ref={simpleCartRef} className="sticky top-24 z-20">
+              <SimpleCart />
+            </div>
+
+            {/* Order Summary */}
+            <div
+              className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky z-10"
+              style={{ top: `${96 + simpleCartHeight}px` }}
+            >
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
                 Order Summary
               </h2>
-
-              {/* Cart Items */}
-              <div className="space-y-3 mb-6">
-                {cartItems.map((item) => (
-                  <div
-                    key={`${item.documentId}-${item.size}`}
-                    className="flex items-center space-x-3"
-                  >
-                    <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-                      <Image
-                        src={item.productImage}
-                        alt={item.productName}
-                        fill
-                        className="object-cover"
-                        sizes="48px"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-medium text-gray-900 truncate">
-                        {item.productName}
-                      </h4>
-                      <p className="text-xs text-gray-500">
-                        Size: {item.size} • Qty: {item.quantity}
-                      </p>
-                    </div>
-                    <div className="text-sm font-medium text-gray-900">
-                      ${(item.productPrice * item.quantity).toFixed(2)}
-                    </div>
-                  </div>
-                ))}
-              </div>
 
               {/* Price Breakdown */}
               <div className="border-t border-gray-200 pt-4 space-y-2">
