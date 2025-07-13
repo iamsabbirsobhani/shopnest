@@ -97,7 +97,7 @@ export default function TestimonialsSection() {
 
               {/* Quote */}
               <blockquote className="text-gray-200 mb-6 leading-relaxed">
-                "{testimonial.text}"
+                &ldquo;{testimonial.text}&rdquo;
               </blockquote>
 
               {/* Author */}

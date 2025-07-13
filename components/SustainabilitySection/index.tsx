@@ -73,9 +73,9 @@ export default function SustainabilitySection() {
             Fashion with Purpose
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            We believe in creating beautiful fashion that doesn't compromise our
-            planet's future. Every product tells a story of sustainability,
-            ethics, and innovation.
+            We believe in creating beautiful fashion that doesn&apos;t
+            compromise our planet&apos;s future. Every product tells a story of
+            sustainability, ethics, and innovation.
           </p>
         </div>
 
