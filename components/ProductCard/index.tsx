@@ -224,6 +224,7 @@ export default function ProductCard({
             product={product}
             inventories={inventories}
             selectedSizeId={selectedSizeId}
+            showQuantitySelection={false}
             className="mb-0"
           />
         </div>

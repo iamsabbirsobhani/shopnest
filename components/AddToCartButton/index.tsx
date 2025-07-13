@@ -21,6 +21,7 @@ interface AddToCartButtonProps {
     quantity: number;
   }>;
   selectedSizeId?: string | null;
+  showQuantitySelection?: boolean;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export default function AddToCartButton({
   product,
   inventories,
   selectedSizeId,
+  showQuantitySelection = true,
   className = '',
 }: AddToCartButtonProps) {
   const { addToCart } = useCartActions();
@@ -106,58 +108,60 @@ export default function AddToCartButton({
   return (
     <div className={`space-y-3 sm:space-y-4 ${className}`}>
       {/* Quantity Selection */}
-      <div>
-        <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
-          Quantity
-        </label>
-        <div className="flex items-center border border-gray-300 rounded-lg w-fit">
-          <button
-            onClick={() => handleQuantityChange(quantity - 1)}
-            disabled={quantity <= 1}
-            className="p-1.5 sm:p-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="Decrease quantity"
-          >
-            <svg
-              className="w-3 h-3 sm:w-4 sm:h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+      {showQuantitySelection && (
+        <div>
+          <label className="block text-xs sm:text-sm font-semibold text-gray-900 mb-2">
+            Quantity
+          </label>
+          <div className="flex items-center border border-gray-300 rounded-lg w-fit">
+            <button
+              onClick={() => handleQuantityChange(quantity - 1)}
+              disabled={quantity <= 1}
+              className="p-1.5 sm:p-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              aria-label="Decrease quantity"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M20 12H4"
-              />
-            </svg>
-          </button>
+              <svg
+                className="w-3 h-3 sm:w-4 sm:h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M20 12H4"
+                />
+              </svg>
+            </button>
 
-          <span className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-base font-medium text-gray-900 min-w-[2.5rem] sm:min-w-[3rem] text-center">
-            {quantity}
-          </span>
+            <span className="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm lg:text-base font-medium text-gray-900 min-w-[2.5rem] sm:min-w-[3rem] text-center">
+              {quantity}
+            </span>
 
-          <button
-            onClick={() => handleQuantityChange(quantity + 1)}
-            disabled={quantity >= 10}
-            className="p-1.5 sm:p-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            aria-label="Increase quantity"
-          >
-            <svg
-              className="w-3 h-3 sm:w-4 sm:h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+            <button
+              onClick={() => handleQuantityChange(quantity + 1)}
+              disabled={quantity >= 10}
+              className="p-1.5 sm:p-2 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              aria-label="Increase quantity"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-          </button>
+              <svg
+                className="w-3 h-3 sm:w-4 sm:h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Error Message */}
       {error && (
