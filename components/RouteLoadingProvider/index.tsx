@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  Suspense,
+} from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { RouteLoadingSpinner } from '@/components/LoadingSpinner';
 
@@ -23,7 +29,7 @@ export function useRouteLoading() {
   return context;
 }
 
-export default function RouteLoadingProvider({
+function RouteLoadingProviderContent({
   children,
 }: {
   children: React.ReactNode;
@@ -49,5 +55,17 @@ export default function RouteLoadingProvider({
       {children}
       {isLoading && <RouteLoadingSpinner />}
     </RouteLoadingContext.Provider>
+  );
+}
+
+export default function RouteLoadingProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <RouteLoadingProviderContent>{children}</RouteLoadingProviderContent>
+    </Suspense>
   );
 }
