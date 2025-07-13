@@ -10,7 +10,6 @@ import {
   ArrowLeft,
   Mail,
   Phone,
-  Wifi,
   WifiOff,
 } from 'lucide-react';
 

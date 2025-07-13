@@ -51,8 +51,8 @@ export default function NotFound() {
 
           {/* Error Description */}
           <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
-            Oops! The page you're looking for doesn't exist. It might have been
-            moved, deleted, or you entered the wrong URL.
+            Oops! The page you&apos;re looking for doesn&apos;t exist. It might
+            have been moved, deleted, or you entered the wrong URL.
           </p>
 
           {/* Action Buttons */}
@@ -85,14 +85,14 @@ export default function NotFound() {
                 className="flex items-center justify-center gap-2 p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors text-sm"
               >
                 <ShoppingBag className="w-4 h-4 text-green-600" />
-                Women's Collection
+                Women&apos;s Collection
               </Link>
               <Link
                 href="/products/men"
                 className="flex items-center justify-center gap-2 p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors text-sm"
               >
                 <ShoppingBag className="w-4 h-4 text-green-600" />
-                Men's Collection
+                Men&apos;s Collection
               </Link>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function NotFound() {
         <div className="mt-8 text-center">
           <div className="bg-white rounded-lg shadow-sm p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-3">
-              Can't Find What You're Looking For?
+              Can&apos;t Find What You&apos;re Looking For?
             </h3>
             <p className="text-gray-600 mb-4">
               Try searching our site or browse our categories to find what you
