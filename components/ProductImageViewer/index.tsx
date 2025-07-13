@@ -14,26 +14,7 @@ import 'swiper/css/zoom';
 
 import Image from 'next/image';
 import { Skeleton } from '@heroui/react';
-
-// Define the product interface:
-interface Product {
-  productImages: {
-    id: string;
-    formats: {
-      small?: {
-        url: string;
-      };
-      medium?: {
-        url: string;
-      };
-      thumbnail?: {
-        url: string;
-      };
-    };
-    url: string; // Original image URL
-  }[];
-  productName: string;
-}
+import { Product } from '@/types';
 
 // Define the props interface for your component:
 interface ProductImageViewerProps {
@@ -148,13 +129,17 @@ export default function ProductImageViewer({
     <div className="flex flex-col lg:flex-row gap-4 w-full">
       {/* Thumbnail Images */}
       <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-hidden">
-        {images.map(({ id, formats, url }, index) => (
-          <div key={id} className="flex-shrink-0 relative">
-            {loadingStates[id] !== false && (
+        {images.map((image, index) => (
+          <div key={image.id} className="flex-shrink-0 relative">
+            {loadingStates[image.id.toString()] !== false && (
               <Skeleton className="w-20 h-20 rounded" />
             )}
             <Image
-              src={formats.medium?.url || formats.small?.url || url}
+              src={
+                image.formats?.medium?.url ||
+                image.formats?.small?.url ||
+                image.url
+              }
               alt={currentProduct?.productName || 'Product Image'}
               width={80}
               height={80}
@@ -163,14 +148,18 @@ export default function ProductImageViewer({
                 activeImageIndex === index
                   ? 'border-green-500 scale-105'
                   : 'border-transparent hover:border-green-300'
-              } ${loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'}`}
+              } ${
+                loadingStates[image.id.toString()] !== false
+                  ? 'opacity-0'
+                  : 'opacity-100'
+              }`}
               style={{
                 objectFit: 'cover',
                 minWidth: '80px',
                 minHeight: '80px',
               }}
-              onLoad={() => handleImageLoad(id)}
-              onError={() => handleImageError(id)}
+              onLoad={() => handleImageLoad(image.id.toString())}
+              onError={() => handleImageError(image.id.toString())}
               onMouseEnter={() => handleThumbnailHover(index)}
               priority
             />
@@ -192,31 +181,33 @@ export default function ProductImageViewer({
             setActiveImageIndex(swiper.activeIndex);
           }}
         >
-          {images.map(({ id, url }) => (
-            <SwiperSlide key={id}>
+          {images.map((image) => (
+            <SwiperSlide key={image.id}>
               <div
                 className="relative w-full cursor-crosshair"
-                onMouseMove={(e) => handleMouseMove(e, url)}
+                onMouseMove={(e) => handleMouseMove(e, image.url)}
                 onMouseLeave={handleMouseLeave}
               >
-                {loadingStates[id] !== false && (
+                {loadingStates[image.id.toString()] !== false && (
                   <Skeleton className="w-full h-96 rounded" />
                 )}
                 <Image
-                  src={url} // Use original URL for highest quality
+                  src={image.url} // Use original URL for highest quality
                   alt={currentProduct?.productName || 'Product Image'}
                   width={800}
                   height={600}
                   quality={100}
                   className={`w-full h-auto rounded transition-opacity duration-300 ${
-                    loadingStates[id] !== false ? 'opacity-0' : 'opacity-100'
+                    loadingStates[image.id.toString()] !== false
+                      ? 'opacity-0'
+                      : 'opacity-100'
                   }`}
                   style={{
                     objectFit: 'contain',
                     objectPosition: 'center',
                   }}
-                  onLoad={() => handleImageLoad(id)}
-                  onError={() => handleImageError(id)}
+                  onLoad={() => handleImageLoad(image.id.toString())}
+                  onError={() => handleImageError(image.id.toString())}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   priority
                 />
