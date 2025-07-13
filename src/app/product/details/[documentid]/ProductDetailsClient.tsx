@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import {
   Accordion,
   AccordionDetails,
@@ -9,6 +8,7 @@ import {
   AccordionSummary,
 } from '@mui/joy';
 import AddToCartButton from '@/components/AddToCartButton';
+import ProductImageViewer from '@/components/ProductImageViewer';
 import { ProductResponse, InventoryResponse, Inventory } from '@/types';
 
 function ProductDetailsClient({
@@ -25,22 +25,9 @@ function ProductDetailsClient({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
-            {/* Image Section */}
-            <div className="relative aspect-square lg:aspect-auto lg:h-[600px] bg-gray-50">
-              {product.data[0].productImages &&
-                product.data[0].productImages[0] && (
-                  <Image
-                    src={
-                      product.data[0].productImages[0].formats?.large?.url ||
-                      product.data[0].productImages[0].url
-                    }
-                    alt={product.data[0].productName}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    priority
-                  />
-                )}
+            {/* Image Section with Carousel */}
+            <div className="relative bg-gray-50 p-6">
+              <ProductImageViewer product={product.data} />
             </div>
 
             {/* Product Info Section */}
