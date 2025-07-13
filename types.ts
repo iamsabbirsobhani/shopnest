@@ -98,6 +98,14 @@ export type Product = {
     productBrand: { id: string; children: { text: string }[] }[];
     productSizeAndFit: { children: { text: string }[] }[];
     productLookAfterMe: { children: { text: string }[] }[];
+    product_type?: {
+        id: string;
+        productTypeName: string;
+    };
+    product_gender?: {
+        id: string;
+        GenderName: string;
+    };
 };
 
 export type Size = {
