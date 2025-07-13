@@ -7,7 +7,7 @@ import CartButton from '@/components/CartButton';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import {
-  Menu,
+  // Menu,
   X,
   User,
   Heart,
