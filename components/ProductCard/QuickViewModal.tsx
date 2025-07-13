@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import Image from 'next/image';
-import { useCartActions } from '@/store/hooks';
-import { CartItem } from '@/store/reducers';
-import { ShoppingCart } from 'lucide-react';
-import { useToast } from '@/components/Toast/ToastContext';
+import AddToCartButton from '@/components/AddToCartButton';
+import { ProductImage } from '@/types';
 
 interface QuickViewModalProps {
   open: boolean;
@@ -14,6 +12,18 @@ interface QuickViewModalProps {
   title: string;
   price: number;
   allImages?: string[]; // Array of all product images
+  product: {
+    id: string;
+    documentId: string;
+    productName: string;
+    productPrice: number;
+    productImages: ProductImage[];
+  };
+  inventories: Array<{
+    id: string;
+    size: { sizeName: string; id: string };
+    quantity: number;
+  }>;
 }
 
 export default function QuickViewModal({
@@ -23,9 +33,9 @@ export default function QuickViewModal({
   title,
   price,
   allImages = [],
+  product,
+  inventories,
 }: QuickViewModalProps) {
-  const { addToCart } = useCartActions();
-  const { showToast } = useToast();
   const modalRef = useRef<HTMLDivElement>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [imageLoading, setImageLoading] = useState(true);
@@ -49,8 +59,11 @@ export default function QuickViewModal({
     imageRect: null,
   });
 
-  // Use allImages if provided, otherwise use single imgUrl
-  const images = allImages.length > 0 ? allImages : [imgUrl];
+  // Use allImages if provided, otherwise use single imgUrl - wrapped in useMemo
+  const images = useMemo(() => {
+    return allImages.length > 0 ? allImages : [imgUrl];
+  }, [allImages, imgUrl]);
+
   const currentImage = images[currentImageIndex];
 
   // Close on ESC
@@ -360,26 +373,11 @@ export default function QuickViewModal({
               </div>
 
               {/* Add to Cart Button */}
-              <button
-                onClick={() => {
-                  const cartItem: CartItem = {
-                    id: `quick-view-${Date.now()}`,
-                    documentId: `quick-view-${Date.now()}`,
-                    productName: title,
-                    productPrice: price,
-                    productImage: currentImage,
-                    size: 'M', // Default size for quick view
-                    quantity: 1,
-                    maxQuantity: 10,
-                  };
-                  addToCart(cartItem);
-                  showToast('Added to cart successfully!', 'success');
-                }}
-                className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 sm:py-3 lg:py-4 px-4 sm:px-6 rounded-lg transition-colors duration-200 text-sm sm:text-base shadow-sm flex items-center justify-center gap-2"
-              >
-                <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4" />
-                Add to Cart
-              </button>
+              <AddToCartButton
+                product={product}
+                inventories={inventories}
+                className="mb-0"
+              />
 
               <div className="text-xs sm:text-sm text-gray-500 text-center">
                 Hover over the image to zoom

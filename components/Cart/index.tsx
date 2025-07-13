@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useCart, useCartActions } from '@/store/hooks';
 import { X, Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useToast } from '@/components/Toast/ToastContext';
@@ -265,10 +266,13 @@ export default function Cart() {
             </div>
 
             {/* Checkout Button */}
-            <button className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 sm:py-3 lg:py-4 px-4 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm sm:text-base">
+            <Link
+              href="/checkout"
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 sm:py-3 lg:py-4 px-4 sm:px-6 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
+            >
               <span>Proceed to Checkout</span>
               <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
-            </button>
+            </Link>
 
             {/* Continue Shopping */}
             <button

@@ -1,10 +1,10 @@
-import { ProductImage } from '@/types';
-import ProductCard from '../ProductCard';
-import MuiLink from '@mui/joy/Link';
 import Breadcrumbs from '@mui/joy/Breadcrumbs';
+import MuiLink from '@mui/joy/Link';
 import Typography from '@mui/joy/Typography';
 import HomeIcon from '@mui/icons-material/Home';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import ProductCard from '../ProductCard';
+import { ProductImage } from '@/types';
 
 const baseUrl =
   process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
@@ -38,6 +38,21 @@ const getProducts = async (gender: string, category?: string) => {
   }
 };
 
+// Get inventories for a product
+const getInventories = async (documentId: string) => {
+  try {
+    const res = await fetch(
+      `${baseUrl}/api/inventories?filters[product][documentId][$eq]=${documentId}&populate=*`,
+      { cache: 'no-store' },
+    );
+    const inventories = await res.json();
+    return inventories.data || [];
+  } catch (error) {
+    console.error('Error fetching inventories:', error);
+    return [];
+  }
+};
+
 // Get all categories
 const getCategories = async () => {
   try {
@@ -68,6 +83,25 @@ export default async function ProductContainer({
 }: ProductContainerProps) {
   const products = await getProducts(gender, category);
   const categories = await getCategories();
+
+  // Fetch inventories for each product
+  const productsWithInventories = await Promise.all(
+    products.data?.map(
+      async (product: {
+        id: string;
+        documentId: string;
+        productName: string;
+        productPrice: number;
+        productImages: ProductImage[];
+      }) => {
+        const inventories = await getInventories(product.documentId);
+        return {
+          ...product,
+          inventories,
+        };
+      },
+    ) || [],
+  );
 
   const genderDisplay =
     gender === 'Female' ? 'Women' : gender === 'Male' ? 'Men' : 'Unisex';
@@ -168,30 +202,47 @@ export default async function ProductContainer({
 
       {/* Products Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
-        {products.data?.map(
+        {productsWithInventories.map(
           (product: {
             id: string;
             documentId: string;
             productName: string;
             productPrice: number;
             productImages: ProductImage[];
+            inventories: Array<{
+              id: string;
+              size: { sizeName: string; id: string };
+              quantity: number;
+            }>;
           }) => (
             <ProductCard
               key={product.id}
-              imgUrl={product.productImages[1]?.formats?.small?.url || ''}
+              imgUrl={
+                product.productImages[1]?.formats?.small?.url ||
+                product.productImages[0]?.formats?.small?.url ||
+                ''
+              }
               title={product.productName}
               price={product.productPrice}
               documentId={product.documentId}
               allImages={product.productImages.map(
-                (img: ProductImage) => img.url,
+                (img: ProductImage) => img.formats?.small?.url || img.url,
               )}
+              product={{
+                id: product.id,
+                documentId: product.documentId,
+                productName: product.productName,
+                productPrice: product.productPrice,
+                productImages: product.productImages,
+              }}
+              inventories={product.inventories}
             />
           ),
         )}
       </div>
 
       {/* No Products Message */}
-      {(!products.data || products.data.length === 0) && (
+      {(!productsWithInventories || productsWithInventories.length === 0) && (
         <div className="text-center py-12">
           <div className="text-gray-500 text-lg mb-2">No products found</div>
           <p className="text-gray-400 text-sm">

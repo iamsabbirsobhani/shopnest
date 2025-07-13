@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { Skeleton } from '@heroui/react';
 import Link from 'next/link';
 import QuickViewModal from './QuickViewModal';
+import AddToCartButton from '@/components/AddToCartButton';
+import { ProductImage } from '@/types';
 
 export default function ProductCard({
   imgUrl,
@@ -12,17 +13,32 @@ export default function ProductCard({
   price,
   documentId,
   allImages = [],
+  product,
+  inventories = [],
 }: {
   imgUrl: string;
   title: string;
   price: number;
   documentId: string;
   allImages?: string[];
+  product: {
+    id: string;
+    documentId: string;
+    productName: string;
+    productPrice: number;
+    productImages: ProductImage[];
+  };
+  inventories: Array<{
+    id: string;
+    size: { sizeName: string; id: string };
+    quantity: number;
+  }>;
 }) {
   const [imageLoading, setImageLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [showSizeSelector, setShowSizeSelector] = useState(false);
 
   const handleImageLoad = () => {
     setImageLoading(false);
@@ -39,12 +55,20 @@ export default function ProductCard({
     setIsWishlisted(!isWishlisted);
   };
 
+  const toggleSizeSelector = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setShowSizeSelector(!showSizeSelector);
+  };
+
   return (
     <>
       <div className="group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer border border-gray-100 hover:border-gray-200">
         {/* Image Container */}
         <div className="relative aspect-[3/4] overflow-hidden bg-gray-50">
-          {imageLoading && <Skeleton className="w-full h-full rounded-none" />}
+          {imageLoading && (
+            <div className="w-full h-full bg-gray-200 animate-pulse rounded-none" />
+          )}
 
           {!imageError ? (
             <Image
@@ -150,7 +174,7 @@ export default function ProductCard({
           </div>
 
           {/* Rating */}
-          <div className="flex items-center gap-1 mb-2">
+          <div className="flex items-center gap-1 mb-3">
             <div className="flex items-center">
               {[1, 2, 3, 4, 5].map((star) => (
                 <svg
@@ -165,10 +189,77 @@ export default function ProductCard({
             <span className="text-xs text-gray-500">(24)</span>
           </div>
 
-          {/* Add to Cart Button */}
-          <button className="w-full bg-gray-900 hover:bg-green-600 text-white font-medium py-2 px-3 rounded-lg transition-all duration-200 text-sm transform group-hover:scale-105">
-            Add to Cart
+          {/* Size Selector Toggle */}
+          <button
+            onClick={toggleSizeSelector}
+            className="w-full flex items-center justify-between p-2 sm:p-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors duration-200 text-sm font-medium text-gray-700 mb-3"
+          >
+            <span>Select Size</span>
+            {showSizeSelector ? (
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 15l7-7 7 7"
+                />
+              </svg>
+            ) : (
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            )}
           </button>
+
+          {/* Size Selector Accordion */}
+          {showSizeSelector && (
+            <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+              <div className="grid grid-cols-2 gap-2">
+                {inventories.map((inventory) => (
+                  <button
+                    key={inventory.id}
+                    disabled={inventory.quantity === 0}
+                    className={`p-2 rounded-lg border-2 text-xs font-medium transition-all ${
+                      inventory.quantity > 0
+                        ? 'border-gray-300 hover:border-gray-400 text-gray-700 hover:bg-gray-100'
+                        : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <div className="text-center">
+                      <div className="text-xs">{inventory.size.sizeName}</div>
+                      <div className="text-xs mt-0.5">
+                        {inventory.quantity > 0
+                          ? `${inventory.quantity} left`
+                          : 'Out of stock'}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Add to Cart Button */}
+          <AddToCartButton
+            product={product}
+            inventories={inventories}
+            className="mb-0"
+          />
         </div>
 
         {/* Hover Overlay for additional info */}
@@ -183,6 +274,8 @@ export default function ProductCard({
         title={title}
         price={price}
         allImages={allImages}
+        product={product}
+        inventories={inventories}
       />
     </>
   );
