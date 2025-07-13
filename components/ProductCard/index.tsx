@@ -38,7 +38,7 @@ export default function ProductCard({
   const [imageError, setImageError] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
-  const [showSizeSelector, setShowSizeSelector] = useState(false);
+  const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
 
   const handleImageLoad = () => {
     setImageLoading(false);
@@ -53,12 +53,6 @@ export default function ProductCard({
     e.preventDefault();
     e.stopPropagation();
     setIsWishlisted(!isWishlisted);
-  };
-
-  const toggleSizeSelector = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setShowSizeSelector(!showSizeSelector);
   };
 
   return (
@@ -189,75 +183,47 @@ export default function ProductCard({
             <span className="text-xs text-gray-500">(24)</span>
           </div>
 
-          {/* Size Selector Toggle */}
-          <button
-            onClick={toggleSizeSelector}
-            className="w-full flex items-center justify-between p-2 sm:p-3 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors duration-200 text-sm font-medium text-gray-700 mb-3"
-          >
-            <span>Select Size</span>
-            {showSizeSelector ? (
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M5 15l7-7 7 7"
-                />
-              </svg>
-            ) : (
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            )}
-          </button>
+          {/* Size Rectangles */}
+          <div className="flex gap-1.5 mb-3">
+            {inventories.map((inventory) => {
+              // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
+              const sizeDisplay = inventory.size.sizeName.split('-')[0].trim();
 
-          {/* Size Selector Accordion */}
-          {showSizeSelector && (
-            <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-              <div className="grid grid-cols-2 gap-2">
-                {inventories.map((inventory) => (
-                  <button
-                    key={inventory.id}
-                    disabled={inventory.quantity === 0}
-                    className={`p-2 rounded-lg border-2 text-xs font-medium transition-all ${
-                      inventory.quantity > 0
-                        ? 'border-gray-300 hover:border-gray-400 text-gray-700 hover:bg-gray-100'
-                        : 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
-                    }`}
-                  >
-                    <div className="text-center">
-                      <div className="text-xs">{inventory.size.sizeName}</div>
-                      <div className="text-xs mt-0.5">
-                        {inventory.quantity > 0
-                          ? `${inventory.quantity} left`
-                          : 'Out of stock'}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+              return (
+                <button
+                  key={inventory.id}
+                  type="button"
+                  disabled={inventory.quantity === 0}
+                  onClick={() =>
+                    inventory.quantity > 0
+                      ? setSelectedSizeId(inventory.size.id)
+                      : null
+                  }
+                  className={`w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
+                    ${
+                      selectedSizeId === inventory.size.id
+                        ? 'border-green-600 bg-green-50 text-green-700'
+                        : 'border-gray-300 bg-white text-gray-700'
+                    }
+                    ${
+                      inventory.quantity === 0
+                        ? 'opacity-50 cursor-not-allowed'
+                        : 'hover:border-green-500 hover:bg-green-50'
+                    }
+                  `}
+                  aria-label={inventory.size.sizeName}
+                >
+                  {sizeDisplay}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Add to Cart Button */}
           <AddToCartButton
             product={product}
             inventories={inventories}
+            selectedSizeId={selectedSizeId}
             className="mb-0"
           />
         </div>

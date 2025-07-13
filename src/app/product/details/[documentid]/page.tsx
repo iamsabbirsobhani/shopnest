@@ -2,8 +2,7 @@ import Accordion from '@mui/joy/Accordion';
 import AccordionDetails from '@mui/joy/AccordionDetails';
 import AccordionGroup from '@mui/joy/AccordionGroup';
 import AccordionSummary from '@mui/joy/AccordionSummary';
-import Select from '@mui/joy/Select';
-import Option from '@mui/joy/Option';
+
 import ProductImageViewer from '@/components/ProductImageViewer';
 import Breadcrumbs from '@mui/joy/Breadcrumbs';
 import Link from '@mui/joy/Link';
@@ -200,43 +199,13 @@ export default async function ProductDetails({ params }: Props) {
               {/* Size Selection - Mobile optimized */}
               <div className="mb-4 sm:mb-6">
                 <div className="flex items-center justify-between mb-2 sm:mb-3">
-                  <label className="text-sm font-semibold text-gray-900">
+                  {/* <label className="text-sm font-semibold text-gray-900">
                     Select Size
-                  </label>
+                  </label> */}
                   <button className="text-xs sm:text-sm text-green-600 hover:text-green-700 font-medium">
                     Size Guide
                   </button>
                 </div>
-                <Select
-                  color="neutral"
-                  disabled={false}
-                  placeholder="Choose your size"
-                  size="md"
-                  variant="outlined"
-                  className="w-full"
-                >
-                  {inventories.data.map(
-                    (inventory: {
-                      id: string;
-                      size: { sizeName: string; id: string };
-                      quantity: number;
-                    }) => (
-                      <Option
-                        key={inventory.id}
-                        value={inventory.size.sizeName}
-                      >
-                        <div className="flex justify-between items-center w-full">
-                          <span className="text-sm sm:text-base">
-                            {inventory.size.sizeName}
-                          </span>
-                          <span className="text-xs sm:text-sm text-gray-500">
-                            {inventory.quantity} in stock
-                          </span>
-                        </div>
-                      </Option>
-                    ),
-                  )}
-                </Select>
               </div>
 
               {/* Action Buttons - Mobile optimized */}

@@ -37,17 +37,10 @@ export async function updateSession(request: NextRequest) {
         data: { user },
     } = await supabase.auth.getUser()
 
-    if (
-        !user &&
-        !request.nextUrl.pathname.startsWith('/login') &&
-        !request.nextUrl.pathname.startsWith('/auth') &&
-        !request.nextUrl.pathname.startsWith('/products') &&
-        !request.nextUrl.pathname.startsWith('/product/details')
-    ) {
-        // no user, potentially respond by redirecting the user to the login page
-        const url = request.nextUrl.clone()
-        url.pathname = '/login'
-        return NextResponse.redirect(url)
+    // Store user info in headers for the main middleware to use
+    if (user) {
+        supabaseResponse.headers.set('x-user-id', user.id)
+        supabaseResponse.headers.set('x-user-email', user.email || '')
     }
 
     // IMPORTANT: You *must* return the supabaseResponse object as it is.

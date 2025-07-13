@@ -17,7 +17,7 @@ export default function Navbar() {
     const supabase = createClient();
 
     const getUser = async () => {
-      const { data } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
       setUser(data.user);
       setLoading(false);
     };
@@ -42,7 +42,7 @@ export default function Navbar() {
   };
 
   if (loading) {
-    return (
+  return (
       <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
         {/* Top Bar - Hidden on mobile */}
         <div className="hidden md:block bg-gray-50 border-b border-gray-200">
@@ -53,20 +53,20 @@ export default function Navbar() {
                   href="/"
                   className="hover:text-green-600 transition-colors"
                 >
-                  Sustainability
-                </Link>
+              Sustainability
+            </Link>
                 <Link
                   href="/"
                   className="hover:text-green-600 transition-colors"
                 >
                   Customer Service
-                </Link>
+            </Link>
                 <Link
                   href="/"
                   className="hover:text-green-600 transition-colors"
                 >
-                  Newsletter
-                </Link>
+              Newsletter
+            </Link>
               </div>
             </div>
           </div>
@@ -78,16 +78,16 @@ export default function Navbar() {
             {/* Logo */}
             <div className="flex-shrink-0">
               <Link href="/" className="block">
-                <Image
-                  src="/images/buy-more-logo-2px.png"
+            <Image
+              src="/images/buy-more-logo-2px.png"
                   alt="Buy More Logo"
                   width={120}
                   height={60}
                   className="h-8 sm:h-10 w-auto"
                   priority
-                />
-              </Link>
-            </div>
+            />
+          </Link>
+        </div>
 
             {/* Desktop Navigation - Hidden on mobile */}
             <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
@@ -120,15 +120,15 @@ export default function Navbar() {
             {/* Desktop Actions - Hidden on mobile */}
             <div className="hidden md:flex items-center space-x-4">
               {user?.email ? (
-                <AuthenticatedOptions />
-              ) : (
+            <AuthenticatedOptions />
+          ) : (
                 <Link
                   href="/login"
                   className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
                 >
                   <User className="w-4 h-4" />
                   <span>Sign In</span>
-                </Link>
+              </Link>
               )}
 
               <Link
@@ -137,7 +137,7 @@ export default function Navbar() {
               >
                 <Heart className="w-4 h-4" />
                 <span>Favourites</span>
-              </Link>
+            </Link>
 
               <CartButton />
             </div>
@@ -299,7 +299,7 @@ export default function Navbar() {
               className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
             >
               Women
-            </Link>
+          </Link>
             <Link
               href="/products/men"
               className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
@@ -382,7 +382,7 @@ export default function Navbar() {
                 onClick={closeMobileMenu}
               >
                 Men
-              </Link>
+          </Link>
               <Link
                 href="/"
                 className="block py-2 text-base font-medium text-gray-700 hover:text-green-600 transition-colors"

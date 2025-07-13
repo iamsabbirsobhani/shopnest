@@ -58,6 +58,8 @@ export default function QuickViewModal({
     y: 0,
     imageRect: null,
   });
+  // Add state for selected size
+  const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
 
   // Use allImages if provided, otherwise use single imgUrl - wrapped in useMemo
   const images = useMemo(() => {
@@ -372,10 +374,54 @@ export default function QuickViewModal({
                 </span>
               </div>
 
+              {/* Size Selection */}
+              <div className="mb-3 sm:mb-4">
+                <label className="block text-sm sm:text-base font-semibold text-gray-900 mb-2 sm:mb-3">
+                  Select Size
+                </label>
+                <div className="flex gap-1.5">
+                  {inventories.map((inventory) => {
+                    // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
+                    const sizeDisplay = inventory.size.sizeName
+                      .split('-')[0]
+                      .trim();
+
+                    return (
+                      <button
+                        key={inventory.id}
+                        type="button"
+                        disabled={inventory.quantity === 0}
+                        onClick={() =>
+                          inventory.quantity > 0
+                            ? setSelectedSizeId(inventory.size.id)
+                            : null
+                        }
+                        className={`w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
+                          ${
+                            selectedSizeId === inventory.size.id
+                              ? 'border-green-600 bg-green-50 text-green-700'
+                              : 'border-gray-300 bg-white text-gray-700'
+                          }
+                          ${
+                            inventory.quantity === 0
+                              ? 'opacity-50 cursor-not-allowed'
+                              : 'hover:border-green-500 hover:bg-green-50'
+                          }
+                        `}
+                        aria-label={inventory.size.sizeName}
+                      >
+                        {sizeDisplay}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Add to Cart Button */}
               <AddToCartButton
                 product={product}
                 inventories={inventories}
+                selectedSizeId={selectedSizeId}
                 className="mb-0"
               />
 
