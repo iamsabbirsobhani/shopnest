@@ -296,3 +296,31 @@
 .page-transition-exit-active {
   opacity: 0;
 }
+
+/* Responsive tooltip positioning */
+.tooltip-responsive {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Check if tooltip would overflow right edge */
+@media (min-width: 640px) {
+  .tooltip-responsive {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* When near right edge, position tooltip to the left */
+  .tooltip-responsive[data-position='left'] {
+    left: auto;
+    right: 0;
+    transform: translateX(0);
+  }
+
+  /* When near left edge, position tooltip to the right */
+  .tooltip-responsive[data-position='right'] {
+    left: 0;
+    right: auto;
+    transform: translateX(0);
+  }
+}
