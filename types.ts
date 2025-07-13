@@ -39,6 +39,22 @@ export type ProductImage = {
                 resource_type: string;
             };
         };
+        large?: {
+            ext: string;
+            url: string;
+            hash: string;
+            mime: string;
+            name: string;
+            path: string | null;
+            size: number;
+            width: number;
+            height: number;
+            sizeInBytes: number;
+            provider_metadata: {
+                public_id: string;
+                resource_type: string;
+            };
+        };
         thumbnail?: {
             ext: string;
             url: string;
@@ -70,5 +86,36 @@ export type ProductImage = {
     createdAt: string;
     updatedAt: string;
     publishedAt: string;
+};
+
+export type Product = {
+    id: string;
+    documentId: string;
+    productName: string;
+    productPrice: number;
+    productImages: ProductImage[];
+    ProductDescriptions: { children: { text: string }[] }[];
+    productBrand: { id: string; children: { text: string }[] }[];
+    productSizeAndFit: { children: { text: string }[] }[];
+    productLookAfterMe: { children: { text: string }[] }[];
+};
+
+export type Size = {
+    id: string;
+    sizeName: string;
+};
+
+export type Inventory = {
+    id: string;
+    quantity: number;
+    size: Size;
+};
+
+export type ProductResponse = {
+    data: Product[];
+};
+
+export type InventoryResponse = {
+    data: Inventory[];
 };
 
