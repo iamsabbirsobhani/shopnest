@@ -31,18 +31,7 @@ export default function SimpleCart() {
   };
 
   if (cartItemCount === 0) {
-    return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <ShoppingBag className="w-5 h-5 text-green-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Your Cart</h2>
-        </div>
-        <div className="text-center py-8">
-          <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500">Your cart is empty</p>
-        </div>
-      </div>
-    );
+    return null; // Don't render anything when cart is empty
   }
 
   return (

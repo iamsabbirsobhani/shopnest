@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
+  ShoppingBag,
 } from 'lucide-react';
 
 interface FormData {
@@ -101,14 +102,6 @@ export default function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState('standard');
   const [paymentMethod, setPaymentMethod] = useState('card');
 
-  // Redirect if cart is empty and auto-close cart popup
-  useEffect(() => {
-    if (cartItemCount === 0) {
-      router.push('/');
-      showToast('Your cart is empty', 'error');
-    }
-  }, [cartItemCount, router, showToast]);
-
   // Auto-close cart popup when checkout page loads
   useEffect(() => {
     closeCart();
@@ -116,6 +109,11 @@ export default function CheckoutPage() {
 
   // Measure SimpleCart height for dynamic positioning
   useEffect(() => {
+    if (cartItemCount === 0) {
+      setSimpleCartHeight(0);
+      return;
+    }
+
     const updateCartHeight = () => {
       if (simpleCartRef.current) {
         const height = simpleCartRef.current.offsetHeight;
@@ -127,7 +125,7 @@ export default function CheckoutPage() {
     window.addEventListener('resize', updateCartHeight);
 
     return () => window.removeEventListener('resize', updateCartHeight);
-  }, [cartItems]); // Re-measure when cart items change
+  }, [cartItems, cartItemCount]); // Re-measure when cart items change
 
   const shippingMethods = [
     {
@@ -316,7 +314,27 @@ export default function CheckoutPage() {
   };
 
   if (cartItemCount === 0) {
-    return null; // Will redirect
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full mx-4 text-center">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <ShoppingBag className="w-8 h-8 text-gray-400" />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            Your Cart is Empty
+          </h2>
+          <p className="text-gray-600 mb-6">
+            Please add some items to your cart before proceeding to checkout.
+          </p>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -1054,14 +1072,21 @@ export default function CheckoutPage() {
           {/* Right Column - Cart and Order Summary */}
           <div className="lg:col-span-1 space-y-6">
             {/* Simple Cart */}
-            <div ref={simpleCartRef} className="sticky top-24 z-20">
-              <SimpleCart />
-            </div>
+            {cartItemCount > 0 && (
+              <div ref={simpleCartRef} className="sticky top-24 z-20">
+                <SimpleCart />
+              </div>
+            )}
 
             {/* Order Summary */}
             <div
               className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky z-10"
-              style={{ top: `${96 + simpleCartHeight + 24}px` }}
+              style={{
+                top:
+                  cartItemCount > 0
+                    ? `${96 + simpleCartHeight + 24}px`
+                    : '96px',
+              }}
             >
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
                 Order Summary
