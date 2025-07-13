@@ -1061,7 +1061,7 @@ export default function CheckoutPage() {
             {/* Order Summary */}
             <div
               className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky z-10"
-              style={{ top: `${96 + simpleCartHeight}px` }}
+              style={{ top: `${96 + simpleCartHeight + 24}px` }}
             >
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
                 Order Summary

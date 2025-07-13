@@ -47,14 +47,21 @@ export default function SimpleCart() {
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <ShoppingBag className="w-5 h-5 text-green-600" />
-        <h2 className="text-lg font-semibold text-gray-900">Your Cart</h2>
-        <span className="text-sm text-gray-500">({cartItemCount} items)</span>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <ShoppingBag className="w-5 h-5 text-green-600" />
+          <h2 className="text-lg font-semibold text-gray-900">Your Cart</h2>
+          <span className="text-sm text-gray-500">({cartItemCount} items)</span>
+        </div>
+        {cartItems.length > 3 && (
+          <div className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-full">
+            Scroll to see more
+          </div>
+        )}
       </div>
 
       {/* Cart Items */}
-      <div className="space-y-4 mb-6">
+      <div className="space-y-4 mb-6 max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-400">
         {cartItems.map((item) => (
           <div
             key={`${item.documentId}-${item.size}`}
