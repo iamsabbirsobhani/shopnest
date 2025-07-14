@@ -10,6 +10,7 @@ import {
 import AddToCartButton from '@/components/AddToCartButton';
 import ProductImageViewer from '@/components/ProductImageViewer';
 import RelatedProductsClient from '@/components/RelatedProducts/RelatedProductsClient';
+import Breadcrumb from '@/components/Breadcrumb';
 import { ProductResponse, InventoryResponse, Inventory } from '@/types';
 
 function ProductDetailsClient({
@@ -24,6 +25,39 @@ function ProductDetailsClient({
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* Breadcrumb */}
+        <div className="mb-6">
+          <Breadcrumb
+            items={[
+              { label: 'Products', href: '/products' },
+              {
+                label: product.data[0]?.product_gender?.GenderName || 'All',
+                href: `/products/${
+                  product.data[0]?.product_gender?.GenderName?.toLowerCase() ||
+                  'all'
+                }`,
+              },
+              {
+                label:
+                  product.data[0]?.product_type?.productTypeName || 'Category',
+                href: `/products/${
+                  product.data[0]?.product_gender?.GenderName?.toLowerCase() ||
+                  'all'
+                }/${
+                  product.data[0]?.product_type?.productTypeName?.toLowerCase() ||
+                  'category'
+                }`,
+              },
+              {
+                label:
+                  product.data[0].productName.length > 25
+                    ? `${product.data[0].productName.substring(0, 25)}...`
+                    : product.data[0].productName,
+              },
+            ]}
+          />
+        </div>
+
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
             {/* Image Section with Carousel */}
