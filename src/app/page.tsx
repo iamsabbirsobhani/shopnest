@@ -5,6 +5,7 @@ import TestimonialsSection from '@/components/TestimonialsSection';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import FeaturedProducts from '@/components/FeaturedProducts';
 import SustainabilitySection from '@/components/SustainabilitySection';
+import AboutMe from '@/components/AboutMe';
 
 export default async function Home() {
   return (
@@ -27,6 +28,9 @@ export default async function Home() {
 
         {/* Testimonials */}
         <TestimonialsSection />
+
+        {/* About Me Section */}
+        <AboutMe />
 
         {/* Newsletter Signup */}
         <NewsletterSignup />
