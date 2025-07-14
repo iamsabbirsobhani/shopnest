@@ -11,12 +11,9 @@ import {
   SlidersHorizontal,
   Sparkles,
   Zap,
-  Clock,
   Tag,
   Palette,
   Ruler,
-  ShoppingBag,
-  Heart,
   TrendingUp,
   RefreshCw,
 } from 'lucide-react';
@@ -214,7 +211,7 @@ export default function ProductFilters({
     title: string;
     children: React.ReactNode;
     section: keyof typeof expandedSections;
-    icon?: any;
+    icon?: React.ComponentType<{ className?: string }>;
   }) => (
     <div className="border-b border-gray-200 last:border-b-0">
       <button
@@ -284,7 +281,7 @@ export default function ProductFilters({
     value: string;
     checked: boolean;
     onChange: () => void;
-    icon?: any;
+    icon?: React.ComponentType<{ className?: string }>;
   }) => (
     <label className="flex items-center gap-3 cursor-pointer group hover:text-green-600 transition-colors">
       <div className="relative">

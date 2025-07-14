@@ -1,6 +1,6 @@
 'use client';
 
-import { Info, Sparkles, Filter } from 'lucide-react';
+import { Filter } from 'lucide-react';
 
 export default function ShowcaseNotice() {
   return (

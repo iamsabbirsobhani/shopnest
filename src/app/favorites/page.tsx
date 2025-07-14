@@ -11,10 +11,6 @@ import {
   Sparkles,
   Star,
   Eye,
-  Plus,
-  Minus,
-  X,
-  Info,
   Gift,
 } from 'lucide-react';
 
@@ -156,7 +152,7 @@ export default function FavoritesPage() {
         <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-6 mb-8 text-white shadow-xl">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-              <Info className="w-4 h-4" />
+              <Gift className="w-4 h-4" />
             </div>
             <h2 className="text-lg font-bold">💝 Favorites Demo</h2>
           </div>
@@ -234,7 +230,7 @@ export default function FavoritesPage() {
 
             {/* Favorites Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {favorites.map((item, index) => (
+              {favorites.map((item) => (
                 <div
                   key={item.documentId}
                   className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
