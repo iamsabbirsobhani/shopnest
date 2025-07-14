@@ -15,18 +15,79 @@ const baseUrl =
   process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
 
 // Function to fetch products from the database
-async function getProducts(): Promise<ProductData[]> {
+async function getProducts() {
   try {
     const response = await fetch(
       `${baseUrl}/api/products?populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
       { cache: 'no-store' },
     );
     const data = await response.json();
-    return (data.data || []) as ProductData[];
+    return data.data || [];
   } catch (error) {
     console.error('Error fetching products:', error);
     return [];
   }
+}
+
+// Showcase Notice Component
+function ShowcaseNotice() {
+  return (
+    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6 mb-8">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0">
+          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+            <svg
+              className="w-5 h-5 text-blue-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+        </div>
+        <div className="flex-1">
+          <h3 className="text-lg font-semibold text-blue-900 mb-2">
+            🚀 Demo Showcase - Full-Featured E-commerce Solution
+          </h3>
+          <p className="text-blue-800 mb-3">
+            This is a <strong>demonstration</strong> with sample data. When you
+            purchase the complete web application, all functionalities will be
+            fully operational with real data, user authentication, payment
+            processing, and complete e-commerce features.
+          </p>
+          <div className="bg-white rounded-lg p-4 border border-blue-200">
+            <p className="text-sm text-blue-700 mb-2">
+              <strong>Ready to launch your own e-commerce platform?</strong>
+            </p>
+            <div className="flex items-center gap-2 text-blue-600">
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+              <span className="font-medium">
+                Contact: sabbirsobhani@gmail.com
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default async function Orders() {
@@ -144,5 +205,10 @@ export default async function Orders() {
     },
   ];
 
-  return <OrdersClient orders={orders} />;
+  return (
+    <div>
+      <ShowcaseNotice />
+      <OrdersClient orders={orders} />
+    </div>
+  );
 }

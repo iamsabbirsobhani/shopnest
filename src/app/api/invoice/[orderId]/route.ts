@@ -54,8 +54,11 @@ async function fetchOrder(orderId: string): Promise<OrderData> {
     };
 }
 
-export async function GET(req: NextRequest, context: { params: { orderId: string } }) {
-    const { orderId } = await context.params;
+export async function GET(
+    req: NextRequest,
+    { params }: { params: Promise<{ orderId: string }> }
+) {
+    const { orderId } = await params;
     const order = await fetchOrder(orderId);
 
     // Create PDF using jsPDF
