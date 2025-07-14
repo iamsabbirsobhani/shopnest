@@ -14,6 +14,7 @@ import {
   Download,
   Share2,
   ArrowRight,
+  Info,
 } from 'lucide-react';
 
 export default function OrderConfirmationPage() {
@@ -31,18 +32,27 @@ export default function OrderConfirmationPage() {
       day: 'numeric',
     });
   });
+  const [hasClearedCart, setHasClearedCart] = useState(false);
 
-  // Clear cart on component mount
+  // Clear cart on component mount (only once)
   useEffect(() => {
-    clearCart();
-  }, [clearCart]);
+    if (!hasClearedCart && cartItems.length > 0) {
+      clearCart();
+      setHasClearedCart(true);
+    }
+  }, [clearCart, cartItems.length, hasClearedCart]);
 
   // Redirect if no items (shouldn't happen but safety check)
   useEffect(() => {
-    if (cartItems.length === 0) {
-      router.push('/');
+    if (hasClearedCart && cartItems.length === 0) {
+      // Don't redirect immediately, let user see the confirmation
+      const timeoutId = setTimeout(() => {
+        router.push('/');
+      }, 10000); // Redirect after 10 seconds
+
+      return () => clearTimeout(timeoutId);
     }
-  }, [cartItems.length, router]);
+  }, [cartItems.length, router, hasClearedCart]);
 
   const calculateTotal = () => {
     return cartItems.reduce(
@@ -95,24 +105,16 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <Home className="w-5 h-5 text-gray-600" />
-              <span className="text-sm font-medium text-gray-600">
-                Back to Home
-              </span>
-            </Link>
-
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 text-green-600" />
-                <span className="text-sm text-gray-600">Order Confirmed</span>
-              </div>
-            </div>
+      {/* Demo Notice */}
+      <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-sm">
+          <div className="w-4 h-4 bg-white/20 rounded-full flex items-center justify-center">
+            <Info className="w-3 h-3" />
           </div>
+          <span>
+            🎉 Demo Order Confirmation - This is a demonstration of the order
+            completion flow
+          </span>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import {
   Eye,
   EyeOff,
   ShoppingBag,
+  Info,
 } from 'lucide-react';
 
 interface FormData {
@@ -121,11 +122,15 @@ export default function CheckoutPage() {
       }
     };
 
-    updateCartHeight();
+    // Use setTimeout to ensure DOM is updated
+    const timeoutId = setTimeout(updateCartHeight, 0);
     window.addEventListener('resize', updateCartHeight);
 
-    return () => window.removeEventListener('resize', updateCartHeight);
-  }, [cartItems, cartItemCount]); // Re-measure when cart items change
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', updateCartHeight);
+    };
+  }, [cartItemCount]); // Only depend on cartItemCount, not cartItems
 
   const shippingMethods = [
     {
@@ -301,13 +306,23 @@ export default function CheckoutPage() {
     setIsLoading(true);
 
     try {
-      // Simulate payment processing
+      // Simulate payment processing for demo
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      showToast('Order placed successfully!', 'success');
+      // Show success message
+      showToast(
+        'Demo order placed successfully! Redirecting to confirmation...',
+        'success',
+      );
+
+      // Small delay to show the success message
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // Redirect to order confirmation
       router.push('/order-confirmation');
-    } catch {
-      showToast('Payment failed. Please try again.', 'error');
+    } catch (error) {
+      console.error('Order placement error:', error);
+      showToast('Demo payment failed. Please try again.', 'error');
     } finally {
       setIsLoading(false);
     }
@@ -339,22 +354,39 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-              <span className="text-sm font-medium text-gray-600">
-                Continue Shopping
-              </span>
-            </Link>
+      {/* Demo Notice */}
+      <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 px-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-sm">
+          <div className="w-4 h-4 bg-white/20 rounded-full flex items-center justify-center">
+            <Info className="w-3 h-3" />
+          </div>
+          <span>
+            🚀 Demo Checkout - Any payment information will work for
+            demonstration purposes
+          </span>
+        </div>
+      </div>
 
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <Lock className="w-4 h-4 text-green-600" />
-                <span className="text-sm text-gray-600">Secure Checkout</span>
+              <Link
+                href="/"
+                className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                <span>Continue Shopping</span>
+              </Link>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                <ShoppingBag className="w-4 h-4 text-green-600" />
               </div>
+              <span className="text-lg font-semibold text-gray-900">
+                Checkout
+              </span>
             </div>
           </div>
         </div>
