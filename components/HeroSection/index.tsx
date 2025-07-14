@@ -22,7 +22,7 @@ export default function HeroSection() {
     },
     {
       image: '/hero/2.png',
-      title: 'Men&apos;s Essential Wardrobe',
+      title: 'Mens Essential Wardrobe',
       subtitle: 'Timeless pieces for the modern man',
       description:
         'Quality clothing that combines comfort with sophisticated style',

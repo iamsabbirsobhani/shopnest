@@ -8,7 +8,7 @@ const instagramPosts = [
   {
     id: 1,
     username: '@fashionista_style',
-    image: '/hero/1.png',
+    image: '/insta/1.jpg',
     likes: '2.4k',
     comments: '89',
     caption: 'Loving this summer collection! 🌞 #fashion #summer #style',
@@ -17,7 +17,7 @@ const instagramPosts = [
   {
     id: 2,
     username: '@trendy_outfits',
-    image: '/hero/2.png',
+    image: '/insta/6.png',
     likes: '1.8k',
     comments: '156',
     caption: 'Perfect for any occasion ✨ #outfit #fashion #trendy',
@@ -26,7 +26,7 @@ const instagramPosts = [
   {
     id: 3,
     username: '@style_blogger',
-    image: '/hero/1.png',
+    image: '/insta/3.jpg',
     likes: '3.2k',
     comments: '234',
     caption: 'New arrivals are here! 🛍️ #newcollection #fashion #shopping',
@@ -35,7 +35,7 @@ const instagramPosts = [
   {
     id: 4,
     username: '@fashion_forward',
-    image: '/hero/2.png',
+    image: '/insta/4.jpg',
     likes: '1.5k',
     comments: '67',
     caption: 'Casual chic vibes 💫 #casual #chic #fashion',
@@ -44,7 +44,7 @@ const instagramPosts = [
   {
     id: 5,
     username: '@style_inspiration',
-    image: '/hero/1.png',
+    image: '/insta/2.jpg',
     likes: '2.1k',
     comments: '123',
     caption: 'Weekend outfit goals 🎯 #weekend #outfit #goals',
@@ -53,7 +53,7 @@ const instagramPosts = [
   {
     id: 6,
     username: '@fashion_trends',
-    image: '/hero/2.png',
+    image: '/insta/5.jpg',
     likes: '2.9k',
     comments: '198',
     caption: 'Elevate your style game 🔥 #style #fashion #trends',
