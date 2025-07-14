@@ -6,8 +6,12 @@ import Typography from '@mui/joy/Typography';
 import HomeIcon from '@mui/icons-material/Home';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ProductCard from '../ProductCard';
+import ProductFilters from '../ProductFilters';
+import FilterToggle from '../ProductFilters/FilterToggle';
+import ShowcaseNotice from '../ProductFilters/ShowcaseNotice';
 import { ProductImage } from '@/types';
 import { useEffect, useState } from 'react';
+import { Filter, Grid, List } from 'lucide-react';
 
 const baseUrl =
   process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
@@ -102,6 +106,22 @@ export default function ProductContainer({
     }>
   >([]);
   const [loading, setLoading] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [activeFilters, setActiveFilters] = useState({
+    priceRange: [0, 500] as [number, number],
+    sizes: [] as string[],
+    colors: [] as string[],
+    brands: [] as string[],
+    ratings: [] as number[],
+    availability: [] as string[],
+    sortBy: 'newest',
+    onSale: false,
+    newArrivals: false,
+    trending: false,
+    freeShipping: false,
+    inStock: false,
+  });
 
   useEffect(() => {
     const fetchData = async () => {
@@ -147,8 +167,49 @@ export default function ProductContainer({
   const genderSlug =
     gender === 'Female' ? 'women' : gender === 'Male' ? 'men' : 'unisex';
 
+  const handleFiltersChange = (filters: typeof activeFilters) => {
+    setActiveFilters(filters);
+  };
+
+  const clearAllFilters = () => {
+    setActiveFilters({
+      priceRange: [0, 500],
+      sizes: [],
+      colors: [],
+      brands: [],
+      ratings: [],
+      availability: [],
+      sortBy: 'newest',
+      onSale: false,
+      newArrivals: false,
+      trending: false,
+      freeShipping: false,
+      inStock: false,
+    });
+  };
+
+  const getActiveFiltersCount = () => {
+    return (
+      (activeFilters.sizes.length > 0 ? 1 : 0) +
+      (activeFilters.colors.length > 0 ? 1 : 0) +
+      (activeFilters.brands.length > 0 ? 1 : 0) +
+      (activeFilters.ratings.length > 0 ? 1 : 0) +
+      (activeFilters.onSale ? 1 : 0) +
+      (activeFilters.newArrivals ? 1 : 0) +
+      (activeFilters.trending ? 1 : 0) +
+      (activeFilters.freeShipping ? 1 : 0) +
+      (activeFilters.inStock ? 1 : 0) +
+      (activeFilters.priceRange[0] > 0 || activeFilters.priceRange[1] < 500
+        ? 1
+        : 0)
+    );
+  };
+
   return (
     <div className="max-w-7xl mx-auto mt-[3vh] px-4 sm:px-6 lg:px-8">
+      {/* Showcase Notice */}
+      <ShowcaseNotice />
+
       {/* Enhanced Breadcrumbs */}
       <div className="mb-6 mt-4">
         <Breadcrumbs
@@ -239,70 +300,161 @@ export default function ProductContainer({
         </div>
       )}
 
-      {/* Products Grid */}
-      {loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
-          {[...Array(10)].map((_, index) => (
-            <div
-              key={index}
-              className="bg-gray-200 animate-pulse rounded-lg aspect-[3/4]"
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
-          {productsWithInventories.map(
-            (product: {
-              id: string;
-              documentId: string;
-              productName: string;
-              productPrice: number;
-              productImages: ProductImage[];
-              inventories: Array<{
-                id: string;
-                size: { sizeName: string; id: string };
-                quantity: number;
-              }>;
-            }) => (
-              <ProductCard
-                key={product.id}
-                imgUrl={
-                  product.productImages[1]?.formats?.small?.url ||
-                  product.productImages[0]?.formats?.small?.url ||
-                  ''
-                }
-                title={product.productName}
-                price={product.productPrice}
-                documentId={product.documentId}
-                allImages={product.productImages.map(
-                  (img: ProductImage) => img.formats?.small?.url || img.url,
-                )}
-                product={{
-                  id: product.id,
-                  documentId: product.documentId,
-                  productName: product.productName,
-                  productPrice: product.productPrice,
-                  productImages: product.productImages,
-                }}
-                inventories={product.inventories}
-              />
-            ),
-          )}
-        </div>
-      )}
+      {/* Mobile Filter Toggle */}
+      <div className="md:hidden mb-4">
+        <FilterToggle
+          onToggleFilters={() => setShowFilters(!showFilters)}
+          activeFiltersCount={getActiveFiltersCount()}
+          totalProducts={productsWithInventories.length}
+          onClearAll={clearAllFilters}
+        />
+      </div>
 
-      {/* No Products Message */}
-      {!loading &&
-        (!productsWithInventories || productsWithInventories.length === 0) && (
-          <div className="text-center py-12">
-            <div className="text-gray-500 text-lg mb-2">No products found</div>
-            <p className="text-gray-400 text-sm">
-              {category
-                ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
-                : `No products available for ${genderDisplay.toLowerCase()}`}
-            </p>
+      {/* Desktop Filter Controls */}
+      <div className="hidden md:flex items-center justify-between mb-6">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+              showFilters
+                ? 'bg-green-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            <Filter className="w-4 h-4" />
+            <span>Filters</span>
+            {getActiveFiltersCount() > 0 && (
+              <span className="bg-white text-green-600 text-xs px-2 py-1 rounded-full font-bold">
+                {getActiveFiltersCount()}
+              </span>
+            )}
+          </button>
+
+          <span className="text-sm text-gray-600">
+            {productsWithInventories.length} products
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`p-2 rounded-lg transition-colors ${
+              viewMode === 'grid'
+                ? 'bg-green-600 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            <Grid className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setViewMode('list')}
+            className={`p-2 rounded-lg transition-colors ${
+              viewMode === 'list'
+                ? 'bg-green-600 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            <List className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content with Filters */}
+      <div className="flex gap-6">
+        {/* Desktop Filters Sidebar */}
+        {showFilters && (
+          <div className="hidden md:block w-80 flex-shrink-0">
+            <ProductFilters
+              onFiltersChange={handleFiltersChange}
+              totalProducts={productsWithInventories.length}
+            />
           </div>
         )}
+
+        {/* Mobile Filters Overlay */}
+        {showFilters && (
+          <div className="fixed inset-0 bg-black/50 z-50 md:hidden">
+            <div className="absolute right-0 top-0 h-full w-80 bg-white">
+              <ProductFilters
+                onFiltersChange={handleFiltersChange}
+                totalProducts={productsWithInventories.length}
+                isMobile={true}
+                onClose={() => setShowFilters(false)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Products Grid */}
+        <div className="flex-1">
+          {loading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
+              {[...Array(10)].map((_, index) => (
+                <div
+                  key={index}
+                  className="bg-gray-200 animate-pulse rounded-lg aspect-[3/4]"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
+              {productsWithInventories.map(
+                (product: {
+                  id: string;
+                  documentId: string;
+                  productName: string;
+                  productPrice: number;
+                  productImages: ProductImage[];
+                  inventories: Array<{
+                    id: string;
+                    size: { sizeName: string; id: string };
+                    quantity: number;
+                  }>;
+                }) => (
+                  <ProductCard
+                    key={product.id}
+                    imgUrl={
+                      product.productImages[1]?.formats?.small?.url ||
+                      product.productImages[0]?.formats?.small?.url ||
+                      ''
+                    }
+                    title={product.productName}
+                    price={product.productPrice}
+                    documentId={product.documentId}
+                    allImages={product.productImages.map(
+                      (img: ProductImage) => img.formats?.small?.url || img.url,
+                    )}
+                    product={{
+                      id: product.id,
+                      documentId: product.documentId,
+                      productName: product.productName,
+                      productPrice: product.productPrice,
+                      productImages: product.productImages,
+                    }}
+                    inventories={product.inventories}
+                  />
+                ),
+              )}
+            </div>
+          )}
+
+          {/* No Products Message */}
+          {!loading &&
+            (!productsWithInventories ||
+              productsWithInventories.length === 0) && (
+              <div className="text-center py-12">
+                <div className="text-gray-500 text-lg mb-2">
+                  No products found
+                </div>
+                <p className="text-gray-400 text-sm">
+                  {category
+                    ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
+                    : `No products available for ${genderDisplay.toLowerCase()}`}
+                </p>
+              </div>
+            )}
+        </div>
+      </div>
     </div>
   );
 }

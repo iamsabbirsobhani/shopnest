@@ -9,6 +9,7 @@ const publicRoutes = [
     '/product/details',
     '/checkout',
     '/order-confirmation',
+    '/favorites', // Allow access to favorites page
     '/user/profile', // Allow access to profile pages for demo users
 ]
 

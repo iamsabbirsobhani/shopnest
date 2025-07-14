@@ -70,10 +70,10 @@ export default function ProfileClient() {
 
   const handleLogout = () => {
     localStorage.removeItem('demoUser');
-    
+
     // Dispatch custom event to notify other components
     window.dispatchEvent(new Event('userAuthChange'));
-    
+
     window.location.href = '/';
   };
 
@@ -87,8 +87,8 @@ export default function ProfileClient() {
     },
     {
       icon: <Heart className="w-5 h-5" />,
-      label: 'Wishlists',
-      href: '/user/profile/wishlists',
+      label: 'Favorites',
+      href: '/favorites',
       description: 'Your saved items and favorites',
     },
     {

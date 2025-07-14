@@ -23,6 +23,7 @@ export default function Navbar() {
   );
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [favoritesCount, setFavoritesCount] = useState(0);
 
   useEffect(() => {
     // Check for demo user data in localStorage
@@ -65,11 +66,30 @@ export default function Navbar() {
       checkDemoUser();
     };
 
+    // Check favorites count
+    const checkFavoritesCount = () => {
+      if (typeof window !== 'undefined') {
+        try {
+          const favorites = JSON.parse(
+            localStorage.getItem('favorites') || '[]',
+          );
+          setFavoritesCount(favorites.length);
+        } catch (error) {
+          console.error('Error parsing favorites:', error);
+          setFavoritesCount(0);
+        }
+      }
+    };
+
+    checkFavoritesCount();
+
     window.addEventListener('userAuthChange', handleUserChange);
+    window.addEventListener('favoritesChanged', checkFavoritesCount);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('userAuthChange', handleUserChange);
+      window.removeEventListener('favoritesChanged', checkFavoritesCount);
     };
   }, []);
 
@@ -185,11 +205,16 @@ export default function Navbar() {
               )}
 
               <Link
-                href="/register"
-                className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
+                href="/favorites"
+                className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors relative"
               >
                 <Heart className="w-4 h-4" />
                 <span>Favourites</span>
+                {favoritesCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {favoritesCount > 99 ? '99+' : favoritesCount}
+                  </span>
+                )}
               </Link>
 
               <CartButton />
@@ -356,13 +381,18 @@ export default function Navbar() {
                   )}
 
                   <Link
-                    href="/register"
+                    href="/favorites"
                     className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
                     onClick={closeMobileMenu}
                   >
                     <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                      <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center relative">
                         <Heart className="w-4 h-4 text-red-600" />
+                        {favoritesCount > 0 && (
+                          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                            {favoritesCount > 9 ? '9+' : favoritesCount}
+                          </span>
+                        )}
                       </div>
                       <span className="font-medium">Favourites</span>
                     </div>
@@ -511,7 +541,7 @@ export default function Navbar() {
             )}
 
             <Link
-              href="/register"
+              href="/favorites"
               className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
             >
               <Heart className="w-4 h-4" />

@@ -1,12 +1,20 @@
 'use client';
 
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import QuickViewModal from './QuickViewModal';
 import AddToCartButton from '@/components/AddToCartButton';
 import { ProductImage } from '@/types';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, X, Heart } from 'lucide-react';
+
+interface FavoriteItem {
+  documentId: string;
+  productName: string;
+  productPrice: number;
+  productImage: string;
+  addedAt: string;
+}
 
 export default function ProductCard({
   imgUrl,
@@ -38,9 +46,19 @@ export default function ProductCard({
   const [imageLoading, setImageLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isAddingToFavorites, setIsAddingToFavorites] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
   const [showAllSizes, setShowAllSizes] = useState(false);
+
+  // Check if item is in favorites on component mount
+  useEffect(() => {
+    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    const isInFavorites = favorites.some(
+      (item: FavoriteItem) => item.documentId === documentId,
+    );
+    setIsWishlisted(isInFavorites);
+  }, [documentId]);
 
   const handleImageLoad = () => {
     setImageLoading(false);
@@ -51,10 +69,81 @@ export default function ProductCard({
     setImageError(true);
   };
 
-  const toggleWishlist = (e: React.MouseEvent) => {
+  const toggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+
+    if (isAddingToFavorites) return;
+
+    setIsAddingToFavorites(true);
+
+    try {
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+      if (isWishlisted) {
+        // Remove from favorites
+        const updatedFavorites = favorites.filter(
+          (item: FavoriteItem) => item.documentId !== documentId,
+        );
+        localStorage.setItem('favorites', JSON.stringify(updatedFavorites));
+        setIsWishlisted(false);
+
+        // Show removal toast
+        showToast('Removed from favorites', 'info');
+      } else {
+        // Add to favorites
+        const newFavorite: FavoriteItem = {
+          documentId,
+          productName: title,
+          productPrice: price,
+          productImage: imgUrl,
+          addedAt: new Date().toISOString(),
+        };
+
+        const updatedFavorites = [...favorites, newFavorite];
+        localStorage.setItem('favorites', JSON.stringify(updatedFavorites));
+        setIsWishlisted(true);
+
+        // Show success toast
+        showToast('Added to favorites! ❤️', 'success');
+      }
+
+      // Dispatch custom event to notify other components
+      window.dispatchEvent(new Event('favoritesChanged'));
+    } catch (error) {
+      console.error('Error updating favorites:', error);
+      showToast('Failed to update favorites', 'error');
+    } finally {
+      setIsAddingToFavorites(false);
+    }
+  };
+
+  const showToast = (message: string, type: 'success' | 'error' | 'info') => {
+    // Create a simple toast notification
+    const toast = document.createElement('div');
+    toast.className = `fixed top-4 right-4 z-50 px-4 py-2 rounded-lg text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 ${
+      type === 'success'
+        ? 'bg-green-500'
+        : type === 'error'
+        ? 'bg-red-500'
+        : 'bg-blue-500'
+    }`;
+    toast.textContent = message;
+
+    document.body.appendChild(toast);
+
+    // Animate in
+    setTimeout(() => {
+      toast.style.transform = 'translateX(0)';
+    }, 100);
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+      toast.style.transform = 'translateX(full)';
+      setTimeout(() => {
+        document.body.removeChild(toast);
+      }, 300);
+    }, 3000);
   };
 
   return (
@@ -100,25 +189,22 @@ export default function ProductCard({
           {/* Wishlist Button */}
           <button
             onClick={toggleWishlist}
-            className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-200 shadow-sm hover:shadow-md opacity-0 group-hover:opacity-100 z-10"
+            disabled={isAddingToFavorites}
+            className={`absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white transition-all duration-200 shadow-sm hover:shadow-md opacity-0 group-hover:opacity-100 z-10 ${
+              isAddingToFavorites ? 'cursor-not-allowed' : ''
+            }`}
           >
-            <svg
-              className={`w-4 h-4 transition-colors duration-200 ${
-                isWishlisted
-                  ? 'text-red-500 fill-current'
-                  : 'text-gray-600 hover:text-red-500'
-              }`}
-              fill={isWishlisted ? 'currentColor' : 'none'}
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
+            {isAddingToFavorites ? (
+              <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+            ) : (
+              <Heart
+                className={`w-4 h-4 transition-all duration-200 ${
+                  isWishlisted
+                    ? 'text-red-500 fill-current scale-110'
+                    : 'text-gray-600 hover:text-red-500 hover:scale-110'
+                }`}
               />
-            </svg>
+            )}
           </button>
 
           {/* Quick View Button */}
