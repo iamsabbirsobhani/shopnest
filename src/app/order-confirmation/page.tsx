@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+
 import { useCart, useCartActions } from '@/store/hooks';
 import {
   CheckCircle,
@@ -25,7 +25,6 @@ import {
 export default function OrderConfirmationPage() {
   const { cartItems } = useCart();
   const { clearCart } = useCartActions();
-  const router = useRouter();
   const [orderNumber] = useState(`ORD-${Date.now().toString().slice(-8)}`);
   const [estimatedDelivery] = useState(() => {
     const date = new Date();
@@ -39,6 +38,24 @@ export default function OrderConfirmationPage() {
   });
   const [hasClearedCart, setHasClearedCart] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [demoItems] = useState([
+    {
+      documentId: 'demo-1',
+      productName: 'Demo Product 1',
+      productPrice: 29.99,
+      productImage: '/hero/1.png',
+      size: 'M',
+      quantity: 2,
+    },
+    {
+      documentId: 'demo-2',
+      productName: 'Demo Product 2',
+      productPrice: 49.99,
+      productImage: '/hero/2.png',
+      size: 'L',
+      quantity: 1,
+    },
+  ]);
 
   // Clear cart on component mount (only once)
   useEffect(() => {
@@ -55,20 +72,11 @@ export default function OrderConfirmationPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Redirect if no items (shouldn't happen but safety check)
-  useEffect(() => {
-    if (hasClearedCart && cartItems.length === 0) {
-      // Don't redirect immediately, let user see the confirmation
-      const timeoutId = setTimeout(() => {
-        router.push('/');
-      }, 10000); // Redirect after 10 seconds
-
-      return () => clearTimeout(timeoutId);
-    }
-  }, [cartItems.length, router, hasClearedCart]);
+  // Use demo items if cart is empty
+  const displayItems = cartItems.length > 0 ? cartItems : demoItems;
 
   const calculateTotal = () => {
-    return cartItems.reduce(
+    return displayItems.reduce(
       (total, item) => total + item.productPrice * item.quantity,
       0,
     );
@@ -78,7 +86,7 @@ export default function OrderConfirmationPage() {
     // In a real app, this would generate and download a PDF receipt
     const receiptData = {
       orderNumber,
-      items: cartItems,
+      items: displayItems,
       total: calculateTotal(),
       date: new Date().toLocaleDateString(),
     };
@@ -111,10 +119,6 @@ export default function OrderConfirmationPage() {
       );
     }
   };
-
-  if (cartItems.length === 0) {
-    return null; // Will redirect
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50 relative overflow-hidden">
@@ -186,7 +190,7 @@ export default function OrderConfirmationPage() {
 
           {/* Items */}
           <div className="space-y-4 mb-6">
-            {cartItems.map((item, index) => (
+            {displayItems.map((item, index) => (
               <div
                 key={`${item.documentId}-${item.size}-${index}`}
                 className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
