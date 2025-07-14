@@ -1,61 +1,55 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-
-export async function login(formData: FormData) {
+export async function signIn(formData: { email: string; password: string }) {
     // Demo mode - accept any email/password combination
-    const data = {
-        email: formData.get('email') as string,
-        password: formData.get('password') as string,
+    if (!formData.email || !formData.email.includes('@')) {
+        throw new Error('Please enter a valid email address');
     }
 
-    // For demo purposes, we'll accept any valid email format
-    if (!data.email || !data.email.includes('@')) {
-        redirect('/error')
+    if (!formData.password || formData.password.length < 3) {
+        throw new Error('Password must be at least 3 characters long');
     }
 
-    // Store demo user data in localStorage (this will be handled by the client)
-    const demoUser = {
-        email: data.email,
-        name: data.email.split('@')[0], // Use email prefix as name
+    // Simulate loading
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Return demo user data (client will handle localStorage)
+    return {
+        email: formData.email,
+        name: formData.email.split('@')[0], // Use email prefix as name
         isDemo: true,
-        loginTime: new Date().toISOString()
-    }
-
-    // Note: localStorage can't be set from server actions
-    // The client-side form submission will handle this
-    // We'll redirect to a page that will set the localStorage
-
-    revalidatePath('/', 'layout')
-    redirect('/user/profile/details?login=success&user=' + encodeURIComponent(JSON.stringify(demoUser)))
+        loginTime: new Date().toISOString(),
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
+            formData.email.split('@')[0]
+        )}&background=3B82F6&color=fff&size=128`,
+    };
 }
 
-export async function signup(formData: FormData) {
+export async function signUp(formData: { name: string; email: string; password: string }) {
     // Demo mode - accept any email/password combination
-    const data = {
-        email: formData.get('email') as string,
-        password: formData.get('password') as string,
-        name: formData.get('name') as string,
+    if (!formData.email || !formData.email.includes('@')) {
+        throw new Error('Please enter a valid email address');
     }
 
-    // For demo purposes, we'll accept any valid email format
-    if (!data.email || !data.email.includes('@')) {
-        redirect('/error')
+    if (!formData.password || formData.password.length < 3) {
+        throw new Error('Password must be at least 3 characters long');
     }
 
-    // Store demo user data in localStorage (this will be handled by the client)
-    const demoUser = {
-        email: data.email,
-        name: data.name || data.email.split('@')[0],
+    if (!formData.name || formData.name.trim().length < 2) {
+        throw new Error('Please enter your full name');
+    }
+
+    // Simulate loading
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Return demo user data (client will handle localStorage)
+    return {
+        email: formData.email,
+        name: formData.name,
         isDemo: true,
-        loginTime: new Date().toISOString()
-    }
-
-    // Note: localStorage can't be set from server actions
-    // The client-side form submission will handle this
-    // We'll redirect to a page that will set the localStorage
-
-    revalidatePath('/', 'layout')
-    redirect('/user/profile/details?signup=success&user=' + encodeURIComponent(JSON.stringify(demoUser)))
+        loginTime: new Date().toISOString(),
+        avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
+            formData.name
+        )}&background=3B82F6&color=fff&size=128`,
+    };
 }

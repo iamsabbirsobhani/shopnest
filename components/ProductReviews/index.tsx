@@ -199,6 +199,15 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
 
     checkUserLogin();
 
+    // Check if user just returned from login (for auto-opening review form)
+    const returnToUrl = localStorage.getItem('returnToAfterLogin');
+    if (returnToUrl && returnToUrl === window.location.href) {
+      // User just returned from login, show success message and open review form
+      showToast('Welcome back! You can now write your review.', 'success');
+      setShowReviewForm(true);
+      localStorage.removeItem('returnToAfterLogin');
+    }
+
     // Load demo reviews (randomly select 5-8 reviews)
     const loadDemoReviews = () => {
       const shuffled = [...DEMO_REVIEWS].sort(() => 0.5 - Math.random());
@@ -228,6 +237,15 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
   }, [productId]);
 
   const allReviews = [...userReviews, ...reviews];
+
+  const handleLoginRedirect = () => {
+    // Store the current page URL in localStorage for redirect after login
+    const currentUrl = window.location.href;
+    localStorage.setItem('returnToAfterLogin', currentUrl);
+
+    // Redirect to login page
+    window.location.href = '/login';
+  };
 
   const handleSubmitReview = () => {
     if (!isLoggedIn) {
@@ -358,8 +376,11 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
               <p className="text-gray-600 mb-4">
                 Please log in to write a review
               </p>
+              <p className="text-sm text-blue-600 mb-4">
+                💡 You&apos;ll be redirected back to this page after login
+              </p>
               <button
-                onClick={() => (window.location.href = '/login')}
+                onClick={handleLoginRedirect}
                 className="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
               >
                 Go to Login
