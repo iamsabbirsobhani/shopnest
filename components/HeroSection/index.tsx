@@ -43,7 +43,7 @@ export default function HeroSection() {
   const currentHero = heroSlides[currentSlide];
 
   return (
-    <section className="relative h-screen overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50">
+    <section className="relative min-h-screen h-auto sm:h-screen overflow-hidden bg-gradient-to-br from-slate-50 to-blue-50">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(0,0,0,0.1)_1px,transparent_0)] bg-[length:20px_20px]"></div>
@@ -128,7 +128,7 @@ export default function HeroSection() {
                   : '-translate-x-12 opacity-0'
               }`}
             >
-              <div className="relative">
+              <div className="relative overflow-visible">
                 {/* Main Image */}
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl">
                   <Image
@@ -151,7 +151,7 @@ export default function HeroSection() {
                   </div>
                 </div>
 
-                <div className="absolute bottom-4 left-4 sm:-bottom-4 sm:-left-4 bg-white rounded-xl p-4 shadow-lg">
+                <div className="absolute bottom-2 left-2 sm:-bottom-4 sm:-left-4 bg-white rounded-xl p-3 sm:p-4 shadow-lg z-10">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                     <span className="text-sm font-medium text-gray-700">

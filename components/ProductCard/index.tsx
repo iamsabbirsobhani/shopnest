@@ -6,6 +6,7 @@ import Link from 'next/link';
 import QuickViewModal from './QuickViewModal';
 import AddToCartButton from '@/components/AddToCartButton';
 import { ProductImage } from '@/types';
+import { ChevronDown, X } from 'lucide-react';
 
 export default function ProductCard({
   imgUrl,
@@ -39,6 +40,7 @@ export default function ProductCard({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
+  const [showAllSizes, setShowAllSizes] = useState(false);
 
   const handleImageLoad = () => {
     setImageLoading(false);
@@ -184,39 +186,58 @@ export default function ProductCard({
           </div>
 
           {/* Size Rectangles */}
-          <div className="flex gap-1.5 mb-3">
-            {inventories.map((inventory) => {
-              // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
-              const sizeDisplay = inventory.size.sizeName.split('-')[0].trim();
+          <div className="relative mb-3">
+            <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1">
+              {inventories.map((inventory) => {
+                // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
+                const sizeDisplay = inventory.size.sizeName
+                  .split('-')[0]
+                  .trim();
 
-              return (
-                <button
-                  key={inventory.id}
-                  type="button"
-                  disabled={inventory.quantity === 0}
-                  onClick={() =>
-                    inventory.quantity > 0
-                      ? setSelectedSizeId(inventory.size.id)
-                      : null
-                  }
-                  className={`w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
-                    ${
-                      selectedSizeId === inventory.size.id
-                        ? 'border-green-600 bg-green-50 text-green-700'
-                        : 'border-gray-300 bg-white text-gray-700'
+                return (
+                  <button
+                    key={inventory.id}
+                    type="button"
+                    disabled={inventory.quantity === 0}
+                    onClick={() =>
+                      inventory.quantity > 0
+                        ? setSelectedSizeId(inventory.size.id)
+                        : null
                     }
-                    ${
-                      inventory.quantity === 0
-                        ? 'opacity-50 cursor-not-allowed'
-                        : 'hover:border-green-500 hover:bg-green-50'
-                    }
-                  `}
-                  aria-label={inventory.size.sizeName}
-                >
-                  {sizeDisplay}
-                </button>
-              );
-            })}
+                    className={`flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
+                      ${
+                        selectedSizeId === inventory.size.id
+                          ? 'border-green-600 bg-green-50 text-green-700'
+                          : 'border-gray-300 bg-white text-gray-700'
+                      }
+                      ${
+                        inventory.quantity === 0
+                          ? 'opacity-50 cursor-not-allowed'
+                          : 'hover:border-green-500 hover:bg-green-50'
+                      }
+                    `}
+                    aria-label={inventory.size.sizeName}
+                  >
+                    {sizeDisplay}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Gradient fade indicators */}
+            <div className="absolute left-0 top-0 bottom-1 w-4 bg-gradient-to-r from-white to-transparent pointer-events-none"></div>
+            <div className="absolute right-0 top-0 bottom-1 w-4 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
+
+            {/* View All Sizes Button */}
+            {inventories.length > 6 && (
+              <button
+                onClick={() => setShowAllSizes(true)}
+                className="absolute -top-1 -right-1 bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full font-medium transition-colors duration-200 flex items-center gap-1"
+              >
+                <span>View All</span>
+                <ChevronDown className="w-3 h-3" />
+              </button>
+            )}
           </div>
 
           {/* Add to Cart Button */}
@@ -244,6 +265,83 @@ export default function ProductCard({
         product={product}
         inventories={inventories}
       />
+
+      {/* All Sizes Modal */}
+      {showAllSizes && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[80vh] overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Select Size
+              </h3>
+              <button
+                onClick={() => setShowAllSizes(false)}
+                className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            {/* Sizes Grid */}
+            <div className="p-4 overflow-y-auto max-h-[60vh]">
+              <div className="grid grid-cols-4 gap-3">
+                {inventories.map((inventory) => {
+                  const sizeDisplay = inventory.size.sizeName
+                    .split('-')[0]
+                    .trim();
+                  const isSelected = selectedSizeId === inventory.size.id;
+                  const isOutOfStock = inventory.quantity === 0;
+
+                  return (
+                    <button
+                      key={inventory.id}
+                      onClick={() => {
+                        if (!isOutOfStock) {
+                          setSelectedSizeId(inventory.size.id);
+                          setShowAllSizes(false);
+                        }
+                      }}
+                      disabled={isOutOfStock}
+                      className={`p-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                        isSelected
+                          ? 'border-green-600 bg-green-50 text-green-700'
+                          : isOutOfStock
+                          ? 'border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed'
+                          : 'border-gray-300 bg-white text-gray-700 hover:border-green-500 hover:bg-green-50'
+                      }`}
+                    >
+                      <div className="text-center">
+                        <div className="font-semibold">{sizeDisplay}</div>
+                        {isOutOfStock && (
+                          <div className="text-xs text-gray-400 mt-1">
+                            Out of Stock
+                          </div>
+                        )}
+                        {!isOutOfStock && inventory.quantity <= 5 && (
+                          <div className="text-xs text-orange-600 mt-1">
+                            Only {inventory.quantity} left
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 border-t border-gray-200 bg-gray-50">
+              <button
+                onClick={() => setShowAllSizes(false)}
+                className="w-full bg-gray-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-700 transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
