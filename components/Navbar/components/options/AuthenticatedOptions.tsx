@@ -1,22 +1,19 @@
 'use client';
-import { createClient } from '@/utils/supabase/client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { LogOut, User } from 'lucide-react';
 
 export default function AuthenticatedOptions() {
-  const router = useRouter();
+  function signOut() {
+    // Clear demo user data from localStorage
+    localStorage.removeItem('demoUser');
 
-  async function signOut() {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      console.error('Sign out error', error);
-    } else {
-      console.log('Sign out successful');
-      router.prefetch('/');
-      window.location.reload();
+    // Dispatch custom event to notify other components
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('userAuthChange'));
     }
+
+    // Redirect to home page
+    window.location.href = '/';
   }
 
   return (

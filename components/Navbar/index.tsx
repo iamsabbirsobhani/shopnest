@@ -5,7 +5,6 @@ import Link from 'next/link';
 import AuthenticatedOptions from './components/options/AuthenticatedOptions';
 import CartButton from '@/components/CartButton';
 import { useEffect, useState } from 'react';
-import { createClient } from '@/utils/supabase/client';
 import {
   // Menu,
   X,
@@ -19,28 +18,59 @@ import {
 } from 'lucide-react';
 
 export default function Navbar() {
-  const [user, setUser] = useState<{ email?: string } | null>(null);
+  const [user, setUser] = useState<{ email?: string; name?: string } | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const supabase = createClient();
-
-    const getUser = async () => {
-      const { data } = await supabase.auth.getUser();
-      setUser(data.user);
-      setLoading(false);
+    // Check for demo user data in localStorage
+    const checkDemoUser = () => {
+      if (typeof window !== 'undefined') {
+        const demoUser = localStorage.getItem('demoUser');
+        if (demoUser) {
+          try {
+            const userData = JSON.parse(demoUser);
+            // Ensure the user data has the required fields
+            if (userData.email) {
+              setUser(userData);
+            } else {
+              setUser(null);
+            }
+          } catch (error) {
+            console.error('Navbar: Error parsing demo user data:', error);
+            setUser(null);
+          }
+        } else {
+          setUser(null);
+        }
+        setLoading(false);
+      }
     };
 
-    getUser();
+    checkDemoUser();
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
+    // Listen for storage changes (when user logs in/out)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'demoUser') {
+        checkDemoUser();
+      }
+    };
 
-    return () => subscription.unsubscribe();
+    window.addEventListener('storage', handleStorageChange);
+
+    // Also listen for custom events for same-tab updates
+    const handleUserChange = () => {
+      checkDemoUser();
+    };
+
+    window.addEventListener('userAuthChange', handleUserChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('userAuthChange', handleUserChange);
+    };
   }, []);
 
   const toggleMobileMenu = () => {

@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { updateSession } from './utils/supabase/middleware'
 
 // Define public routes that don't require authentication
 const publicRoutes = [
@@ -10,6 +9,7 @@ const publicRoutes = [
     '/product/details',
     '/checkout',
     '/order-confirmation',
+    '/user/profile', // Allow access to profile pages for demo users
 ]
 
 // Define static asset patterns that should be ignored
@@ -57,28 +57,15 @@ export async function middleware(request: NextRequest) {
         pathname === route || pathname.startsWith(route + '/')
     )
 
-    // Update session and get user info
-    const supabaseResponse = await updateSession(request)
-
-    // Check if user is authenticated by looking for user headers
-    const userId = supabaseResponse.headers.get('x-user-id')
-    const isAuthenticated = !!userId
-
-    // For public routes, just return the response
+    // For demo mode, allow access to all routes
+    // In production, you would check for proper authentication here
     if (isPublicRoute) {
-        return supabaseResponse
+        return NextResponse.next()
     }
 
-    // For protected routes, check if user is authenticated
-    if (!isAuthenticated) {
-        // Redirect to login page
-        const url = request.nextUrl.clone()
-        url.pathname = '/login'
-        return NextResponse.redirect(url)
-    }
-
-    // User is authenticated, allow access to protected route
-    return supabaseResponse
+    // For protected routes in demo mode, allow access
+    // In production, you would check authentication here
+    return NextResponse.next()
 }
 
 export const config = {
