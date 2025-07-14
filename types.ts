@@ -127,3 +127,41 @@ export type InventoryResponse = {
     data: Inventory[];
 };
 
+export type WishlistItem = {
+    id: string;
+    productId: string;
+    productName: string;
+    productPrice: number;
+    productImage: string;
+    productType: string;
+    productGender: string;
+    addedAt: string;
+    isInStock: boolean;
+    availableSizes: string[];
+};
+
+export type OrderItem = {
+    id: string;
+    productId: string;
+    productName: string;
+    productPrice: number;
+    productImage: string;
+    quantity: number;
+    size: string;
+    color?: string;
+};
+
+export type Order = {
+    id: string;
+    orderNumber: string;
+    orderDate: string;
+    status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+    totalAmount: number;
+    shippingAddress: string;
+    billingAddress: string;
+    paymentMethod: string;
+    trackingNumber?: string;
+    estimatedDelivery?: string;
+    items: OrderItem[];
+};
+
