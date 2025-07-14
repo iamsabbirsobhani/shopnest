@@ -167,7 +167,7 @@ export default function AboutMe() {
               {/* What You Get */}
               <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
                 <h3 className="text-2xl font-bold text-gray-900 mb-6">
-                  What You'll Get
+                  What You&apos;ll Get
                 </h3>
                 <div className="grid gap-3">
                   {features.map((feature, index) => (
@@ -220,7 +220,7 @@ export default function AboutMe() {
           <div className="text-center mt-16">
             <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 max-w-2xl mx-auto">
               <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                Don't Miss Out on Your Perfect Store
+                Don&apos;t Miss Out on Your Perfect Store
               </h3>
               <p className="text-gray-600 mb-6">
                 Every successful business starts with the right foundation. Let
