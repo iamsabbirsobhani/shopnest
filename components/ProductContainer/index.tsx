@@ -88,40 +88,51 @@ export default function ProductContainer({
   category,
   showCategoryFilter = false,
 }: ProductContainerProps) {
-  const [categories, setCategories] = useState<{
-    data: Array<{ id: string; productTypeName: string }>;
-  }>({ data: [] });
-  const [productsWithInventories, setProductsWithInventories] = useState<
-    Array<{
-      id: string;
-      documentId: string;
-      productName: string;
-      productPrice: number;
-      productImages: ProductImage[];
-      inventories: Array<{
-        id: string;
-        size: { sizeName: string; id: string };
-        quantity: number;
-      }>;
-    }>
-  >([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [inventories, setInventories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [showFilters, setShowFilters] = useState(false);
   const [activeFilters, setActiveFilters] = useState({
-    priceRange: [0, 500] as [number, number],
+    priceRange: [0, 1000],
     sizes: [] as string[],
     colors: [] as string[],
     brands: [] as string[],
-    ratings: [] as number[],
-    availability: [] as string[],
-    sortBy: 'newest',
-    onSale: false,
-    newArrivals: false,
-    trending: false,
-    freeShipping: false,
-    inStock: false,
+    rating: 0,
+    sortBy: 'featured',
+    features: [] as string[],
   });
+
+  // Add CSS custom properties for responsive design
+  useEffect(() => {
+    const updateViewportUnits = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Calculate dynamic values based on viewport
+      const sidebarWidth = Math.min(Math.max(vw * 0.2, 240), 384); // 20% of viewport, min 240px, max 384px
+      const productGap = vw > 1536 ? 24 : vw > 1024 ? 20 : vw > 768 ? 16 : 12; // Responsive gaps
+
+      document.documentElement.style.setProperty(
+        '--sidebar-width',
+        `${sidebarWidth}px`,
+      );
+      document.documentElement.style.setProperty(
+        '--product-gap',
+        `${productGap}px`,
+      );
+      document.documentElement.style.setProperty('--viewport-width', `${vw}px`);
+      document.documentElement.style.setProperty(
+        '--viewport-height',
+        `${vh}px`,
+      );
+    };
+
+    updateViewportUnits();
+    window.addEventListener('resize', updateViewportUnits);
+    return () => window.removeEventListener('resize', updateViewportUnits);
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -151,7 +162,7 @@ export default function ProductContainer({
           ) || [],
         );
 
-        setProductsWithInventories(productsWithInventoriesData);
+        setProducts(productsWithInventoriesData);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -173,35 +184,36 @@ export default function ProductContainer({
 
   const clearAllFilters = () => {
     setActiveFilters({
-      priceRange: [0, 500],
+      priceRange: [0, 1000],
       sizes: [],
       colors: [],
       brands: [],
-      ratings: [],
-      availability: [],
-      sortBy: 'newest',
-      onSale: false,
-      newArrivals: false,
-      trending: false,
-      freeShipping: false,
-      inStock: false,
+      rating: 0,
+      sortBy: 'featured',
+      features: [],
     });
   };
 
   const getActiveFiltersCount = () => {
+    // Ensure all properties exist with fallback values
+    const filters = activeFilters || {
+      sizes: [],
+      colors: [],
+      brands: [],
+      rating: 0,
+      sortBy: 'featured',
+      features: [],
+      priceRange: [0, 1000],
+    };
+
     return (
-      (activeFilters.sizes.length > 0 ? 1 : 0) +
-      (activeFilters.colors.length > 0 ? 1 : 0) +
-      (activeFilters.brands.length > 0 ? 1 : 0) +
-      (activeFilters.ratings.length > 0 ? 1 : 0) +
-      (activeFilters.onSale ? 1 : 0) +
-      (activeFilters.newArrivals ? 1 : 0) +
-      (activeFilters.trending ? 1 : 0) +
-      (activeFilters.freeShipping ? 1 : 0) +
-      (activeFilters.inStock ? 1 : 0) +
-      (activeFilters.priceRange[0] > 0 || activeFilters.priceRange[1] < 500
-        ? 1
-        : 0)
+      (filters.sizes?.length > 0 ? 1 : 0) +
+      (filters.colors?.length > 0 ? 1 : 0) +
+      (filters.brands?.length > 0 ? 1 : 0) +
+      (filters.rating > 0 ? 1 : 0) +
+      (filters.sortBy !== 'featured' ? 1 : 0) +
+      (filters.features?.length > 0 ? 1 : 0) +
+      (filters.priceRange?.[0] > 0 || filters.priceRange?.[1] < 1000 ? 1 : 0)
     );
   };
 
@@ -353,7 +365,7 @@ export default function ProductContainer({
         <FilterToggle
           onToggleFilters={() => setShowFilters(!showFilters)}
           activeFiltersCount={getActiveFiltersCount()}
-          totalProducts={productsWithInventories.length}
+          totalProducts={products.length}
           onClearAll={clearAllFilters}
         />
       </div>
@@ -379,7 +391,7 @@ export default function ProductContainer({
           </button>
 
           <span className="text-sm text-gray-600">
-            {productsWithInventories.length} products
+            {products.length} products
           </span>
         </div>
 
@@ -408,13 +420,13 @@ export default function ProductContainer({
       </div>
 
       {/* Main Content with Filters */}
-      <div className="flex gap-6">
+      <div className="flex gap-4 lg:gap-6">
         {/* Desktop Filters Sidebar */}
         {showFilters && (
-          <div className="hidden md:block w-80 flex-shrink-0">
+          <div className="hidden md:block w-64 lg:w-72 xl:w-80 2xl:w-96 flex-shrink-0">
             <ProductFilters
               onFiltersChange={handleFiltersChange}
-              totalProducts={productsWithInventories.length}
+              totalProducts={products.length}
             />
           </div>
         )}
@@ -425,7 +437,7 @@ export default function ProductContainer({
             <div className="absolute right-0 top-0 h-full w-80 bg-white">
               <ProductFilters
                 onFiltersChange={handleFiltersChange}
-                totalProducts={productsWithInventories.length}
+                totalProducts={products.length}
                 isMobile={true}
                 onClose={() => setShowFilters(false)}
               />
@@ -434,12 +446,14 @@ export default function ProductContainer({
         )}
 
         {/* Products Grid */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {loading ? (
             <div
-              className={`grid gap-4 lg:gap-6 ${
+              className={`grid gap-3 sm:gap-4 lg:gap-6 ${
                 viewMode === 'grid'
-                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+                  ? showFilters
+                    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+                    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
                   : 'grid-cols-1'
               }`}
             >
@@ -454,13 +468,15 @@ export default function ProductContainer({
             </div>
           ) : (
             <div
-              className={`grid gap-4 lg:gap-6 ${
+              className={`grid gap-3 sm:gap-4 lg:gap-6 ${
                 viewMode === 'grid'
-                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+                  ? showFilters
+                    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+                    : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
                   : 'grid-cols-1'
               }`}
             >
-              {productsWithInventories.map(
+              {products.map(
                 (product: {
                   id: string;
                   documentId: string;
@@ -502,20 +518,18 @@ export default function ProductContainer({
           )}
 
           {/* No Products Message */}
-          {!loading &&
-            (!productsWithInventories ||
-              productsWithInventories.length === 0) && (
-              <div className="text-center py-12">
-                <div className="text-gray-500 text-lg mb-2">
-                  No products found
-                </div>
-                <p className="text-gray-400 text-sm">
-                  {category
-                    ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
-                    : `No products available for ${genderDisplay.toLowerCase()}`}
-                </p>
+          {!loading && (!products || products.length === 0) && (
+            <div className="text-center py-12">
+              <div className="text-gray-500 text-lg mb-2">
+                No products found
               </div>
-            )}
+              <p className="text-gray-400 text-sm">
+                {category
+                  ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
+                  : `No products available for ${genderDisplay.toLowerCase()}`}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>
