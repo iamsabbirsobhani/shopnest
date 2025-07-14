@@ -110,93 +110,93 @@ export default function InstagramFeed() {
             Get inspired by our community and discover the latest fashion trends
           </p>
         </div>
+      </div>
 
-        {/* Instagram Feed */}
-        <div className="relative">
-          {/* Auto-scrolling container */}
-          <div
-            className="flex gap-6 transition-transform duration-1000 ease-linear"
-            style={{ transform: `translateX(-${scrollPosition}px)` }}
-          >
-            {[...posts, ...posts].map((post, index) => (
-              <div
-                key={`${post.id}-${index}`}
-                className="flex-shrink-0 w-80 bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
-              >
-                {/* Post Header */}
-                <div className="p-4 border-b border-gray-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full flex items-center justify-center">
-                      <span className="text-white font-bold text-sm">
-                        {post.username.charAt(1).toUpperCase()}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-gray-900">
-                        {post.username}
-                      </p>
-                      <p className="text-xs text-gray-500">2 hours ago</p>
-                    </div>
+      {/* Instagram Feed - Full Width */}
+      <div className="relative overflow-hidden">
+        {/* Auto-scrolling container */}
+        <div
+          className="flex gap-6 transition-transform duration-1000 ease-linear"
+          style={{ transform: `translateX(-${scrollPosition}px)` }}
+        >
+          {[...posts, ...posts].map((post, index) => (
+            <div
+              key={`${post.id}-${index}`}
+              className="flex-shrink-0 w-80 bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
+            >
+              {/* Post Header */}
+              <div className="p-4 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">
+                      {post.username.charAt(1).toUpperCase()}
+                    </span>
                   </div>
-                </div>
-
-                {/* Post Image */}
-                <div className="relative h-80 overflow-hidden">
-                  <Image
-                    src={post.image}
-                    alt="Instagram post"
-                    fill
-                    className="object-cover hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-
-                {/* Post Actions */}
-                <div className="p-4">
-                  <div className="flex items-center gap-4 mb-3">
-                    <button
-                      onClick={() => handleLike(post.id)}
-                      className={`flex items-center gap-1 transition-colors duration-200 ${
-                        post.isLiked
-                          ? 'text-red-500'
-                          : 'text-gray-500 hover:text-red-500'
-                      }`}
-                    >
-                      <Heart
-                        className={`w-6 h-6 ${
-                          post.isLiked ? 'fill-current' : ''
-                        }`}
-                      />
-                      <span className="text-sm font-medium">{post.likes}</span>
-                    </button>
-                    <button className="flex items-center gap-1 text-gray-500 hover:text-blue-500 transition-colors duration-200">
-                      <MessageCircle className="w-6 h-6" />
-                      <span className="text-sm font-medium">
-                        {post.comments}
-                      </span>
-                    </button>
-                    <button className="flex items-center gap-1 text-gray-500 hover:text-green-500 transition-colors duration-200 ml-auto">
-                      <Share2 className="w-6 h-6" />
-                    </button>
-                  </div>
-
-                  {/* Caption */}
-                  <p className="text-sm text-gray-700 leading-relaxed">
-                    <span className="font-semibold text-gray-900">
+                  <div>
+                    <p className="font-semibold text-gray-900">
                       {post.username}
-                    </span>{' '}
-                    {post.caption}
-                  </p>
+                    </p>
+                    <p className="text-xs text-gray-500">2 hours ago</p>
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
 
-          {/* Gradient Overlays for smooth edges */}
-          <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-purple-50 to-transparent pointer-events-none"></div>
-          <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-pink-50 to-transparent pointer-events-none"></div>
+              {/* Post Image */}
+              <div className="relative h-80 overflow-hidden">
+                <Image
+                  src={post.image}
+                  alt="Instagram post"
+                  fill
+                  className="object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+
+              {/* Post Actions */}
+              <div className="p-4">
+                <div className="flex items-center gap-4 mb-3">
+                  <button
+                    onClick={() => handleLike(post.id)}
+                    className={`flex items-center gap-1 transition-colors duration-200 ${
+                      post.isLiked
+                        ? 'text-red-500'
+                        : 'text-gray-500 hover:text-red-500'
+                    }`}
+                  >
+                    <Heart
+                      className={`w-6 h-6 ${
+                        post.isLiked ? 'fill-current' : ''
+                      }`}
+                    />
+                    <span className="text-sm font-medium">{post.likes}</span>
+                  </button>
+                  <button className="flex items-center gap-1 text-gray-500 hover:text-blue-500 transition-colors duration-200">
+                    <MessageCircle className="w-6 h-6" />
+                    <span className="text-sm font-medium">{post.comments}</span>
+                  </button>
+                  <button className="flex items-center gap-1 text-gray-500 hover:text-green-500 transition-colors duration-200 ml-auto">
+                    <Share2 className="w-6 h-6" />
+                  </button>
+                </div>
+
+                {/* Caption */}
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  <span className="font-semibold text-gray-900">
+                    {post.username}
+                  </span>{' '}
+                  {post.caption}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Follow Button */}
+        {/* Gradient Overlays for smooth edges */}
+        <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-purple-50/60 via-purple-50/30 to-transparent pointer-events-none z-10"></div>
+        <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-pink-50/60 via-pink-50/30 to-transparent pointer-events-none z-10"></div>
+      </div>
+
+      {/* Follow Button */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mt-12">
           <a
             href="https://instagram.com"
