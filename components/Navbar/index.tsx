@@ -66,6 +66,11 @@ export default function Navbar() {
       checkDemoUser();
     };
 
+    // Listen for close mobile menu event
+    const handleCloseMobileMenu = () => {
+      setIsMobileMenuOpen(false);
+    };
+
     // Check favorites count
     const checkFavoritesCount = () => {
       if (typeof window !== 'undefined') {
@@ -84,11 +89,13 @@ export default function Navbar() {
     checkFavoritesCount();
 
     window.addEventListener('userAuthChange', handleUserChange);
+    window.addEventListener('closeMobileMenu', handleCloseMobileMenu);
     window.addEventListener('favoritesChanged', checkFavoritesCount);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('userAuthChange', handleUserChange);
+      window.removeEventListener('closeMobileMenu', handleCloseMobileMenu);
       window.removeEventListener('favoritesChanged', checkFavoritesCount);
     };
   }, []);

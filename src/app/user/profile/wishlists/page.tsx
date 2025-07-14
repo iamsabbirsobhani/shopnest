@@ -163,21 +163,23 @@ export default async function WishLists() {
   const inStockCount = wishlistItems.filter((item) => item.isInStock).length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-4 sm:py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Showcase Notice */}
         <ShowcaseNotice />
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Wishlist</h1>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+            My Wishlist
+          </h1>
           <p className="text-gray-600">Your saved items and favorites</p>
         </div>
 
-        <div className="grid lg:grid-cols-4 gap-8">
+        <div className="grid lg:grid-cols-4 gap-4 sm:gap-8">
           {/* Sidebar Navigation */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sticky top-8">
+          <div className="lg:col-span-1 order-2 lg:order-1">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 lg:sticky lg:top-8">
               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Settings className="w-5 h-5" />
                 Account Menu
@@ -202,14 +204,14 @@ export default async function WishLists() {
                     >
                       {item.icon}
                     </div>
-                    <div className="flex-1">
-                      <div className="font-medium">{item.label}</div>
-                      <div className="text-sm text-gray-500">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium truncate">{item.label}</div>
+                      <div className="text-sm text-gray-500 truncate">
                         {item.description}
                       </div>
                     </div>
                     <ArrowRight
-                      className={`w-4 h-4 transition-transform ${
+                      className={`w-4 h-4 flex-shrink-0 transition-transform ${
                         item.active
                           ? 'text-blue-600'
                           : 'text-gray-400 group-hover:text-gray-600'
@@ -222,40 +224,47 @@ export default async function WishLists() {
           </div>
 
           {/* Main Content */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 order-1 lg:order-2">
             {/* Wishlist Stats */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8">
-              <div className="grid sm:grid-cols-3 gap-6">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 sm:mb-8">
+              <div className="grid grid-cols-3 gap-4 sm:gap-6">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-gray-900 mb-1">
+                  <div className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">
                     {wishlistItems.length}
                   </div>
-                  <div className="text-sm text-gray-600">Total Items</div>
+                  <div className="text-xs sm:text-sm text-gray-600">
+                    Total Items
+                  </div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600 mb-1">
+                  <div className="text-xl sm:text-2xl font-bold text-green-600 mb-1">
                     {inStockCount}
                   </div>
-                  <div className="text-sm text-gray-600">In Stock</div>
+                  <div className="text-xs sm:text-sm text-gray-600">
+                    In Stock
+                  </div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-1">
+                  <div className="text-xl sm:text-2xl font-bold text-blue-600 mb-1">
                     ${totalValue.toFixed(2)}
                   </div>
-                  <div className="text-sm text-gray-600">Total Value</div>
+                  <div className="text-xs sm:text-sm text-gray-600">
+                    Total Value
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Wishlist Items */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-              <div className="flex items-center justify-between mb-6">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 lg:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <h3 className="text-xl font-semibold text-gray-900">
                   Saved Items
                 </h3>
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                   <Calendar className="w-4 h-4" />
-                  Last updated: {new Date().toLocaleDateString()}
+                  <span className="hidden sm:inline">Last updated:</span>
+                  <span>{new Date().toLocaleDateString()}</span>
                 </div>
               </div>
 
@@ -266,7 +275,7 @@ export default async function WishLists() {
                     Your wishlist is empty
                   </h3>
                   <p className="text-gray-600 mb-6">
-                    Start adding items you love to your wishlist
+                    Start adding items to your wishlist to see them here
                   </p>
                   <Link
                     href="/products"
@@ -277,127 +286,106 @@ export default async function WishLists() {
                   </Link>
                 </div>
               ) : (
-                <div className="grid gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   {wishlistItems.map((item) => (
                     <div
                       key={item.id}
-                      className="border border-gray-200 rounded-xl p-6 hover:border-gray-300 transition-all duration-200"
+                      className="border border-gray-200 rounded-xl p-4 hover:border-gray-300 transition-all duration-200 group"
                     >
-                      <div className="flex gap-6">
-                        {/* Product Image */}
-                        <div className="relative w-24 h-24 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                      {/* Product Image */}
+                      <div className="relative mb-4">
+                        <div className="relative w-full h-48 sm:h-56 rounded-lg overflow-hidden bg-gray-100">
                           <Image
                             src={item.productImage}
                             alt={item.productName}
                             fill
-                            className="object-cover"
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
+                        <button className="absolute top-2 right-2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white transition-colors">
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </button>
+                        {!item.isInStock && (
+                          <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">
+                            Out of Stock
+                          </div>
+                        )}
+                      </div>
 
-                        {/* Product Details */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between mb-2">
-                            <div className="flex-1 min-w-0">
-                              <h4 className="font-semibold text-gray-900 mb-1 truncate">
-                                {item.productName}
-                              </h4>
-                              <div className="flex items-center gap-4 text-sm text-gray-500 mb-2">
-                                <span className="flex items-center gap-1">
-                                  <Tag className="w-4 h-4" />
-                                  {item.productType}
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Users className="w-4 h-4" />
-                                  {item.productGender}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 mb-3">
-                                <span className="text-xl font-bold text-gray-900">
-                                  ${item.productPrice}
-                                </span>
-                                <span
-                                  className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                    item.isInStock
-                                      ? 'bg-green-100 text-green-700'
-                                      : 'bg-red-100 text-red-700'
-                                  }`}
-                                >
-                                  {item.isInStock ? 'In Stock' : 'Out of Stock'}
-                                </span>
-                              </div>
-
-                              {/* Available Sizes */}
-                              <div className="flex items-center gap-2 mb-3">
-                                <span className="text-sm text-gray-600">
-                                  Sizes:
-                                </span>
-                                <div className="flex gap-1">
-                                  {item.availableSizes.map((size, index) => (
-                                    <span
-                                      key={index}
-                                      className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded"
-                                    >
-                                      {size}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* Added Date */}
-                              <div className="text-xs text-gray-500">
-                                Added on{' '}
-                                {new Date(item.addedAt).toLocaleDateString()}
-                              </div>
-                            </div>
-
-                            {/* Actions */}
-                            <div className="flex flex-col gap-2 ml-4">
-                              <Link
-                                href={`/product/details/${item.productId}`}
-                                className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-                              >
-                                <Eye className="w-4 h-4" />
-                                <span className="text-sm">View</span>
-                              </Link>
-
-                              {item.isInStock && (
-                                <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                                  <ShoppingCart className="w-4 h-4" />
-                                  <span className="text-sm">Add to Cart</span>
-                                </button>
-                              )}
-
-                              <button className="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
-                                <Trash2 className="w-4 h-4" />
-                                <span className="text-sm">Remove</span>
-                              </button>
-                            </div>
+                      {/* Product Info */}
+                      <div className="space-y-3">
+                        <div>
+                          <h4 className="font-semibold text-gray-900 mb-1 line-clamp-2">
+                            {item.productName}
+                          </h4>
+                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <Tag className="w-3 h-3" />
+                            <span>{item.productType}</span>
+                            <span>•</span>
+                            <Users className="w-3 h-3" />
+                            <span>{item.productGender}</span>
                           </div>
                         </div>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-lg font-bold text-gray-900">
+                            ${item.productPrice.toFixed(2)}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {item.isInStock ? (
+                              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            ) : (
+                              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                            )}
+                            <span className="text-xs text-gray-600">
+                              {item.isInStock ? 'In Stock' : 'Out of Stock'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Available Sizes */}
+                        {item.availableSizes.length > 0 && (
+                          <div>
+                            <p className="text-xs text-gray-600 mb-2">
+                              Available Sizes:
+                            </p>
+                            <div className="flex flex-wrap gap-1">
+                              {item.availableSizes.map((size) => (
+                                <span
+                                  key={size}
+                                  className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-md"
+                                >
+                                  {size}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2 pt-3 border-t border-gray-100">
+                          <Link
+                            href={`/product/details/${item.productId}`}
+                            className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors text-sm"
+                          >
+                            <Eye className="w-4 h-4" />
+                            View
+                          </Link>
+                          {item.isInStock && (
+                            <button className="flex-1 flex items-center justify-center gap-2 bg-green-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-green-700 transition-colors text-sm">
+                              <ShoppingCart className="w-4 h-4" />
+                              Add to Cart
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Added Date */}
+                        <p className="text-xs text-gray-500 text-center">
+                          Added on {new Date(item.addedAt).toLocaleDateString()}
+                        </p>
                       </div>
                     </div>
                   ))}
-                </div>
-              )}
-
-              {/* Bulk Actions */}
-              {wishlistItems.length > 0 && (
-                <div className="mt-8 pt-6 border-t border-gray-200">
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-600">
-                      {wishlistItems.length} items in your wishlist
-                    </div>
-                    <div className="flex gap-3">
-                      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                        <ShoppingCart className="w-4 h-4" />
-                        Add All to Cart
-                      </button>
-                      <button className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
-                        <Trash2 className="w-4 h-4" />
-                        Clear All
-                      </button>
-                    </div>
-                  </div>
                 </div>
               )}
             </div>

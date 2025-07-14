@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Star, MessageCircle, User, Filter, SortAsc } from 'lucide-react';
+import { Star, MessageCircle, User } from 'lucide-react';
 import ReviewCard from './ReviewCard';
 
 interface Review {
@@ -156,15 +156,16 @@ const DEMO_REVIEWS: Review[] = [
   },
 ];
 
-export default function ProductReviews({
-  productId,
-  productName,
-}: ProductReviewsProps) {
+export default function ProductReviews({ productId }: ProductReviewsProps) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [userReviews, setUserReviews] = useState<Review[]>([]);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{
+    email?: string;
+    name?: string;
+    avatar?: string;
+  } | null>(null);
   const [newReview, setNewReview] = useState({
     rating: 5,
     title: '',
@@ -186,7 +187,7 @@ export default function ProductReviews({
           const userData = JSON.parse(demoUser);
           setIsLoggedIn(true);
           setUser(userData);
-        } catch (error) {
+        } catch {
           setIsLoggedIn(false);
           setUser(null);
         }
@@ -212,7 +213,7 @@ export default function ProductReviews({
         try {
           const parsedReviews = JSON.parse(storedReviews);
           setUserReviews(parsedReviews);
-        } catch (error) {
+        } catch {
           setUserReviews([]);
         }
       }
@@ -293,7 +294,7 @@ export default function ProductReviews({
   };
 
   const getAverageRating = () => {
-    if (allReviews.length === 0) return 0;
+    if (allReviews.length === 0) return '0';
     const total = allReviews.reduce((sum, review) => sum + review.rating, 0);
     return (total / allReviews.length).toFixed(1);
   };

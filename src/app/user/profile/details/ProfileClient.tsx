@@ -136,7 +136,7 @@ export default function ProfileClient() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-8">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-4 sm:py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -148,7 +148,7 @@ export default function ProfileClient() {
 
   if (!demoUser) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-8">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-4 sm:py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">
@@ -171,10 +171,10 @@ export default function ProfileClient() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 py-4 sm:py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Demo Notice */}
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-6 mb-8 text-white shadow-xl">
+        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 text-white shadow-xl">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
               <Info className="w-4 h-4" />
@@ -189,17 +189,19 @@ export default function ProfileClient() {
         </div>
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Account</h1>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+            My Account
+          </h1>
           <p className="text-gray-600">
             Manage your profile, orders, and preferences
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-4 gap-8">
+        <div className="grid lg:grid-cols-4 gap-4 sm:gap-8">
           {/* Sidebar Navigation */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sticky top-8">
+          <div className="lg:col-span-1 order-2 lg:order-1">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 lg:sticky lg:top-8">
               <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Settings className="w-5 h-5" />
                 Account Menu
@@ -224,14 +226,14 @@ export default function ProfileClient() {
                     >
                       {item.icon}
                     </div>
-                    <div className="flex-1">
-                      <div className="font-medium">{item.label}</div>
-                      <div className="text-sm text-gray-500">
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium truncate">{item.label}</div>
+                      <div className="text-sm text-gray-500 truncate">
                         {item.description}
                       </div>
                     </div>
                     <ArrowRight
-                      className={`w-4 h-4 transition-transform ${
+                      className={`w-4 h-4 flex-shrink-0 transition-transform ${
                         item.active
                           ? 'text-blue-600'
                           : 'text-gray-400 group-hover:text-gray-600'
@@ -250,9 +252,11 @@ export default function ProfileClient() {
                   <div className="p-2 rounded-lg bg-red-100 group-hover:bg-red-200">
                     <LogOut className="w-5 h-5" />
                   </div>
-                  <div className="flex-1">
-                    <div className="font-medium">Logout</div>
-                    <div className="text-sm text-red-500">Sign out of demo</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium truncate">Logout</div>
+                    <div className="text-sm text-red-500 truncate">
+                      Sign out of demo
+                    </div>
                   </div>
                 </button>
               </div>
@@ -260,11 +264,11 @@ export default function ProfileClient() {
           </div>
 
           {/* Main Content */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 order-1 lg:order-2">
             {/* Profile Overview Card */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-8">
-              <div className="flex items-center gap-6 mb-6">
-                <div className="relative w-20 h-20">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-6">
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0">
                   <Image
                     src={demoUser.avatar}
                     alt={demoUser.name}
@@ -272,11 +276,11 @@ export default function ProfileClient() {
                     className="rounded-full object-cover"
                   />
                 </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-1">
+                <div className="flex-1 min-w-0">
+                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">
                     Welcome back, {demoUser.name}!
                   </h2>
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 text-sm sm:text-base">
                     Complete your profile to get the best shopping experience
                   </p>
                   <p className="text-sm text-blue-600 mt-2">
@@ -284,10 +288,11 @@ export default function ProfileClient() {
                     {new Date(demoUser.loginTime).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="ml-auto">
+                <div className="sm:ml-auto">
                   <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
                     <Shield className="w-4 h-4" />
-                    Demo Account
+                    <span className="hidden sm:inline">Demo Account</span>
+                    <span className="sm:hidden">Demo</span>
                   </div>
                 </div>
               </div>
@@ -314,21 +319,21 @@ export default function ProfileClient() {
             </div>
 
             {/* Profile Information */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 lg:p-8">
               <h3 className="text-xl font-semibold text-gray-900 mb-6">
                 Account Information
               </h3>
 
-              <div className="grid gap-6">
+              <div className="grid gap-4 sm:gap-6">
                 {profileSections.map((section, index) => (
                   <div
                     key={index}
-                    className="border border-gray-200 rounded-xl p-6 hover:border-gray-300 transition-colors duration-200"
+                    className="border border-gray-200 rounded-xl p-4 sm:p-6 hover:border-gray-300 transition-colors duration-200"
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                      <div className="flex items-start gap-4 flex-1 min-w-0">
                         <div
-                          className={`p-3 rounded-lg ${
+                          className={`p-3 rounded-lg flex-shrink-0 ${
                             section.status === 'verified'
                               ? 'bg-green-100 text-green-600'
                               : 'bg-gray-100 text-gray-600'
@@ -336,11 +341,13 @@ export default function ProfileClient() {
                         >
                           {section.icon}
                         </div>
-                        <div>
+                        <div className="flex-1 min-w-0">
                           <h4 className="font-semibold text-gray-900 mb-1">
                             {section.title}
                           </h4>
-                          <p className="text-gray-600">{section.value}</p>
+                          <p className="text-gray-600 break-words">
+                            {section.value}
+                          </p>
                           {section.status === 'verified' && (
                             <div className="flex items-center gap-1 mt-2">
                               <CheckCircle className="w-4 h-4 text-green-500" />
@@ -354,7 +361,7 @@ export default function ProfileClient() {
                       {section.editable && (
                         <Link
                           href={section.editHref}
-                          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium"
+                          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium flex-shrink-0"
                         >
                           <Edit3 className="w-4 h-4" />
                           <span className="text-sm">Edit</span>

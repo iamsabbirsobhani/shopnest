@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { Star, ThumbsUp, ThumbsDown, Flag, Calendar } from 'lucide-react';
 
 interface ReviewCardProps {
@@ -62,11 +63,14 @@ export default function ReviewCard({ review }: ReviewCardProps) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-4">
-        <img
-          src={review.userAvatar}
-          alt={review.userName}
-          className="w-12 h-12 rounded-full object-cover flex-shrink-0"
-        />
+        <div className="relative w-12 h-12 rounded-full flex-shrink-0">
+          <Image
+            src={review.userAvatar}
+            alt={review.userName}
+            fill
+            className="rounded-full object-cover"
+          />
+        </div>
 
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-2">

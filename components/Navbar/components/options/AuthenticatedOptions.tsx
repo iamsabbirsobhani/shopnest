@@ -16,6 +16,13 @@ export default function AuthenticatedOptions() {
     window.location.href = '/';
   }
 
+  const handleProfileClick = () => {
+    // Dispatch custom event to close mobile menu
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('closeMobileMenu'));
+    }
+  };
+
   return (
     <>
       {/* Sign Out Button */}
@@ -31,6 +38,7 @@ export default function AuthenticatedOptions() {
       {/* Profile Link */}
       <Link
         href="/user/profile/details"
+        onClick={handleProfileClick}
         className="flex items-center space-x-1 sm:space-x-2 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors duration-200 group"
       >
         <User className="w-4 h-4 sm:w-5 sm:h-5" />
