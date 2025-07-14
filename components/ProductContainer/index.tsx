@@ -83,14 +83,31 @@ interface ProductContainerProps {
   showCategoryFilter?: boolean;
 }
 
+interface ProductData {
+  id: string;
+  documentId: string;
+  productName: string;
+  productPrice: number;
+  productImages: ProductImage[];
+  inventories: Array<{
+    id: string;
+    size: { sizeName: string; id: string };
+    quantity: number;
+  }>;
+}
+
+interface CategoryData {
+  id: string;
+  productTypeName: string;
+}
+
 export default function ProductContainer({
   gender,
   category,
   showCategoryFilter = false,
 }: ProductContainerProps) {
-  const [products, setProducts] = useState<any[]>([]);
-  const [inventories, setInventories] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [products, setProducts] = useState<ProductData[]>([]);
+  const [categories, setCategories] = useState<{ data?: CategoryData[] }>({});
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
@@ -323,12 +340,11 @@ export default function ProductContainer({
               </svg>
               All
             </MuiLink>
-            {categories.data?.map(
-              (cat: { id: string; productTypeName: string }) => (
-                <MuiLink
-                  key={cat.id}
-                  href={`/products/${genderSlug}/${cat.productTypeName.toLowerCase()}`}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap
+            {categories.data?.map((cat: CategoryData) => (
+              <MuiLink
+                key={cat.id}
+                href={`/products/${genderSlug}/${cat.productTypeName.toLowerCase()}`}
+                className={`flex items-center gap-2 px-5 py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap
                     ${
                       category?.toLowerCase() ===
                       cat.productTypeName.toLowerCase()
@@ -336,26 +352,25 @@ export default function ProductContainer({
                         : 'bg-white text-gray-700 hover:bg-green-50 border-gray-200'
                     }
                   `}
-                >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-green-500 mr-1">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 6h16M4 12h16M4 18h16"
-                      />
-                    </svg>
-                  </span>
-                  {cat.productTypeName}
-                </MuiLink>
-              ),
-            )}
+              >
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-green-500 mr-1">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                  </svg>
+                </span>
+                {cat.productTypeName}
+              </MuiLink>
+            ))}
           </div>
         </div>
       )}
@@ -476,44 +491,31 @@ export default function ProductContainer({
                   : 'grid-cols-1'
               }`}
             >
-              {products.map(
-                (product: {
-                  id: string;
-                  documentId: string;
-                  productName: string;
-                  productPrice: number;
-                  productImages: ProductImage[];
-                  inventories: Array<{
-                    id: string;
-                    size: { sizeName: string; id: string };
-                    quantity: number;
-                  }>;
-                }) => (
-                  <ProductCard
-                    key={product.id}
-                    imgUrl={
-                      product.productImages[1]?.formats?.small?.url ||
-                      product.productImages[0]?.formats?.small?.url ||
-                      ''
-                    }
-                    title={product.productName}
-                    price={product.productPrice}
-                    documentId={product.documentId}
-                    allImages={product.productImages.map(
-                      (img: ProductImage) => img.formats?.small?.url || img.url,
-                    )}
-                    product={{
-                      id: product.id,
-                      documentId: product.documentId,
-                      productName: product.productName,
-                      productPrice: product.productPrice,
-                      productImages: product.productImages,
-                    }}
-                    inventories={product.inventories}
-                    viewMode={viewMode}
-                  />
-                ),
-              )}
+              {products.map((product: ProductData) => (
+                <ProductCard
+                  key={product.id}
+                  imgUrl={
+                    product.productImages[1]?.formats?.small?.url ||
+                    product.productImages[0]?.formats?.small?.url ||
+                    ''
+                  }
+                  title={product.productName}
+                  price={product.productPrice}
+                  documentId={product.documentId}
+                  allImages={product.productImages.map(
+                    (img: ProductImage) => img.formats?.small?.url || img.url,
+                  )}
+                  product={{
+                    id: product.id,
+                    documentId: product.documentId,
+                    productName: product.productName,
+                    productPrice: product.productPrice,
+                    productImages: product.productImages,
+                  }}
+                  inventories={product.inventories}
+                  viewMode={viewMode}
+                />
+              ))}
             </div>
           )}
 
