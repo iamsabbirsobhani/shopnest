@@ -266,18 +266,49 @@ export default function ProductContainer({
       {/* Category Filter Section */}
       {showCategoryFilter && (
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
-            Categories
+          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-green-100 text-green-600 mr-2">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            </span>
+            Shop by Category
           </h2>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
             <MuiLink
               href={`/products/${genderSlug}`}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                !category
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+              className={`flex items-center gap-2 px-5 py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap
+                ${
+                  !category
+                    ? 'bg-green-600 text-white shadow-md'
+                    : 'bg-white text-gray-700 hover:bg-green-50 border-gray-200'
+                }
+              `}
             >
+              <svg
+                className="w-5 h-5 text-green-500"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8 12h8M12 8v8"
+                />
+              </svg>
               All
             </MuiLink>
             {categories.data?.map(
@@ -285,13 +316,30 @@ export default function ProductContainer({
                 <MuiLink
                   key={cat.id}
                   href={`/products/${genderSlug}/${cat.productTypeName.toLowerCase()}`}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                    category?.toLowerCase() ===
-                    cat.productTypeName.toLowerCase()
-                      ? 'bg-green-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
+                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap
+                    ${
+                      category?.toLowerCase() ===
+                      cat.productTypeName.toLowerCase()
+                        ? 'bg-green-600 text-white shadow-md'
+                        : 'bg-white text-gray-700 hover:bg-green-50 border-gray-200'
+                    }
+                  `}
                 >
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-green-500 mr-1">
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4 6h16M4 12h16M4 18h16"
+                      />
+                    </svg>
+                  </span>
                   {cat.productTypeName}
                 </MuiLink>
               ),
