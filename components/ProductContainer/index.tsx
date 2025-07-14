@@ -101,6 +101,21 @@ interface CategoryData {
   productTypeName: string;
 }
 
+interface FilterState {
+  priceRange: [number, number];
+  sizes: string[];
+  colors: string[];
+  brands: string[];
+  ratings: number[];
+  availability: string[];
+  sortBy: string;
+  onSale: boolean;
+  newArrivals: boolean;
+  trending: boolean;
+  freeShipping: boolean;
+  inStock: boolean;
+}
+
 export default function ProductContainer({
   gender,
   category,
@@ -111,14 +126,19 @@ export default function ProductContainer({
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
-  const [activeFilters, setActiveFilters] = useState({
+  const [activeFilters, setActiveFilters] = useState<FilterState>({
     priceRange: [0, 1000],
-    sizes: [] as string[],
-    colors: [] as string[],
-    brands: [] as string[],
-    rating: 0,
-    sortBy: 'featured',
-    features: [] as string[],
+    sizes: [],
+    colors: [],
+    brands: [],
+    ratings: [],
+    availability: [],
+    sortBy: 'newest',
+    onSale: false,
+    newArrivals: false,
+    trending: false,
+    freeShipping: false,
+    inStock: false,
   });
 
   // Add CSS custom properties for responsive design
@@ -195,7 +215,7 @@ export default function ProductContainer({
   const genderSlug =
     gender === 'Female' ? 'women' : gender === 'Male' ? 'men' : 'unisex';
 
-  const handleFiltersChange = (filters: typeof activeFilters) => {
+  const handleFiltersChange = (filters: FilterState) => {
     setActiveFilters(filters);
   };
 
@@ -205,31 +225,45 @@ export default function ProductContainer({
       sizes: [],
       colors: [],
       brands: [],
-      rating: 0,
-      sortBy: 'featured',
-      features: [],
+      ratings: [],
+      availability: [],
+      sortBy: 'newest',
+      onSale: false,
+      newArrivals: false,
+      trending: false,
+      freeShipping: false,
+      inStock: false,
     });
   };
 
   const getActiveFiltersCount = () => {
     // Ensure all properties exist with fallback values
     const filters = activeFilters || {
+      priceRange: [0, 1000],
       sizes: [],
       colors: [],
       brands: [],
-      rating: 0,
-      sortBy: 'featured',
-      features: [],
-      priceRange: [0, 1000],
+      ratings: [],
+      availability: [],
+      sortBy: 'newest',
+      onSale: false,
+      newArrivals: false,
+      trending: false,
+      freeShipping: false,
+      inStock: false,
     };
 
     return (
       (filters.sizes?.length > 0 ? 1 : 0) +
       (filters.colors?.length > 0 ? 1 : 0) +
       (filters.brands?.length > 0 ? 1 : 0) +
-      (filters.rating > 0 ? 1 : 0) +
-      (filters.sortBy !== 'featured' ? 1 : 0) +
-      (filters.features?.length > 0 ? 1 : 0) +
+      (filters.ratings?.length > 0 ? 1 : 0) +
+      (filters.sortBy !== 'newest' ? 1 : 0) +
+      (filters.onSale ? 1 : 0) +
+      (filters.newArrivals ? 1 : 0) +
+      (filters.trending ? 1 : 0) +
+      (filters.freeShipping ? 1 : 0) +
+      (filters.inStock ? 1 : 0) +
       (filters.priceRange?.[0] > 0 || filters.priceRange?.[1] < 1000 ? 1 : 0)
     );
   };
