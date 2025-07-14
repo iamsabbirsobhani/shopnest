@@ -712,7 +712,7 @@ export default function Navbar() {
                 )}
 
                 <Link
-                  href="/register"
+                  href="/favorites"
                   className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
                   onClick={closeMobileMenu}
                 >

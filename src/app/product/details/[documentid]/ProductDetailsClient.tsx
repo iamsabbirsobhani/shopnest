@@ -11,6 +11,7 @@ import AddToCartButton from '@/components/AddToCartButton';
 import ProductImageViewer from '@/components/ProductImageViewer';
 import RelatedProductsClient from '@/components/RelatedProducts/RelatedProductsClient';
 import Breadcrumb from '@/components/Breadcrumb';
+import ProductReviews from '@/components/ProductReviews';
 import { ProductResponse, InventoryResponse, Inventory } from '@/types';
 
 function ProductDetailsClient({
@@ -408,6 +409,14 @@ function ProductDetailsClient({
               </Accordion>
             </AccordionGroup>
           </div>
+        </div>
+
+        {/* Customer Reviews Section */}
+        <div className="mt-8">
+          <ProductReviews
+            productId={product.data[0].documentId}
+            productName={product.data[0].productName}
+          />
         </div>
 
         {/* Related Products Section */}
