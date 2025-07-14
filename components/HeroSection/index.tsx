@@ -50,7 +50,7 @@ export default function HeroSection() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative h-full flex items-center">
+      <div className="relative h-full flex items-center pt-16 sm:pt-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Text Content */}
