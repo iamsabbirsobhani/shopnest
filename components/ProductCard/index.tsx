@@ -24,6 +24,7 @@ export default function ProductCard({
   allImages = [],
   product,
   inventories = [],
+  viewMode = 'grid',
 }: {
   imgUrl: string;
   title: string;
@@ -42,6 +43,7 @@ export default function ProductCard({
     size: { sizeName: string; id: string };
     quantity: number;
   }>;
+  viewMode?: 'grid' | 'list';
 }) {
   const [imageLoading, setImageLoading] = useState(true);
   const [imageError, setImageError] = useState(false);
@@ -148,9 +150,17 @@ export default function ProductCard({
 
   return (
     <>
-      <div className="group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer border border-gray-100 hover:border-gray-200">
+      <div
+        className={`group relative bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer border border-gray-100 hover:border-gray-200 ${
+          viewMode === 'list' ? 'flex' : ''
+        }`}
+      >
         {/* Image Container */}
-        <div className="relative aspect-[3/4] overflow-hidden bg-gray-50">
+        <div
+          className={`relative overflow-hidden bg-gray-50 ${
+            viewMode === 'list' ? 'w-48 h-48 flex-shrink-0' : 'aspect-[3/4]'
+          }`}
+        >
           {imageLoading && (
             <div className="w-full h-full bg-gray-200 animate-pulse rounded-none" />
           )}
@@ -231,109 +241,250 @@ export default function ProductCard({
         </div>
 
         {/* Product Info */}
-        <div className="p-3 sm:p-4">
-          {/* Product Title - Clickable Link */}
-          <Link
-            href={`/product/details/${documentId}`}
-            className="block group/title"
-          >
-            <h3 className="text-sm sm:text-base font-medium text-gray-900 mb-1 line-clamp-2 group-hover:text-green-600 group-hover/title:text-green-700 transition-colors duration-200 leading-tight hover:underline">
-              {title}
-            </h3>
-          </Link>
-
-          {/* Price Section */}
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-lg sm:text-xl font-bold text-gray-900">
-              ${price}
-            </span>
-            <span className="text-sm text-gray-500 line-through">
-              ${Math.round(price * 1.2)}
-            </span>
-            <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-medium">
-              -20%
-            </span>
-          </div>
-
-          {/* Rating */}
-          <div className="flex items-center gap-1 mb-3">
-            <div className="flex items-center">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <svg
-                  key={star}
-                  className="w-3 h-3 text-yellow-400 fill-current"
-                  viewBox="0 0 20 20"
-                >
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                </svg>
-              ))}
-            </div>
-            <span className="text-xs text-gray-500">(24)</span>
-          </div>
-
-          {/* Size Rectangles */}
-          <div className="relative mb-3">
-            <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1">
-              {inventories.map((inventory) => {
-                // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
-                const sizeDisplay = inventory.size.sizeName
-                  .split('-')[0]
-                  .trim();
-
-                return (
-                  <button
-                    key={inventory.id}
-                    type="button"
-                    disabled={inventory.quantity === 0}
-                    onClick={() =>
-                      inventory.quantity > 0
-                        ? setSelectedSizeId(inventory.size.id)
-                        : null
-                    }
-                    className={`flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
-                      ${
-                        selectedSizeId === inventory.size.id
-                          ? 'border-green-600 bg-green-50 text-green-700'
-                          : 'border-gray-300 bg-white text-gray-700'
-                      }
-                      ${
-                        inventory.quantity === 0
-                          ? 'opacity-50 cursor-not-allowed'
-                          : 'hover:border-green-500 hover:bg-green-50'
-                      }
-                    `}
-                    aria-label={inventory.size.sizeName}
+        <div className={`${viewMode === 'list' ? 'flex-1 p-6' : 'p-3 sm:p-4'}`}>
+          {viewMode === 'list' ? (
+            /* List View Layout */
+            <div className="flex flex-col h-full">
+              {/* Top Row - Title and Price */}
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1 pr-4">
+                  <Link
+                    href={`/product/details/${documentId}`}
+                    className="block group/title"
                   >
-                    {sizeDisplay}
-                  </button>
-                );
-              })}
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-green-600 group-hover/title:text-green-700 transition-colors duration-200 leading-tight hover:underline">
+                      {title}
+                    </h3>
+                  </Link>
+
+                  {/* Rating and Reviews */}
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <svg
+                          key={star}
+                          className="w-4 h-4 text-yellow-400 fill-current"
+                          viewBox="0 0 20 20"
+                        >
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <span className="text-sm text-gray-600">(24 reviews)</span>
+                    <span className="text-sm text-green-600 font-medium">
+                      In Stock
+                    </span>
+                  </div>
+                </div>
+
+                {/* Price Section */}
+                <div className="text-right">
+                  <div className="flex items-baseline gap-2 mb-1">
+                    <span className="text-2xl font-bold text-gray-900">
+                      ${price}
+                    </span>
+                    <span className="text-lg text-gray-500 line-through">
+                      ${Math.round(price * 1.2)}
+                    </span>
+                  </div>
+                  <span className="inline-block bg-red-100 text-red-700 px-2 py-1 rounded-full text-sm font-medium">
+                    -20% OFF
+                  </span>
+                </div>
+              </div>
+
+              {/* Middle Row - Sizes and Features */}
+              <div className="flex items-center gap-6 mb-4">
+                {/* Available Sizes */}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-gray-700">
+                    Sizes:
+                  </span>
+                  <div className="flex gap-1">
+                    {inventories.slice(0, 6).map((inventory) => {
+                      const sizeDisplay = inventory.size.sizeName
+                        .split('-')[0]
+                        .trim();
+                      return (
+                        <span
+                          key={inventory.id}
+                          className={`px-2 py-1 text-xs font-medium rounded ${
+                            inventory.quantity > 0
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-gray-100 text-gray-400'
+                          }`}
+                        >
+                          {sizeDisplay}
+                        </span>
+                      );
+                    })}
+                    {inventories.length > 6 && (
+                      <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">
+                        +{inventories.length - 6} more
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Features */}
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center gap-1 text-sm text-green-600">
+                    <svg
+                      className="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Free Shipping
+                  </span>
+                  <span className="flex items-center gap-1 text-sm text-blue-600">
+                    <svg
+                      className="w-4 h-4"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    Easy Returns
+                  </span>
+                </div>
+              </div>
+
+              {/* Bottom Row - Actions */}
+              <div className="flex items-center gap-3 mt-auto">
+                <div className="flex-1">
+                  <AddToCartButton
+                    product={product}
+                    inventories={inventories}
+                    selectedSizeId={selectedSizeId}
+                    showQuantitySelection={false}
+                    className="w-full"
+                  />
+                </div>
+                <Link
+                  href={`/product/details/${documentId}`}
+                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium"
+                >
+                  View Details
+                </Link>
+              </div>
             </div>
-
-            {/* Gradient fade indicators */}
-            <div className="absolute left-0 top-0 bottom-1 w-4 bg-gradient-to-r from-white to-transparent pointer-events-none"></div>
-            <div className="absolute right-0 top-0 bottom-1 w-4 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
-
-            {/* View All Sizes Button */}
-            {inventories.length > 6 && (
-              <button
-                onClick={() => setShowAllSizes(true)}
-                className="absolute -top-1 -right-1 bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full font-medium transition-colors duration-200 flex items-center gap-1"
+          ) : (
+            /* Grid View Layout (Original) */
+            <>
+              {/* Product Title - Clickable Link */}
+              <Link
+                href={`/product/details/${documentId}`}
+                className="block group/title"
               >
-                <span>View All</span>
-                <ChevronDown className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+                <h3 className="text-sm sm:text-base font-medium text-gray-900 mb-1 line-clamp-2 group-hover:text-green-600 group-hover/title:text-green-700 transition-colors duration-200 leading-tight hover:underline">
+                  {title}
+                </h3>
+              </Link>
 
-          {/* Add to Cart Button */}
-          <AddToCartButton
-            product={product}
-            inventories={inventories}
-            selectedSizeId={selectedSizeId}
-            showQuantitySelection={false}
-            className="mb-0"
-          />
+              {/* Price Section */}
+              <div className="flex items-baseline gap-2 mb-2">
+                <span className="text-lg sm:text-xl font-bold text-gray-900">
+                  ${price}
+                </span>
+                <span className="text-sm text-gray-500 line-through">
+                  ${Math.round(price * 1.2)}
+                </span>
+                <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-medium">
+                  -20%
+                </span>
+              </div>
+
+              {/* Rating */}
+              <div className="flex items-center gap-1 mb-3">
+                <div className="flex items-center">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <svg
+                      key={star}
+                      className="w-3 h-3 text-yellow-400 fill-current"
+                      viewBox="0 0 20 20"
+                    >
+                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                  ))}
+                </div>
+                <span className="text-xs text-gray-500">(24)</span>
+              </div>
+
+              {/* Size Rectangles */}
+              <div className="relative mb-3">
+                <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1">
+                  {inventories.map((inventory) => {
+                    // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
+                    const sizeDisplay = inventory.size.sizeName
+                      .split('-')[0]
+                      .trim();
+
+                    return (
+                      <button
+                        key={inventory.id}
+                        type="button"
+                        disabled={inventory.quantity === 0}
+                        onClick={() =>
+                          inventory.quantity > 0
+                            ? setSelectedSizeId(inventory.size.id)
+                            : null
+                        }
+                        className={`flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
+                          ${
+                            selectedSizeId === inventory.size.id
+                              ? 'border-green-600 bg-green-50 text-green-700'
+                              : 'border-gray-300 bg-white text-gray-700'
+                          }
+                          ${
+                            inventory.quantity === 0
+                              ? 'opacity-50 cursor-not-allowed'
+                              : 'hover:border-green-500 hover:bg-green-50'
+                          }
+                        `}
+                        aria-label={inventory.size.sizeName}
+                      >
+                        {sizeDisplay}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Gradient fade indicators */}
+                <div className="absolute left-0 top-0 bottom-1 w-4 bg-gradient-to-r from-white to-transparent pointer-events-none"></div>
+                <div className="absolute right-0 top-0 bottom-1 w-4 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
+
+                {/* View All Sizes Button */}
+                {inventories.length > 6 && (
+                  <button
+                    onClick={() => setShowAllSizes(true)}
+                    className="absolute -top-1 -right-1 bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full font-medium transition-colors duration-200 flex items-center gap-1"
+                  >
+                    <span>View All</span>
+                    <ChevronDown className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              {/* Add to Cart Button */}
+              <AddToCartButton
+                product={product}
+                inventories={inventories}
+                selectedSizeId={selectedSizeId}
+                showQuantitySelection={false}
+                className="mb-0"
+              />
+            </>
+          )}
         </div>
 
         {/* Hover Overlay for additional info */}

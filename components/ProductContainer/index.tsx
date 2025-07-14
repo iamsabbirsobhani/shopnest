@@ -388,16 +388,30 @@ export default function ProductContainer({
         {/* Products Grid */}
         <div className="flex-1">
           {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
+            <div
+              className={`grid gap-4 lg:gap-6 ${
+                viewMode === 'grid'
+                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+                  : 'grid-cols-1'
+              }`}
+            >
               {[...Array(10)].map((_, index) => (
                 <div
                   key={index}
-                  className="bg-gray-200 animate-pulse rounded-lg aspect-[3/4]"
+                  className={`bg-gray-200 animate-pulse rounded-lg ${
+                    viewMode === 'grid' ? 'aspect-[3/4]' : 'h-32'
+                  }`}
                 />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
+            <div
+              className={`grid gap-4 lg:gap-6 ${
+                viewMode === 'grid'
+                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+                  : 'grid-cols-1'
+              }`}
+            >
               {productsWithInventories.map(
                 (product: {
                   id: string;
@@ -432,6 +446,7 @@ export default function ProductContainer({
                       productImages: product.productImages,
                     }}
                     inventories={product.inventories}
+                    viewMode={viewMode}
                   />
                 ),
               )}
