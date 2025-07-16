@@ -3,11 +3,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Heart, ShoppingCart, Star, TrendingUp } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useCartActions } from '@/store/hooks';
+import { useToast } from '@/components/Toast/ToastContext';
+
+interface FavoriteItem {
+  documentId: string;
+  productName: string;
+  productPrice: number;
+  productImage: string;
+  addedAt: string;
+}
 
 const featuredProducts = [
   {
     id: 1,
+    documentId: 'g2625fsbgj9tx4hu11n1fbtv',
     name: 'Premium Cotton T-Shirt',
     price: 29.99,
     originalPrice: 39.99,
@@ -20,6 +31,7 @@ const featuredProducts = [
   },
   {
     id: 2,
+    documentId: 'ul6o2nrhcaun4j8xlvjdal7z',
     name: 'Slim Fit Jeans',
     price: 79.99,
     originalPrice: 99.99,
@@ -32,6 +44,7 @@ const featuredProducts = [
   },
   {
     id: 3,
+    documentId: 'hif6u5pefmxeuwg3s8y07cj9',
     name: 'Casual Blazer',
     price: 129.99,
     originalPrice: 159.99,
@@ -44,6 +57,7 @@ const featuredProducts = [
   },
   {
     id: 4,
+    documentId: 'v7n1tt3d4vc5sf5zo364gzff',
     name: 'Summer Dress',
     price: 59.99,
     originalPrice: 79.99,
@@ -57,14 +71,102 @@ const featuredProducts = [
 ];
 
 export default function FeaturedProducts() {
-  const [wishlist, setWishlist] = useState<number[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [isAddingToFavorites, setIsAddingToFavorites] = useState<string | null>(
+    null,
+  );
+  const [isAddingToCart, setIsAddingToCart] = useState<string | null>(null);
+  const { addToCart } = useCartActions();
+  const { showToast } = useToast();
 
-  const toggleWishlist = (productId: number) => {
-    setWishlist((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId],
-    );
+  // Check if items are in favorites on component mount
+  useEffect(() => {
+    const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+    const wishlistIds = favorites.map((item: FavoriteItem) => item.documentId);
+    setWishlist(wishlistIds);
+  }, []);
+
+  const toggleWishlist = async (
+    documentId: string,
+    productName: string,
+    productPrice: number,
+    productImage: string,
+  ) => {
+    if (isAddingToFavorites === documentId) return;
+
+    setIsAddingToFavorites(documentId);
+
+    try {
+      const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+
+      if (wishlist.includes(documentId)) {
+        // Remove from favorites
+        const updatedFavorites = favorites.filter(
+          (item: FavoriteItem) => item.documentId !== documentId,
+        );
+        localStorage.setItem('favorites', JSON.stringify(updatedFavorites));
+        setWishlist((prev) => prev.filter((id) => id !== documentId));
+
+        // Show removal toast
+        showToast('Removed from favorites', 'info');
+      } else {
+        // Add to favorites
+        const newFavorite: FavoriteItem = {
+          documentId,
+          productName,
+          productPrice,
+          productImage,
+          addedAt: new Date().toISOString(),
+        };
+
+        const updatedFavorites = [...favorites, newFavorite];
+        localStorage.setItem('favorites', JSON.stringify(updatedFavorites));
+        setWishlist((prev) => [...prev, documentId]);
+
+        // Show success toast
+        showToast('Added to favorites! ❤️', 'success');
+      }
+
+      // Dispatch custom event to notify other components
+      window.dispatchEvent(new Event('favoritesChanged'));
+    } catch (error) {
+      console.error('Error updating favorites:', error);
+      showToast('Failed to update favorites', 'error');
+    } finally {
+      setIsAddingToFavorites(null);
+    }
+  };
+
+  const handleAddToCart = async (
+    documentId: string,
+    productName: string,
+    productPrice: number,
+    productImage: string,
+  ) => {
+    if (isAddingToCart === documentId) return;
+
+    setIsAddingToCart(documentId);
+
+    try {
+      const cartItem = {
+        id: documentId,
+        documentId,
+        productName,
+        productPrice,
+        productImage,
+        size: 'M', // Default size for featured products
+        quantity: 1,
+        maxQuantity: 10,
+      };
+
+      addToCart(cartItem);
+      showToast(`${productName} added to cart!`, 'success');
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      showToast('Failed to add item to cart', 'error');
+    } finally {
+      setIsAddingToCart(null);
+    }
   };
 
   return (
@@ -94,13 +196,15 @@ export default function FeaturedProducts() {
             >
               {/* Product Image */}
               <div className="relative overflow-hidden">
-                <Image
-                  src={product.image}
-                  alt={product.name}
-                  width={300}
-                  height={400}
-                  className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500"
-                />
+                <Link href={`/product/details/${product.documentId}`}>
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    width={300}
+                    height={400}
+                    className="w-full h-80 object-cover group-hover:scale-110 transition-transform duration-500 cursor-pointer"
+                  />
+                </Link>
 
                 {/* Badges */}
                 <div className="absolute top-4 left-4 flex flex-col gap-2">
@@ -126,21 +230,58 @@ export default function FeaturedProducts() {
                 {/* Action Buttons */}
                 <div className="absolute bottom-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <button
-                    onClick={() => toggleWishlist(product.id)}
+                    onClick={() =>
+                      toggleWishlist(
+                        product.documentId,
+                        product.name,
+                        product.price,
+                        product.image,
+                      )
+                    }
+                    disabled={isAddingToFavorites === product.documentId}
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
-                      wishlist.includes(product.id)
+                      wishlist.includes(product.documentId)
                         ? 'bg-red-500 text-white'
                         : 'bg-white text-gray-600 hover:bg-red-500 hover:text-white'
+                    } ${
+                      isAddingToFavorites === product.documentId
+                        ? 'cursor-not-allowed'
+                        : ''
                     }`}
                   >
-                    <Heart
-                      className={`w-5 h-5 ${
-                        wishlist.includes(product.id) ? 'fill-current' : ''
-                      }`}
-                    />
+                    {isAddingToFavorites === product.documentId ? (
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                    ) : (
+                      <Heart
+                        className={`w-5 h-5 ${
+                          wishlist.includes(product.documentId)
+                            ? 'fill-current'
+                            : ''
+                        }`}
+                      />
+                    )}
                   </button>
-                  <button className="w-10 h-10 bg-green-600 hover:bg-green-700 text-white rounded-full flex items-center justify-center transition-all duration-300">
-                    <ShoppingCart className="w-5 h-5" />
+                  <button
+                    onClick={() =>
+                      handleAddToCart(
+                        product.documentId,
+                        product.name,
+                        product.price,
+                        product.image,
+                      )
+                    }
+                    disabled={isAddingToCart === product.documentId}
+                    className={`w-10 h-10 bg-green-600 hover:bg-green-700 text-white rounded-full flex items-center justify-center transition-all duration-300 ${
+                      isAddingToCart === product.documentId
+                        ? 'cursor-not-allowed opacity-75'
+                        : ''
+                    }`}
+                  >
+                    {isAddingToCart === product.documentId ? (
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    ) : (
+                      <ShoppingCart className="w-5 h-5" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -167,9 +308,11 @@ export default function FeaturedProducts() {
                 </div>
 
                 {/* Product Name */}
-                <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-green-600 transition-colors">
-                  {product.name}
-                </h3>
+                <Link href={`/product/details/${product.documentId}`}>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2 group-hover:text-green-600 transition-colors cursor-pointer">
+                    {product.name}
+                  </h3>
+                </Link>
 
                 {/* Price */}
                 <div className="flex items-center gap-3 mb-4">
@@ -182,10 +325,10 @@ export default function FeaturedProducts() {
                 </div>
 
                 {/* Add to Cart Button */}
-                <Link href={`/product/details/${product.id}`}>
+                <Link href={`/product/details/${product.documentId}`}>
                   <button className="w-full bg-gray-900 hover:bg-gray-800 text-white py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 group-hover:bg-green-600 group-hover:shadow-lg">
                     <ShoppingCart className="w-5 h-5" />
-                    Add to Cart
+                    View Details
                   </button>
                 </Link>
               </div>
