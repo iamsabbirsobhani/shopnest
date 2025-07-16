@@ -522,7 +522,7 @@ export default function ProductContainer({
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
               <MuiLink
                 href={`/products/${genderSlug}`}
-                className={`flex items-center gap-2 px-5 py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap
+                className={`flex items-center gap-2 px-5 py-3 sm:py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap min-h-[48px] sm:min-h-auto
                   ${
                     !category
                       ? 'bg-green-600 text-white shadow-md'
@@ -550,7 +550,7 @@ export default function ProductContainer({
                 <MuiLink
                   key={cat.id}
                   href={`/products/${genderSlug}/${cat.productTypeName.toLowerCase()}`}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap
+                  className={`flex items-center gap-2 px-5 py-3 sm:py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap min-h-[48px] sm:min-h-auto
                       ${
                         category?.toLowerCase() ===
                         cat.productTypeName.toLowerCase()
