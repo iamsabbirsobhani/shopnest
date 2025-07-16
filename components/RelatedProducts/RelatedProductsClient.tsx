@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import ProductCard from '../ProductCard';
 import { ProductImage } from '@/types';
 import { Sparkles, TrendingUp, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 interface RelatedProductsClientProps {
   currentProductType: string;
@@ -152,10 +153,13 @@ export default function RelatedProductsClient({
               </p>
             </div>
           </div>
-          <button className="hidden sm:flex items-center gap-2 text-purple-600 hover:text-purple-700 font-medium transition-colors">
+          <Link
+            href={`/products/${currentProductGender.toLowerCase()}/${currentProductType.toLowerCase()}`}
+            className="hidden sm:flex items-center gap-2 text-purple-600 hover:text-purple-700 font-medium transition-colors"
+          >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -200,10 +204,13 @@ export default function RelatedProductsClient({
               {currentProductType.toLowerCase()} for{' '}
               {currentProductGender.toLowerCase()}
             </p>
-            <button className="bg-green-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-green-700 transition-colors flex items-center gap-2 mx-auto">
+            <Link
+              href={`/products/${currentProductGender.toLowerCase()}/${currentProductType.toLowerCase()}`}
+              className="bg-green-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-green-700 transition-colors flex items-center gap-2 mx-auto"
+            >
               <span>Browse All {currentProductType}</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Link>
           </div>
         </div>
       </div>
