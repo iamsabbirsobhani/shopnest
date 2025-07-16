@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Star, MessageCircle, User } from 'lucide-react';
+import { Star, MessageCircle, User, ChevronDown } from 'lucide-react';
 import ReviewCard from './ReviewCard';
 
 interface Review {
@@ -177,6 +177,7 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
     'recent',
   );
   const [filterRating, setFilterRating] = useState<number | null>(null);
+  const [visibleReviewsCount, setVisibleReviewsCount] = useState(5);
 
   useEffect(() => {
     // Check if user is logged in
@@ -339,6 +340,22 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
         return 0;
     }
   });
+
+  const visibleReviews = sortedReviews.slice(0, visibleReviewsCount);
+  const hasMoreReviews = visibleReviewsCount < sortedReviews.length;
+
+  const handleLoadMore = () => {
+    setVisibleReviewsCount((prev) => prev + 5);
+  };
+
+  const handleResetPagination = () => {
+    setVisibleReviewsCount(5);
+  };
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setVisibleReviewsCount(5);
+  }, [sortBy, filterRating]);
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
@@ -598,10 +615,38 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
 
       {/* Reviews List */}
       <div className="space-y-6">
-        {sortedReviews.map((review) => (
+        {visibleReviews.map((review) => (
           <ReviewCard key={review.id} review={review} />
         ))}
       </div>
+
+      {/* Load More Button */}
+      {hasMoreReviews && (
+        <div className="text-center pt-6">
+          <button
+            onClick={handleLoadMore}
+            className="inline-flex items-center gap-2 bg-white border-2 border-green-600 text-green-600 px-8 py-3 rounded-xl font-medium hover:bg-green-600 hover:text-white transition-all duration-300 hover:shadow-lg transform hover:scale-105"
+          >
+            <span>Load More Reviews</span>
+            <ChevronDown className="w-5 h-5" />
+          </button>
+          <p className="text-sm text-gray-500 mt-2">
+            Showing {visibleReviews.length} of {sortedReviews.length} reviews
+          </p>
+        </div>
+      )}
+
+      {/* Show All Reviews Button (when some reviews are hidden) */}
+      {visibleReviewsCount > 5 && !hasMoreReviews && (
+        <div className="text-center pt-6">
+          <button
+            onClick={handleResetPagination}
+            className="inline-flex items-center gap-2 bg-gray-100 text-gray-700 px-6 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+          >
+            Show First 5 Reviews
+          </button>
+        </div>
+      )}
 
       {/* No Reviews */}
       {sortedReviews.length === 0 && (

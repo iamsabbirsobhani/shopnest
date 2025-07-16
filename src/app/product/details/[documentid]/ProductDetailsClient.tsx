@@ -13,6 +13,20 @@ import RelatedProductsClient from '@/components/RelatedProducts/RelatedProductsC
 import Breadcrumb from '@/components/Breadcrumb';
 import ProductReviews from '@/components/ProductReviews';
 import { ProductResponse, InventoryResponse, Inventory } from '@/types';
+import {
+  Star,
+  Truck,
+  Shield,
+  RotateCcw,
+  Heart,
+  Share2,
+  Eye,
+  Clock,
+  Award,
+  CheckCircle,
+  TrendingUp,
+  ShoppingBag,
+} from 'lucide-react';
 
 function ProductDetailsClient({
   product,
@@ -22,9 +36,31 @@ function ProductDetailsClient({
   inventories: InventoryResponse;
 }) {
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
+  const [isWishlisted, setIsWishlisted] = useState(false);
+
+  // Calculate discount percentage
+  const originalPrice = Math.round(product.data[0].productPrice * 1.2);
+  const discountPercentage = Math.round(
+    ((originalPrice - product.data[0].productPrice) / originalPrice) * 100,
+  );
+
+  // Mock data for enhanced features
+  const productHighlights = [
+    'Premium quality fabric',
+    'Perfect fit guarantee',
+    'Sustainable materials',
+    'Easy care instructions',
+  ];
+
+  const quickStats = {
+    soldToday: 47,
+    totalReviews: 1247,
+    averageRating: 4.8,
+    returnRate: '98%',
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Breadcrumb */}
         <div className="mb-6">
@@ -59,73 +95,166 @@ function ProductDetailsClient({
           />
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        {/* Enhanced Product Hero Section */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
             {/* Image Section with Carousel */}
-            <div className="relative bg-gray-50 p-6">
+            <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 p-6">
               <ProductImageViewer product={product.data} />
+
+              {/* Quick Stats Overlay */}
+              <div className="absolute top-4 left-4 z-10">
+                <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
+                  <div className="flex items-center gap-2 text-sm">
+                    <TrendingUp className="w-4 h-4 text-green-600" />
+                    <span className="font-semibold text-gray-900">
+                      {quickStats.soldToday}
+                    </span>
+                    <span className="text-gray-600">sold today</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Discount Badge */}
+              <div className="absolute top-4 right-4 z-10">
+                <div className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+                  -{discountPercentage}% OFF
+                </div>
+              </div>
             </div>
 
-            {/* Product Info Section */}
+            {/* Enhanced Product Info Section */}
             <div className="p-6 sm:p-8 lg:p-10">
               <div className="space-y-6 sm:space-y-8">
-                {/* Product Title */}
+                {/* Product Title with Category Badge */}
                 <div>
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">
+                      {product.data[0]?.product_type?.productTypeName}
+                    </span>
+                    <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                      {product.data[0]?.product_gender?.GenderName}
+                    </span>
+                  </div>
+                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-3 leading-tight">
                     {product.data[0].productName}
                   </h1>
-                  <p className="text-sm sm:text-base text-gray-600">
-                    Premium quality product with modern design
+                  <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                    Premium quality product with modern design and exceptional
+                    comfort
                   </p>
                 </div>
 
-                {/* Price Section */}
-                <div className="flex items-baseline gap-3">
-                  <span className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900">
-                    ${product.data[0].productPrice}
-                  </span>
-                  <span className="text-lg sm:text-xl lg:text-2xl text-gray-500 line-through">
-                    ${Math.round(product.data[0].productPrice * 1.2)}
-                  </span>
-                  <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-sm font-semibold">
-                    -20%
-                  </span>
+                {/* Enhanced Price Section */}
+                <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-4 border border-green-100">
+                  <div className="flex items-baseline gap-3 mb-2">
+                    <span className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900">
+                      ${product.data[0].productPrice}
+                    </span>
+                    <span className="text-lg sm:text-xl lg:text-2xl text-gray-500 line-through">
+                      ${originalPrice}
+                    </span>
+                    <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                      Save ${originalPrice - product.data[0].productPrice}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600">
+                    💰 Limited time offer - Ends soon!
+                  </p>
                 </div>
 
-                {/* Rating */}
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <svg
-                        key={star}
-                        className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400 fill-current"
-                        viewBox="0 0 20 20"
+                {/* Enhanced Rating & Social Proof */}
+                <div className="bg-white rounded-xl p-4 border border-gray-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`w-5 h-5 ${
+                              star <= Math.round(quickStats.averageRating)
+                                ? 'text-yellow-400 fill-current'
+                                : 'text-gray-300'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg font-bold text-gray-900">
+                          {quickStats.averageRating}
+                        </span>
+                        <span className="text-sm text-gray-600">
+                          ({quickStats.totalReviews} reviews)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-green-600">
+                      <CheckCircle className="w-4 h-4" />
+                      <span className="text-sm font-medium">
+                        Verified Purchase
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Quick Stats Row */}
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <div className="text-lg font-bold text-gray-900">
+                        {quickStats.soldToday}
+                      </div>
+                      <div className="text-xs text-gray-600">Sold Today</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-gray-900">
+                        {quickStats.returnRate}
+                      </div>
+                      <div className="text-xs text-gray-600">
+                        Happy Customers
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-gray-900">
+                        4.8★
+                      </div>
+                      <div className="text-xs text-gray-600">
+                        Average Rating
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Product Highlights */}
+                <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-100">
+                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                    <Award className="w-4 h-4 text-purple-600" />
+                    Why Choose This Product?
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    {productHighlights.map((highlight, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-2 text-sm"
                       >
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
+                        <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
+                        <span className="text-gray-700">{highlight}</span>
+                      </div>
                     ))}
                   </div>
-                  <span className="text-sm sm:text-base text-gray-600">
-                    (24 reviews)
-                  </span>
-                  <span className="text-sm sm:text-base text-green-600 font-medium">
-                    In Stock
-                  </span>
                 </div>
 
-                {/* Size Selection */}
+                {/* Enhanced Size Selection */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-sm sm:text-base font-semibold text-gray-900">
                       Select Size
                     </label>
-                    <button className="text-xs sm:text-sm text-green-600 hover:text-green-700 font-medium transition-colors">
+                    <button className="text-xs sm:text-sm text-green-600 hover:text-green-700 font-medium transition-colors flex items-center gap-1">
+                      <Eye className="w-3 h-3" />
                       Size Guide
                     </button>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {inventories.data.map((inventory: Inventory) => {
-                      // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
                       const sizeDisplay = inventory.size.sizeName
                         .split('-')[0]
                         .trim();
@@ -140,28 +269,33 @@ function ProductDetailsClient({
                               ? setSelectedSizeId(inventory.size.id)
                               : null
                           }
-                          className={`w-10 h-10 flex items-center justify-center rounded-lg border-2 text-sm font-semibold transition-all
+                          className={`px-4 py-3 flex items-center justify-center rounded-xl border-2 text-sm font-semibold transition-all duration-200
                             ${
                               selectedSizeId === inventory.size.id
-                                ? 'border-green-600 bg-green-50 text-green-700'
-                                : 'border-gray-300 bg-white text-gray-700'
+                                ? 'border-green-600 bg-green-50 text-green-700 shadow-lg scale-105'
+                                : 'border-gray-300 bg-white text-gray-700 hover:border-green-500 hover:bg-green-50'
                             }
                             ${
                               inventory.quantity === 0
                                 ? 'opacity-50 cursor-not-allowed'
-                                : 'hover:border-green-500 hover:bg-green-50'
+                                : 'hover:shadow-md'
                             }
                           `}
                           aria-label={inventory.size.sizeName}
                         >
-                          {sizeDisplay}
+                          <span>{sizeDisplay}</span>
+                          {inventory.quantity === 0 && (
+                            <span className="ml-2 text-xs text-red-500">
+                              Out of Stock
+                            </span>
+                          )}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Action Buttons */}
+                {/* Enhanced Action Buttons */}
                 <div className="space-y-4">
                   <AddToCartButton
                     product={product.data[0]}
@@ -170,92 +304,102 @@ function ProductDetailsClient({
                   />
 
                   <div className="flex gap-3">
-                    <button className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                        />
-                      </svg>
-                      <span>Wishlist</span>
+                    <button
+                      onClick={() => setIsWishlisted(!isWishlisted)}
+                      className={`flex-1 font-medium py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 ${
+                        isWishlisted
+                          ? 'bg-red-50 text-red-600 border-2 border-red-200 hover:bg-red-100'
+                          : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                      }`}
+                    >
+                      <Heart
+                        className={`w-5 h-5 ${
+                          isWishlisted ? 'fill-current' : ''
+                        }`}
+                      />
+                      <span>{isWishlisted ? 'Wishlisted' : 'Wishlist'}</span>
                     </button>
 
-                    <button className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center gap-2">
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"
-                        />
-                      </svg>
+                    <button className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
+                      <Share2 className="w-5 h-5" />
                       <span>Share</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Trust Badges */}
-                <div className="border-t border-gray-200 pt-6">
+                {/* Enhanced Trust Badges */}
+                <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6 border border-green-100">
+                  <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-green-600" />
+                    Shop with Confidence
+                  </h3>
                   <div className="space-y-3">
-                    <div className="flex items-center gap-3 text-sm text-gray-600">
-                      <svg
-                        className="w-5 h-5 text-green-600 flex-shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-                        />
-                      </svg>
-                      <span>Free shipping on orders over $50</span>
+                    <div className="flex items-center gap-3 text-sm text-gray-700">
+                      <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <Truck className="w-4 h-4 text-green-600" />
+                      </div>
+                      <div>
+                        <span className="font-medium">
+                          Free shipping on orders over $50
+                        </span>
+                        <p className="text-xs text-gray-500">
+                          2-3 business days
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-600">
-                      <svg
-                        className="w-5 h-5 text-green-600 flex-shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                        />
-                      </svg>
-                      <span>Secure payment & data protection</span>
+                    <div className="flex items-center gap-3 text-sm text-gray-700">
+                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Shield className="w-4 h-4 text-blue-600" />
+                      </div>
+                      <div>
+                        <span className="font-medium">
+                          Secure payment & data protection
+                        </span>
+                        <p className="text-xs text-gray-500">
+                          256-bit SSL encryption
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-gray-600">
-                      <svg
-                        className="w-5 h-5 text-green-600 flex-shrink-0"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                        />
-                      </svg>
-                      <span>30-day easy returns</span>
+                    <div className="flex items-center gap-3 text-sm text-gray-700">
+                      <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                        <RotateCcw className="w-4 h-4 text-purple-600" />
+                      </div>
+                      <div>
+                        <span className="font-medium">30-day easy returns</span>
+                        <p className="text-xs text-gray-500">
+                          No questions asked
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm text-gray-700">
+                      <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                        <Clock className="w-4 h-4 text-orange-600" />
+                      </div>
+                      <div>
+                        <span className="font-medium">
+                          24/7 customer support
+                        </span>
+                        <p className="text-xs text-gray-500">
+                          Live chat available
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Urgency Section */}
+                <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl p-4 border border-red-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                      <Clock className="w-5 h-5 text-red-600" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900">
+                        Limited Time Offer!
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        Only 12 items left in stock
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -264,9 +408,13 @@ function ProductDetailsClient({
           </div>
         </div>
 
-        {/* Product Details Accordion */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-200">
+        {/* Enhanced Product Details Accordion */}
+        <div className="mt-8 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+              <ShoppingBag className="w-6 h-6 text-green-600" />
+              Product Information
+            </h2>
             <AccordionGroup
               sx={{
                 maxWidth: '100%',
@@ -274,7 +422,7 @@ function ProductDetailsClient({
               }}
             >
               <Accordion defaultExpanded>
-                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900">
+                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900 hover:text-green-600 transition-colors">
                   Product Details
                 </AccordionSummary>
                 <AccordionDetails>
@@ -312,7 +460,7 @@ function ProductDetailsClient({
               </Accordion>
 
               <Accordion>
-                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900">
+                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900 hover:text-green-600 transition-colors">
                   Brand
                 </AccordionSummary>
                 <AccordionDetails>
@@ -339,7 +487,7 @@ function ProductDetailsClient({
               </Accordion>
 
               <Accordion>
-                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900">
+                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900 hover:text-green-600 transition-colors">
                   Size & Fit
                 </AccordionSummary>
                 <AccordionDetails>
@@ -374,7 +522,7 @@ function ProductDetailsClient({
               </Accordion>
 
               <Accordion>
-                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900">
+                <AccordionSummary className="text-lg sm:text-xl font-semibold text-gray-900 hover:text-green-600 transition-colors">
                   Care Instructions
                 </AccordionSummary>
                 <AccordionDetails>
