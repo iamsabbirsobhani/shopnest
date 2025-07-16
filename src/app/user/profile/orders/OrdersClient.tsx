@@ -222,8 +222,8 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4">
                       <div className="flex items-center gap-2 sm:gap-3">
                         {getStatusIcon(order.status)}
-                        <div>
-                          <h4 className="font-semibold text-gray-900 text-sm sm:text-base">
+                        <div className="min-w-0 flex-1">
+                          <h4 className="font-semibold text-gray-900 text-sm sm:text-base truncate">
                             {order.orderNumber}
                           </h4>
                           <p className="text-xs sm:text-sm text-gray-600">
@@ -231,7 +231,7 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                           </p>
                         </div>
                       </div>
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
                         <span
                           className={`inline-flex items-center px-2 sm:px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(
                             order.status,
@@ -251,9 +251,9 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                       {order.items.slice(0, 2).map((item) => (
                         <div
                           key={item.id}
-                          className="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 bg-gray-50 rounded-lg"
+                          className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 bg-gray-50 rounded-lg"
                         >
-                          <div className="relative w-10 h-10 sm:w-16 sm:h-16 flex-shrink-0">
+                          <div className="relative w-12 h-12 sm:w-16 sm:h-16 flex-shrink-0">
                             <Image
                               src={item.productImage}
                               alt={item.productName}
@@ -262,33 +262,37 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h5 className="font-medium text-gray-900 truncate text-sm sm:text-base">
+                            <h5 className="font-medium text-gray-900 text-sm sm:text-base leading-tight mb-1">
                               {item.productName}
                             </h5>
-                            <p className="text-xs sm:text-sm text-gray-600">
-                              Qty: {item.quantity} • Size: {item.size} • Color:{' '}
-                              {item.color}
-                            </p>
-                            <p className="text-xs sm:text-sm font-medium text-gray-900">
-                              ${item.productPrice.toFixed(2)}
-                            </p>
+                            <div className="space-y-1">
+                              <p className="text-xs sm:text-sm text-gray-600 leading-tight">
+                                Qty: {item.quantity} • Size: {item.size}
+                              </p>
+                              <p className="text-xs sm:text-sm text-gray-600 leading-tight">
+                                Color: {item.color}
+                              </p>
+                              <p className="text-xs sm:text-sm font-medium text-gray-900">
+                                ${item.productPrice.toFixed(2)}
+                              </p>
+                            </div>
                           </div>
                         </div>
                       ))}
                       {order.items.length > 2 && (
-                        <p className="text-xs sm:text-sm text-gray-600 text-center">
+                        <p className="text-xs sm:text-sm text-gray-600 text-center py-2">
                           +{order.items.length - 2} more items
                         </p>
                       )}
                     </div>
 
                     {/* Order Details */}
-                    <div className="grid grid-cols-1 gap-3 sm:gap-4 mb-3 sm:mb-4 text-xs sm:text-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4 text-xs sm:text-sm">
                       <div className="flex items-start gap-2">
                         <MapPin className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 mt-0.5 flex-shrink-0" />
                         <div className="min-w-0">
                           <p className="font-medium text-gray-900">Shipping</p>
-                          <p className="text-gray-600 truncate">
+                          <p className="text-gray-600 break-words">
                             {order.shippingAddress}
                           </p>
                         </div>
@@ -297,7 +301,7 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                         <CreditCard className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 mt-0.5 flex-shrink-0" />
                         <div className="min-w-0">
                           <p className="font-medium text-gray-900">Payment</p>
-                          <p className="text-gray-600 truncate">
+                          <p className="text-gray-600 break-words">
                             {order.paymentMethod}
                           </p>
                         </div>
@@ -306,31 +310,35 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
 
                     {/* Order Actions */}
                     <div className="flex flex-col gap-2 pt-3 sm:pt-4 border-t border-gray-100">
-                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
                         <button
                           onClick={() => handleViewDetails(order)}
-                          className="flex items-center justify-center gap-2 bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors text-xs sm:text-sm"
+                          className="flex items-center justify-center gap-1 sm:gap-2 bg-blue-600 text-white px-2 sm:px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors text-xs sm:text-sm"
                         >
                           <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
-                          View Details
+                          <span className="hidden sm:inline">View Details</span>
+                          <span className="sm:hidden">View</span>
                         </button>
                         <button
                           onClick={() => handleDownloadInvoice(order.id)}
-                          className="flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-3 sm:px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors text-xs sm:text-sm"
+                          className="flex items-center justify-center gap-1 sm:gap-2 bg-gray-100 text-gray-700 px-2 sm:px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors text-xs sm:text-sm"
                         >
                           <Download className="w-3 h-3 sm:w-4 sm:h-4" />
-                          Download Invoice
+                          <span className="hidden sm:inline">
+                            Download Invoice
+                          </span>
+                          <span className="sm:hidden">Invoice</span>
                         </button>
                       </div>
-                      <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                      <div className="grid grid-cols-1 gap-2 sm:flex sm:gap-3">
                         {order.status === 'delivered' && (
-                          <button className="flex items-center justify-center gap-2 bg-green-100 text-green-700 px-3 sm:px-4 py-2 rounded-lg font-medium hover:bg-green-200 transition-colors text-xs sm:text-sm">
+                          <button className="flex items-center justify-center gap-1 sm:gap-2 bg-green-100 text-green-700 px-2 sm:px-4 py-2 rounded-lg font-medium hover:bg-green-200 transition-colors text-xs sm:text-sm">
                             <Star className="w-3 h-3 sm:w-4 sm:h-4" />
                             Write Review
                           </button>
                         )}
                         {['pending', 'processing'].includes(order.status) && (
-                          <button className="flex items-center justify-center gap-2 bg-red-100 text-red-700 px-3 sm:px-4 py-2 rounded-lg font-medium hover:bg-red-200 transition-colors text-xs sm:text-sm">
+                          <button className="flex items-center justify-center gap-1 sm:gap-2 bg-red-100 text-red-700 px-2 sm:px-4 py-2 rounded-lg font-medium hover:bg-red-200 transition-colors text-xs sm:text-sm">
                             Cancel Order
                           </button>
                         )}
@@ -350,12 +358,12 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
           <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-y-auto">
             <div className="p-4 sm:p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
+                <h3 className="text-base sm:text-lg lg:text-xl font-semibold text-gray-900 truncate pr-4">
                   Order Details - {selectedOrder.orderNumber}
                 </h3>
                 <button
                   onClick={() => setShowModal(false)}
-                  className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 transition-colors flex-shrink-0"
                 >
                   <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
                 </button>
@@ -420,7 +428,7 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                     <h4 className="font-semibold text-gray-900 mb-2 sm:mb-3 text-sm sm:text-base">
                       Shipping Address
                     </h4>
-                    <p className="text-xs sm:text-sm text-gray-600">
+                    <p className="text-xs sm:text-sm text-gray-600 break-words">
                       {selectedOrder.shippingAddress}
                     </p>
                   </div>
@@ -428,7 +436,7 @@ export default function OrdersClient({ orders }: { orders: Order[] }) {
                     <h4 className="font-semibold text-gray-900 mb-2 sm:mb-3 text-sm sm:text-base">
                       Payment Method
                     </h4>
-                    <p className="text-xs sm:text-sm text-gray-600">
+                    <p className="text-xs sm:text-sm text-gray-600 break-words">
                       {selectedOrder.paymentMethod}
                     </p>
                   </div>
