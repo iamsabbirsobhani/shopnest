@@ -109,7 +109,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       openGraph: {
         title: seoTitle,
         description: seoDescription,
-        type: 'product',
+        type: 'website',
         url: `https://buymore.com/product/details/${documentid}`,
         siteName: 'Buy More',
         locale: 'en_US',
@@ -122,13 +122,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             type: 'image/jpeg',
           },
         ],
-        price: {
-          amount: productPrice.toString(),
-          currency: 'USD',
-        },
-        availability: 'in stock',
-        brand: productBrand,
-        category: productType,
       },
       twitter: {
         card: 'summary_large_image',
