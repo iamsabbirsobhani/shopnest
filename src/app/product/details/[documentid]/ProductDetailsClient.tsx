@@ -13,6 +13,7 @@ import RelatedProductsClient from '@/components/RelatedProducts/RelatedProductsC
 import Breadcrumb from '@/components/Breadcrumb';
 import ProductReviews from '@/components/ProductReviews';
 import { ProductResponse, InventoryResponse, Inventory } from '@/types';
+import { useToast } from '@/components/Toast/ToastContext';
 import {
   Star,
   Truck,
@@ -38,6 +39,7 @@ function ProductDetailsClient({
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
+  const { showToast } = useToast();
 
   // Calculate discount percentage
   const originalPrice = Math.round(product.data[0].productPrice * 1.2);
@@ -346,10 +348,22 @@ function ProductDetailsClient({
                         {/* Facebook */}
                         <button
                           onClick={() => {
-                            const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                              window.location.href,
-                            )}`;
-                            window.open(url, '_blank', 'width=600,height=400');
+                            try {
+                              const shareUrl = window.location.href;
+                              const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                                shareUrl,
+                              )}`;
+                              window.open(
+                                facebookUrl,
+                                '_blank',
+                                'width=600,height=400',
+                              );
+                            } catch {
+                              showToast(
+                                'Failed to open Facebook share dialog',
+                                'error',
+                              );
+                            }
                           }}
                           className="flex flex-col items-center gap-2 p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 hover:scale-105 shadow-md"
                         >
@@ -366,11 +380,24 @@ function ProductDetailsClient({
                         {/* Twitter/X */}
                         <button
                           onClick={() => {
-                            const text = `Check out this amazing ${product.data[0].productName} at Buy More!`;
-                            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                              text,
-                            )}&url=${encodeURIComponent(window.location.href)}`;
-                            window.open(url, '_blank', 'width=600,height=400');
+                            try {
+                              const text = `Check out this amazing ${product.data[0].productName} at Buy More!`;
+                              const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+                                text,
+                              )}&url=${encodeURIComponent(
+                                window.location.href,
+                              )}`;
+                              window.open(
+                                url,
+                                '_blank',
+                                'width=600,height=400',
+                              );
+                            } catch {
+                              showToast(
+                                'Failed to open Twitter share dialog',
+                                'error',
+                              );
+                            }
                           }}
                           className="flex flex-col items-center gap-2 p-3 bg-black hover:bg-gray-800 text-white rounded-lg transition-all duration-200 hover:scale-105 shadow-md"
                         >
@@ -387,11 +414,18 @@ function ProductDetailsClient({
                         {/* WhatsApp */}
                         <button
                           onClick={() => {
-                            const text = `Check out this amazing ${product.data[0].productName} at Buy More!`;
-                            const url = `https://wa.me/?text=${encodeURIComponent(
-                              text + ' ' + window.location.href,
-                            )}`;
-                            window.open(url, '_blank');
+                            try {
+                              const text = `Check out this amazing ${product.data[0].productName} at Buy More!`;
+                              const url = `https://wa.me/?text=${encodeURIComponent(
+                                text + ' ' + window.location.href,
+                              )}`;
+                              window.open(url, '_blank');
+                            } catch {
+                              showToast(
+                                'Failed to open WhatsApp share dialog',
+                                'error',
+                              );
+                            }
                           }}
                           className="flex flex-col items-center gap-2 p-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-all duration-200 hover:scale-105 shadow-md"
                         >
@@ -407,9 +441,18 @@ function ProductDetailsClient({
 
                         {/* Copy Link */}
                         <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(window.location.href);
-                            alert('Link copied to clipboard!');
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(
+                                window.location.href,
+                              );
+                              showToast('Link copied to clipboard!', 'success');
+                            } catch {
+                              showToast(
+                                'Failed to copy link to clipboard',
+                                'error',
+                              );
+                            }
                           }}
                           className="flex flex-col items-center gap-2 p-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-all duration-200 hover:scale-105 shadow-md"
                         >
