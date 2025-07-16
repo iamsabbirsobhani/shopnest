@@ -112,7 +112,7 @@ function ProductDetailsClient({
               </div>
 
               {/* Enhanced Discount Badge */}
-              <div className="absolute top-4 right-4 z-10">
+              <div className="absolute top-2 right-4 z-10">
                 <div className="bg-gradient-to-r from-red-500 to-pink-600 text-white px-4 py-2 rounded-full shadow-lg border-2 border-white/20 backdrop-blur-sm transform hover:scale-105 transition-transform duration-200">
                   <div className="flex items-center gap-1 text-sm font-bold">
                     <span className="text-lg">🔥</span>
