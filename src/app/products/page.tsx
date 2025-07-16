@@ -11,7 +11,6 @@ import {
   Truck,
   Shield,
   Zap,
-  Heart,
   ShoppingBag,
 } from 'lucide-react';
 
