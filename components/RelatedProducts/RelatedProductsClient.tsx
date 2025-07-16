@@ -206,7 +206,7 @@ export default function RelatedProductsClient({
             </p>
             <Link
               href={`/products/${currentProductGender.toLowerCase()}/${currentProductType.toLowerCase()}`}
-              className="bg-green-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-green-700 transition-colors flex items-center gap-2 mx-auto"
+              className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-green-700 transition-all duration-200 hover:shadow-lg hover:scale-105"
             >
               <span>Browse All {currentProductType}</span>
               <ArrowRight className="w-4 h-4" />
