@@ -36,9 +36,23 @@ export default function RelatedProductsClient({
       try {
         setLoading(true);
 
+        // Build gender filter for related products
+        let genderFilter = '';
+
+        if (currentProductGender === 'Male') {
+          // For Male category, show products tagged as Male OR Unisex
+          genderFilter = `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Unisex`;
+        } else if (currentProductGender === 'Female') {
+          // For Female category, show products tagged as Female OR Unisex
+          genderFilter = `&filters[product_gender][GenderName][$in][0]=Female&filters[product_gender][GenderName][$in][1]=Unisex`;
+        } else {
+          // For Unisex category, show only Unisex products
+          genderFilter = `&filters[product_gender][GenderName][$eq]=Unisex`;
+        }
+
         // Fetch related products
         const productsResponse = await fetch(
-          `https://apistorehub.azurewebsites.net/api/products?sort=productName&filters[product_type][productTypeName][$eq]=${currentProductType}&filters[product_gender][GenderName][$eqi]=${currentProductGender}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
+          `https://apistorehub.azurewebsites.net/api/products?sort=productName&filters[product_type][productTypeName][$eq]=${currentProductType}${genderFilter}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
         );
         const productsData = await productsResponse.json();
 

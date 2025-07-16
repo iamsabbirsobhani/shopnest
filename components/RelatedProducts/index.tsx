@@ -5,8 +5,21 @@ import ProductCard from '../ProductCard';
 import { useEffect, useState } from 'react';
 
 const getProduct = async (type: string, gender: string) => {
+  let genderFilter = '';
+
+  if (gender === 'Male') {
+    // For Male category, show products tagged as Male OR Unisex
+    genderFilter = `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Unisex`;
+  } else if (gender === 'Female') {
+    // For Female category, show products tagged as Female OR Unisex
+    genderFilter = `&filters[product_gender][GenderName][$in][0]=Female&filters[product_gender][GenderName][$in][1]=Unisex`;
+  } else {
+    // For Unisex category, show only Unisex products
+    genderFilter = `&filters[product_gender][GenderName][$eq]=Unisex`;
+  }
+
   const res = await fetch(
-    `https://apistorehub.azurewebsites.net/api/products?sort=productName&filters[product_type][productTypeName][$eq]=${type}&filters[product_gender][GenderName][$eqi]=${gender}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
+    `https://apistorehub.azurewebsites.net/api/products?sort=productName&filters[product_type][productTypeName][$eq]=${type}${genderFilter}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
   );
   const product = await res.json();
   return product;

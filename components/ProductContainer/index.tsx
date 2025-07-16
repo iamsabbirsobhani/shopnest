@@ -21,11 +21,15 @@ const getProducts = async (gender: string, category?: string) => {
     let url = `${baseUrl}/api/products?populate=productImages&populate=product_gender&populate=product_type`;
 
     // Add gender filter
-    if (gender === 'Male' || gender === 'Female') {
-      url += `&filters[product_gender][GenderName][$eq]=${gender}`;
+    if (gender === 'Male') {
+      // For Male category, show products tagged as Male OR Unisex
+      url += `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Unisex`;
+    } else if (gender === 'Female') {
+      // For Female category, show products tagged as Female OR Unisex
+      url += `&filters[product_gender][GenderName][$in][0]=Female&filters[product_gender][GenderName][$in][1]=Unisex`;
     } else {
-      // For Unisex, include both Male and Female
-      url += `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Female`;
+      // For Unisex category, show only Unisex products
+      url += `&filters[product_gender][GenderName][$eq]=Unisex`;
     }
 
     // Add category filter if provided
