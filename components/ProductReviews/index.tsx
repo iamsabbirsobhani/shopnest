@@ -30,7 +30,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '1',
     userName: 'Sarah Johnson',
     userAvatar:
-      'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Sarah+Johnson&background=6366f1&color=fff&size=150',
     rating: 5,
     title: 'Absolutely love this! Perfect fit and quality',
     comment:
@@ -46,7 +46,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '2',
     userName: 'Mike Chen',
     userAvatar:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Mike+Chen&background=059669&color=fff&size=150',
     rating: 4,
     title: 'Great quality, runs a bit small',
     comment:
@@ -62,7 +62,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '3',
     userName: 'Emily Rodriguez',
     userAvatar:
-      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Emily+Rodriguez&background=dc2626&color=fff&size=150',
     rating: 5,
     title: 'Perfect for everyday wear',
     comment:
@@ -78,7 +78,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '4',
     userName: 'David Thompson',
     userAvatar:
-      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=David+Thompson&background=7c3aed&color=fff&size=150',
     rating: 3,
     title: 'Good but not great',
     comment:
@@ -94,7 +94,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '5',
     userName: 'Lisa Wang',
     userAvatar:
-      'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Lisa+Wang&background=ea580c&color=fff&size=150',
     rating: 5,
     title: 'Exceeded my expectations!',
     comment:
@@ -110,7 +110,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '6',
     userName: 'Alex Martinez',
     userAvatar:
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Alex+Martinez&background=0891b2&color=fff&size=150',
     rating: 4,
     title: 'Solid purchase',
     comment:
@@ -126,7 +126,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '7',
     userName: 'Jennifer Lee',
     userAvatar:
-      'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Jennifer+Lee&background=16a34a&color=fff&size=150',
     rating: 5,
     title: 'Love the design and comfort',
     comment:
@@ -142,7 +142,7 @@ const DEMO_REVIEWS: Review[] = [
     id: '8',
     userName: 'Robert Wilson',
     userAvatar:
-      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face',
+      'https://ui-avatars.com/api/?name=Robert+Wilson&background=6b7280&color=fff&size=150',
     rating: 2,
     title: 'Disappointed with the quality',
     comment:
@@ -258,7 +258,9 @@ export default function ProductReviews({ productId }: ProductReviewsProps) {
       userName: user?.name || 'Demo User',
       userAvatar:
         user?.avatar ||
-        'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(
+          user?.name || 'Demo User',
+        )}&background=6366f1&color=fff&size=150`,
       rating: newReview.rating,
       title: newReview.title,
       comment: newReview.comment,

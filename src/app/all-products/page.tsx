@@ -18,6 +18,9 @@ import {
   Tag,
   Users,
   X,
+  ChevronLeft,
+  ChevronRight,
+  MoreHorizontal,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -124,6 +127,8 @@ const featuredCategories = [
   },
 ];
 
+const PRODUCTS_PER_PAGE = 20;
+
 export default function AllProductsPage() {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<ProductData[]>([]);
@@ -131,6 +136,7 @@ export default function AllProductsPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState<FilterState>({
     gender: [],
     category: [],
@@ -241,7 +247,14 @@ export default function AllProductsPage() {
     }
 
     setFilteredProducts(filtered);
+    setCurrentPage(1); // Reset to first page when filters change
   }, [products, searchQuery, filters]);
+
+  // Pagination logic
+  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
+  const endIndex = startIndex + PRODUCTS_PER_PAGE;
+  const currentProducts = filteredProducts.slice(startIndex, endIndex);
 
   const getActiveFiltersCount = () => {
     return (
@@ -311,6 +324,111 @@ export default function AllProductsPage() {
       <span className="text-sm text-gray-700">{label}</span>
     </label>
   );
+
+  // Pagination component
+  const Pagination = () => {
+    const getPageNumbers = () => {
+      const pages = [];
+      const maxVisiblePages = 5;
+
+      if (totalPages <= maxVisiblePages) {
+        // Show all pages if total is small
+        for (let i = 1; i <= totalPages; i++) {
+          pages.push(i);
+        }
+      } else {
+        // Show smart pagination with ellipsis
+        if (currentPage <= 3) {
+          // Near start
+          for (let i = 1; i <= 4; i++) {
+            pages.push(i);
+          }
+          pages.push('...');
+          pages.push(totalPages);
+        } else if (currentPage >= totalPages - 2) {
+          // Near end
+          pages.push(1);
+          pages.push('...');
+          for (let i = totalPages - 3; i <= totalPages; i++) {
+            pages.push(i);
+          }
+        } else {
+          // Middle
+          pages.push(1);
+          pages.push('...');
+          for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+            pages.push(i);
+          }
+          pages.push('...');
+          pages.push(totalPages);
+        }
+      }
+
+      return pages;
+    };
+
+    return (
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
+        {/* Page Info */}
+        <div className="text-sm text-gray-600">
+          Showing {startIndex + 1} to{' '}
+          {Math.min(endIndex, filteredProducts.length)} of{' '}
+          {filteredProducts.length} products
+        </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            {/* Previous Button */}
+            <button
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Previous
+            </button>
+
+            {/* Page Numbers */}
+            <div className="flex items-center gap-1">
+              {getPageNumbers().map((page, index) => (
+                <div key={index}>
+                  {page === '...' ? (
+                    <span className="px-3 py-2 text-gray-400">
+                      <MoreHorizontal className="w-4 h-4" />
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setCurrentPage(page as number)}
+                      className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                        currentPage === page
+                          ? 'bg-green-600 text-white'
+                          : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Next Button */}
+            <button
+              onClick={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
+              disabled={currentPage === totalPages}
+              className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              Next
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -664,13 +782,6 @@ export default function AllProductsPage() {
 
           {/* Products Grid */}
           <div className="flex-1">
-            {/* Results Info */}
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-gray-600">
-                Showing {filteredProducts.length} of {products.length} products
-              </p>
-            </div>
-
             {loading ? (
               <div
                 className={`grid gap-6 ${
@@ -690,43 +801,48 @@ export default function AllProductsPage() {
               </div>
             ) : (
               <>
-                {filteredProducts.length > 0 ? (
-                  <div
-                    className={`grid gap-6 ${
-                      viewMode === 'grid'
-                        ? showFilters
-                          ? 'grid-cols-2 lg:grid-cols-3'
-                          : 'grid-cols-2 lg:grid-cols-4 xl:grid-cols-5'
-                        : 'grid-cols-1'
-                    }`}
-                  >
-                    {filteredProducts.map((product: ProductData) => (
-                      <ProductCard
-                        key={product.id}
-                        imgUrl={
-                          product.productImages[1]?.formats?.small?.url ||
-                          product.productImages[0]?.formats?.small?.url ||
-                          ''
-                        }
-                        title={product.productName}
-                        price={product.productPrice}
-                        documentId={product.documentId}
-                        allImages={product.productImages.map(
-                          (img: ProductImage) =>
-                            img.formats?.small?.url || img.url,
-                        )}
-                        product={{
-                          id: product.id,
-                          documentId: product.documentId,
-                          productName: product.productName,
-                          productPrice: product.productPrice,
-                          productImages: product.productImages,
-                        }}
-                        inventories={product.inventories}
-                        viewMode={viewMode}
-                      />
-                    ))}
-                  </div>
+                {currentProducts.length > 0 ? (
+                  <>
+                    <div
+                      className={`grid gap-6 ${
+                        viewMode === 'grid'
+                          ? showFilters
+                            ? 'grid-cols-2 lg:grid-cols-3'
+                            : 'grid-cols-2 lg:grid-cols-4 xl:grid-cols-5'
+                          : 'grid-cols-1'
+                      }`}
+                    >
+                      {currentProducts.map((product: ProductData) => (
+                        <ProductCard
+                          key={product.id}
+                          imgUrl={
+                            product.productImages[1]?.formats?.small?.url ||
+                            product.productImages[0]?.formats?.small?.url ||
+                            ''
+                          }
+                          title={product.productName}
+                          price={product.productPrice}
+                          documentId={product.documentId}
+                          allImages={product.productImages.map(
+                            (img: ProductImage) =>
+                              img.formats?.small?.url || img.url,
+                          )}
+                          product={{
+                            id: product.id,
+                            documentId: product.documentId,
+                            productName: product.productName,
+                            productPrice: product.productPrice,
+                            productImages: product.productImages,
+                          }}
+                          inventories={product.inventories}
+                          viewMode={viewMode}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Pagination */}
+                    <Pagination />
+                  </>
                 ) : (
                   <div className="text-center py-12">
                     <div className="text-gray-500 text-lg mb-2">
