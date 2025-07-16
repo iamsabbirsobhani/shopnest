@@ -140,7 +140,7 @@ export default function ProductsPage() {
                 <Sparkles className="w-6 h-6" />
               </div>
               <h3 className="text-2xl font-bold">
-                Can't Find What You're Looking For?
+                Can&apos;t Find What You&apos;re Looking For?
               </h3>
             </div>
             <p className="text-lg mb-6 opacity-90">
