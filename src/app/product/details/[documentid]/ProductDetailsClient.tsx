@@ -100,23 +100,25 @@ function ProductDetailsClient({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
             {/* Image Section with Carousel */}
             <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 p-6">
-              {/* Quick Stats Overlay - Positioned to avoid thumbnails */}
+              {/* Enhanced Quick Stats Tag */}
               <div className="absolute top-4 left-4 z-10">
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
-                  <div className="flex items-center gap-2 text-sm">
-                    <TrendingUp className="w-4 h-4 text-green-600" />
-                    <span className="font-semibold text-gray-900">
-                      {quickStats.soldToday}
-                    </span>
-                    <span className="text-gray-600">sold today</span>
+                <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-full shadow-lg border-2 border-white/20 backdrop-blur-sm">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <TrendingUp className="w-4 h-4" />
+                    <span>{quickStats.soldToday}</span>
+                    <span className="opacity-90">sold today</span>
                   </div>
                 </div>
               </div>
 
-              {/* Discount Badge - Positioned to avoid thumbnails */}
+              {/* Enhanced Discount Badge */}
               <div className="absolute top-4 right-4 z-10">
-                <div className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
-                  -{discountPercentage}% OFF
+                <div className="bg-gradient-to-r from-red-500 to-pink-600 text-white px-4 py-2 rounded-full shadow-lg border-2 border-white/20 backdrop-blur-sm transform hover:scale-105 transition-transform duration-200">
+                  <div className="flex items-center gap-1 text-sm font-bold">
+                    <span className="text-lg">🔥</span>
+                    <span>-{discountPercentage}%</span>
+                    <span className="opacity-90">OFF</span>
+                  </div>
                 </div>
               </div>
 
