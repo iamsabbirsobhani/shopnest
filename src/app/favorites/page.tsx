@@ -13,6 +13,8 @@ import {
   Eye,
   Gift,
 } from 'lucide-react';
+import { useCartActions } from '@/store/hooks';
+import { useToast } from '@/components/Toast/ToastContext';
 
 interface FavoriteItem {
   documentId: string;
@@ -26,6 +28,9 @@ export default function FavoritesPage() {
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingItem, setRemovingItem] = useState<string | null>(null);
+  const [addingToCart, setAddingToCart] = useState<string | null>(null);
+  const { addToCart } = useCartActions();
+  const { showToast } = useToast();
 
   useEffect(() => {
     loadFavorites();
@@ -79,29 +84,35 @@ export default function FavoritesPage() {
     }
   };
 
-  const showToast = (message: string, type: 'success' | 'error') => {
-    const toast = document.createElement('div');
-    toast.className = `fixed top-4 right-4 z-50 px-4 py-2 rounded-lg text-white font-medium shadow-lg transform translate-x-full transition-transform duration-300 ${
-      type === 'success' ? 'bg-green-500' : 'bg-red-500'
-    }`;
-    toast.textContent = message;
-
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-      toast.style.transform = 'translateX(0)';
-    }, 100);
-
-    setTimeout(() => {
-      toast.style.transform = 'translateX(full)';
-      setTimeout(() => {
-        document.body.removeChild(toast);
-      }, 300);
-    }, 3000);
-  };
-
   const calculateTotal = () => {
     return favorites.reduce((total, item) => total + item.productPrice, 0);
+  };
+
+  const handleAddToCart = async (item: FavoriteItem) => {
+    if (addingToCart === item.documentId) return;
+
+    setAddingToCart(item.documentId);
+
+    try {
+      const cartItem = {
+        id: item.documentId,
+        documentId: item.documentId,
+        productName: item.productName,
+        productPrice: item.productPrice,
+        productImage: item.productImage,
+        size: 'M', // Default size for favorites
+        quantity: 1,
+        maxQuantity: 10,
+      };
+
+      addToCart(cartItem);
+      showToast(`${item.productName} added to cart!`, 'success');
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      showToast('Failed to add item to cart', 'error');
+    } finally {
+      setAddingToCart(null);
+    }
   };
 
   if (loading) {
@@ -296,9 +307,23 @@ export default function FavoritesPage() {
                         <Eye className="w-4 h-4" />
                         View
                       </Link>
-                      <button className="flex-1 bg-red-500 text-white py-2 px-3 rounded-lg text-sm font-medium hover:bg-red-600 transition-colors flex items-center justify-center gap-1">
-                        <ShoppingBag className="w-4 h-4" />
-                        Add to Cart
+                      <button
+                        onClick={() => handleAddToCart(item)}
+                        disabled={addingToCart === item.documentId}
+                        className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1 ${
+                          addingToCart === item.documentId
+                            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                            : 'bg-red-500 text-white hover:bg-red-600'
+                        }`}
+                      >
+                        {addingToCart === item.documentId ? (
+                          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                        ) : (
+                          <ShoppingBag className="w-4 h-4" />
+                        )}
+                        {addingToCart === item.documentId
+                          ? 'Adding...'
+                          : 'Add to Cart'}
                       </button>
                     </div>
                   </div>
