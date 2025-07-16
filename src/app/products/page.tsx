@@ -120,6 +120,15 @@ export default function ProductsPage() {
               <Sparkles className="w-4 h-4" />
               Shop by Category
             </div>
+            <div className="mb-6">
+              <Link
+                href="/all-products"
+                className="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                View All Products
+              </Link>
+            </div>
             <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
               Explore Our Collection
             </h1>

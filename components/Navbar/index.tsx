@@ -172,6 +172,12 @@ export default function Navbar() {
             {/* Desktop Navigation - Hidden on mobile */}
             <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
               <Link
+                href="/all-products"
+                className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
+              >
+                All Products
+              </Link>
+              <Link
                 href="/products/women"
                 className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
               >
@@ -303,6 +309,20 @@ export default function Navbar() {
                   Shop
                 </h3>
                 <div className="space-y-1">
+                  <Link
+                    href="/all-products"
+                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
+                    onClick={closeMobileMenu}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                        <ShoppingBag className="w-4 h-4 text-green-600" />
+                      </div>
+                      <span className="font-medium">All Products</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
+                  </Link>
+
                   <Link
                     href="/products/women"
                     className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
@@ -634,6 +654,20 @@ export default function Navbar() {
                 Shop
               </h3>
               <div className="space-y-1">
+                <Link
+                  href="/all-products"
+                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
+                  onClick={closeMobileMenu}
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                      <ShoppingBag className="w-4 h-4 text-green-600" />
+                    </div>
+                    <span className="font-medium">All Products</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
+                </Link>
+
                 <Link
                   href="/products/women"
                   className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
