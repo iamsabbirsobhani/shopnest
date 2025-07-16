@@ -102,8 +102,8 @@ function ProductDetailsClient({
             <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 p-6">
               <ProductImageViewer product={product.data} />
 
-              {/* Quick Stats Overlay */}
-              <div className="absolute top-4 left-4 z-10">
+              {/* Quick Stats Overlay - Positioned to avoid thumbnails */}
+              <div className="absolute top-4 left-4 z-10 hidden lg:block">
                 <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
                   <div className="flex items-center gap-2 text-sm">
                     <TrendingUp className="w-4 h-4 text-green-600" />
@@ -115,7 +115,20 @@ function ProductDetailsClient({
                 </div>
               </div>
 
-              {/* Discount Badge */}
+              {/* Mobile Quick Stats - Positioned at bottom to avoid thumbnails */}
+              <div className="absolute bottom-4 left-4 z-10 lg:hidden">
+                <div className="bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
+                  <div className="flex items-center gap-2 text-sm">
+                    <TrendingUp className="w-4 h-4 text-green-600" />
+                    <span className="font-semibold text-gray-900">
+                      {quickStats.soldToday}
+                    </span>
+                    <span className="text-gray-600">sold today</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Discount Badge - Positioned to avoid thumbnails */}
               <div className="absolute top-4 right-4 z-10">
                 <div className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
                   -{discountPercentage}% OFF
