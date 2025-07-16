@@ -101,8 +101,8 @@ function ProductDetailsClient({
         {/* Enhanced Product Hero Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
-            {/* Image Section with Carousel */}
-            <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+            {/* Image Section with Carousel - Sticky on Desktop */}
+            <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 p-6 lg:sticky lg:top-4 lg:self-start">
               {/* Enhanced Quick Stats Tag */}
               <div className="absolute top-4 left-4 z-10">
                 <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-full shadow-lg border-2 border-white/20 backdrop-blur-sm">
@@ -128,6 +128,285 @@ function ProductDetailsClient({
               {/* Carousel with top padding to accommodate tags */}
               <div className="pt-20">
                 <ProductImageViewer product={product.data} />
+              </div>
+
+              {/* Product Highlights & Quick Info Section - Under carousel only */}
+              <div className="mt-6 bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 rounded-xl border border-emerald-200">
+                <div className="p-4 sm:p-6">
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Quick Info 1 */}
+                    <div className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-lg p-3 border border-white/50 hover:bg-white/80 transition-all duration-300 group">
+                      <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13 10V3L4 14h7v7l9-11h-7z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-900 text-xs">
+                          Fast Shipping
+                        </div>
+                        <div className="text-xs text-gray-600">2-3 days</div>
+                      </div>
+                    </div>
+
+                    {/* Quick Info 2 */}
+                    <div className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-lg p-3 border border-white/50 hover:bg-white/80 transition-all duration-300 group">
+                      <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-900 text-xs">
+                          Quality
+                        </div>
+                        <div className="text-xs text-gray-600">Premium</div>
+                      </div>
+                    </div>
+
+                    {/* Quick Info 3 */}
+                    <div className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-lg p-3 border border-white/50 hover:bg-white/80 transition-all duration-300 group">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-900 text-xs">
+                          Perfect Fit
+                        </div>
+                        <div className="text-xs text-gray-600">True size</div>
+                      </div>
+                    </div>
+
+                    {/* Quick Info 4 */}
+                    <div className="flex items-center gap-2 bg-white/60 backdrop-blur-sm rounded-lg p-3 border border-white/50 hover:bg-white/80 transition-all duration-300 group">
+                      <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <svg
+                          className="w-4 h-4 text-white"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <div className="font-semibold text-gray-900 text-xs">
+                          Best Price
+                        </div>
+                        <div className="text-xs text-gray-600">Guaranteed</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Product Tags */}
+                  <div className="mt-4 flex flex-wrap gap-2 justify-center">
+                    <span className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-md">
+                      🔥 Trending
+                    </span>
+                    <span className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-md">
+                      ⭐ Top Rated
+                    </span>
+                    <span className="bg-gradient-to-r from-purple-500 to-pink-600 text-white px-3 py-1 rounded-full text-xs font-medium shadow-md">
+                      💎 Premium
+                    </span>
+                  </div>
+                </div>
+
+                {/* Live Activity Feed */}
+                <div className="mt-6 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl border border-orange-200">
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2 text-sm">
+                      <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                      Live Activity
+                    </h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3 text-xs">
+                        <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                          S
+                        </div>
+                        <span className="text-gray-700">
+                          Sarah from{' '}
+                          <span className="font-medium">New York</span> just
+                          purchased this
+                        </span>
+                        <span className="text-gray-500">2m ago</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs">
+                        <div className="w-6 h-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                          M
+                        </div>
+                        <span className="text-gray-700">
+                          Mike from{' '}
+                          <span className="font-medium">California</span> added
+                          to cart
+                        </span>
+                        <span className="text-gray-500">5m ago</span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs">
+                        <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                          L
+                        </div>
+                        <span className="text-gray-700">
+                          Lisa from <span className="font-medium">Texas</span>{' '}
+                          left a 5-star review
+                        </span>
+                        <span className="text-gray-500">8m ago</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Stock Status & Urgency */}
+                <div className="mt-6 bg-gradient-to-r from-red-50 to-pink-50 rounded-xl border border-red-200">
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-red-600" />
+                        Limited Stock
+                      </h3>
+                      <span className="text-xs text-red-600 font-medium">
+                        🔥 Hot Item
+                      </span>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">
+                          Available Stock
+                        </span>
+                        <span className="text-sm font-bold text-gray-900">
+                          12 units
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div
+                          className="bg-gradient-to-r from-red-500 to-pink-600 h-2 rounded-full"
+                          style={{ width: '25%' }}
+                        ></div>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-red-600">
+                        <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                        <span>Only 3 left in your size!</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Product Highlights Grid */}
+                <div className="mt-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200">
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-900 mb-3 text-sm flex items-center gap-2">
+                      <Award className="w-4 h-4 text-indigo-600" />
+                      Key Features
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="flex items-center gap-2 text-xs">
+                        <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
+                        <span className="text-gray-700">Breathable fabric</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
+                        <span className="text-gray-700">Wrinkle-resistant</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
+                        <span className="text-gray-700">
+                          Quick-dry material
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs">
+                        <CheckCircle className="w-3 h-3 text-green-600 flex-shrink-0" />
+                        <span className="text-gray-700">UV protection</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Customer Satisfaction */}
+                <div className="mt-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200">
+                  <div className="p-4">
+                    <h3 className="font-semibold text-gray-900 mb-3 text-sm flex items-center gap-2">
+                      <Star className="w-4 h-4 text-green-600" />
+                      Customer Satisfaction
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">
+                          Overall Rating
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <span className="text-sm font-bold text-gray-900">
+                            4.8
+                          </span>
+                          <div className="flex">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                className={`w-3 h-3 ${
+                                  star <= 4
+                                    ? 'text-yellow-400 fill-current'
+                                    : 'text-gray-300'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">
+                          Would recommend
+                        </span>
+                        <span className="text-sm font-bold text-green-600">
+                          98%
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-gray-600">
+                          Return rate
+                        </span>
+                        <span className="text-sm font-bold text-green-600">
+                          2%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -707,7 +986,169 @@ function ProductDetailsClient({
             </AccordionGroup>
           </div>
         </div>
+        {/* Modern Features & Benefits Section */}
+        <div className="mt-8 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-2xl shadow-sm border border-blue-200 overflow-hidden">
+          <div className="p-6 sm:p-8 lg:p-10">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+                Why Customers Love This Product
+              </h2>
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Join thousands of satisfied customers who have made this their
+                go-to choice
+              </p>
+            </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Feature 1 */}
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-6 border border-white/50 hover:shadow-lg transition-all duration-300 group">
+                <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg
+                    className="w-6 h-6 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">
+                  Premium Quality
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Crafted with the finest materials for lasting durability and
+                  comfort
+                </p>
+              </div>
+
+              {/* Feature 2 */}
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-6 border border-white/50 hover:shadow-lg transition-all duration-300 group">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg
+                    className="w-6 h-6 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">
+                  Fast Delivery
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Free shipping on orders over $50, delivered in 2-3 business
+                  days
+                </p>
+              </div>
+
+              {/* Feature 3 */}
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-6 border border-white/50 hover:shadow-lg transition-all duration-300 group">
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg
+                    className="w-6 h-6 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">
+                  Perfect Fit
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Designed with modern fit technology for ultimate comfort and
+                  style
+                </p>
+              </div>
+
+              {/* Feature 4 */}
+              <div className="bg-white/70 backdrop-blur-sm rounded-xl p-6 border border-white/50 hover:shadow-lg transition-all duration-300 group">
+                <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <svg
+                    className="w-6 h-6 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="font-semibold text-gray-900 mb-2">
+                  Customer Support
+                </h3>
+                <p className="text-sm text-gray-600">
+                  24/7 support team ready to help with any questions or concerns
+                </p>
+              </div>
+            </div>
+
+            {/* Social Proof Section */}
+            <div className="mt-10 bg-white/50 backdrop-blur-sm rounded-xl p-6 border border-white/50">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <div>
+                  <div className="text-3xl font-bold text-gray-900 mb-1">
+                    50K+
+                  </div>
+                  <div className="text-sm text-gray-600">Happy Customers</div>
+                </div>
+                <div>
+                  <div className="text-3xl font-bold text-gray-900 mb-1">
+                    4.9★
+                  </div>
+                  <div className="text-sm text-gray-600">Average Rating</div>
+                </div>
+                <div>
+                  <div className="text-3xl font-bold text-gray-900 mb-1">
+                    98%
+                  </div>
+                  <div className="text-sm text-gray-600">Satisfaction Rate</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Call to Action */}
+            <div className="mt-8 text-center">
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-500 to-blue-600 text-white px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                  />
+                </svg>
+                <span>Join the Trend - Order Now!</span>
+              </div>
+            </div>
+          </div>
+        </div>
         {/* Customer Reviews Section */}
         <div className="mt-8">
           <ProductReviews

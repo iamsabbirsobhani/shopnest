@@ -85,17 +85,43 @@ export default function ProductImageViewer({
     const mouseX = e.clientX;
     const mouseY = e.clientY;
 
-    // Check if mouse is within the image bounds (with 60px margin for rectangle)
+    // Check if mouse is within the image bounds (including edges)
     const isWithinImage =
-      mouseX >= rect.left + 60 &&
-      mouseX <= rect.right - 60 &&
-      mouseY >= rect.top + 60 &&
-      mouseY <= rect.bottom - 60;
+      mouseX >= rect.left &&
+      mouseX <= rect.right &&
+      mouseY >= rect.top &&
+      mouseY <= rect.bottom;
 
+    // Always show magnifier when mouse is over the image container
     if (isWithinImage) {
-      // Calculate the center of the rectangle area (60px from edges)
-      const rectangleCenterX = mouseX;
-      const rectangleCenterY = mouseY;
+      // Calculate constrained rectangle position (60px radius from mouse)
+      const rectangleSize = 120; // 60px radius * 2
+      const halfSize = rectangleSize / 2;
+
+      // Constrain rectangle position to stay within image bounds
+      let rectangleX = mouseX - halfSize;
+      let rectangleY = mouseY - halfSize;
+
+      // Constrain to left edge
+      if (rectangleX < rect.left) {
+        rectangleX = rect.left;
+      }
+      // Constrain to right edge
+      if (rectangleX + rectangleSize > rect.right) {
+        rectangleX = rect.right - rectangleSize;
+      }
+      // Constrain to top edge
+      if (rectangleY < rect.top) {
+        rectangleY = rect.top;
+      }
+      // Constrain to bottom edge
+      if (rectangleY + rectangleSize > rect.bottom) {
+        rectangleY = rect.bottom - rectangleSize;
+      }
+
+      // Calculate the center of the constrained rectangle
+      const rectangleCenterX = rectangleX + halfSize;
+      const rectangleCenterY = rectangleY + halfSize;
 
       // Calculate the position within the image (0-100%) for the rectangle center
       const x = ((rectangleCenterX - rect.left) / rect.width) * 100;
@@ -106,8 +132,8 @@ export default function ProductImageViewer({
         x,
         y,
         imageSrc,
-        mouseX,
-        mouseY,
+        mouseX: rectangleX + halfSize, // Use constrained center
+        mouseY: rectangleY + halfSize, // Use constrained center
         imageRect: {
           left: rect.left,
           top: rect.top,
@@ -119,6 +145,14 @@ export default function ProductImageViewer({
     } else {
       setMagnifier((prev) => ({ ...prev, show: false }));
     }
+  };
+
+  const handleMouseEnter = (
+    e: React.MouseEvent<HTMLDivElement>,
+    imageSrc: string,
+  ) => {
+    // Initialize magnifier when entering the image area
+    handleMouseMove(e, imageSrc);
   };
 
   const handleMouseLeave = () => {
@@ -185,6 +219,7 @@ export default function ProductImageViewer({
             <SwiperSlide key={image.id}>
               <div
                 className="relative w-full cursor-crosshair"
+                onMouseEnter={(e) => handleMouseEnter(e, image.url)}
                 onMouseMove={(e) => handleMouseMove(e, image.url)}
                 onMouseLeave={handleMouseLeave}
               >
@@ -264,12 +299,24 @@ export default function ProductImageViewer({
       {/* Dotted Rectangle Overlay */}
       {magnifier.show && (
         <div
-          className="fixed border-2 border-dashed border-blue-500 bg-blue-500 bg-opacity-10 pointer-events-none z-40"
+          className="fixed pointer-events-none z-40"
           style={{
             left: `${magnifier.mouseX - 60}px`,
             top: `${magnifier.mouseY - 60}px`,
             width: '120px',
             height: '120px',
+            background: `
+              radial-gradient(circle at 4px 4px, rgba(59, 130, 246, 0.3) 1px, transparent 1px),
+              radial-gradient(circle at 4px 4px, rgba(59, 130, 246, 0.3) 1px, transparent 1px),
+              rgba(255, 255, 255, 0.15)
+            `,
+            backgroundSize: '8px 8px, 8px 8px, 100% 100%',
+            backgroundPosition: '0 0, 4px 4px, 0 0',
+            border: '2px dashed rgba(59, 130, 246, 0.8)',
+            borderRadius: '8px',
+            backdropFilter: 'blur(1px)',
+            boxShadow:
+              '0 4px 12px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.3)',
           }}
         />
       )}
@@ -277,21 +324,21 @@ export default function ProductImageViewer({
       {/* Magnifier Window */}
       {magnifier.show && magnifier.imageRect && (
         <div
-          className="fixed w-[500px] h-[500px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-50 pointer-events-none"
+          className="fixed w-[600px] h-[600px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-50 pointer-events-none"
           style={{
             left: (() => {
               const rightEdge =
-                magnifier.imageRect.left + magnifier.imageRect.width + 20;
+                magnifier.imageRect.left + magnifier.imageRect.width + 30;
               const windowWidth = window.innerWidth;
-              const magnifierWidth = 500;
+              const magnifierWidth = 600;
 
-              // If magnifier would go off-screen to the right, position it to the left of the image
+              // Always position on the right side, if it goes off-screen, position it at the very right edge
               if (rightEdge + magnifierWidth > windowWidth) {
-                return `${magnifier.imageRect.left - magnifierWidth - 20}px`;
+                return `${windowWidth - magnifierWidth - 20}px`;
               }
               return `${rightEdge}px`;
             })(),
-            top: '20px',
+            top: '50px',
           }}
         >
           <div
