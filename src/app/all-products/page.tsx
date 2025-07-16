@@ -381,7 +381,10 @@ export default function AllProductsPage() {
           <div className="flex items-center gap-2">
             {/* Previous Button */}
             <button
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              onClick={() => {
+                setCurrentPage((prev) => Math.max(prev - 1, 1));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               disabled={currentPage === 1}
               className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
@@ -399,7 +402,10 @@ export default function AllProductsPage() {
                     </span>
                   ) : (
                     <button
-                      onClick={() => setCurrentPage(page as number)}
+                      onClick={() => {
+                        setCurrentPage(page as number);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                         currentPage === page
                           ? 'bg-green-600 text-white'
@@ -415,9 +421,10 @@ export default function AllProductsPage() {
 
             {/* Next Button */}
             <button
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-              }
+              onClick={() => {
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               disabled={currentPage === totalPages}
               className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >

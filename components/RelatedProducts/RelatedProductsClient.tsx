@@ -80,10 +80,10 @@ export default function RelatedProductsClient({
           ),
         );
 
-        // Filter out the current product and limit to 6 products
+        // Filter out the current product and limit to 5 products
         const filteredProducts = productsWithInventories
           .filter((product) => product.documentId !== currentProductId)
-          .slice(0, 6);
+          .slice(0, 5);
 
         setRelatedProducts(filteredProducts);
       } catch (error) {
@@ -115,8 +115,8 @@ export default function RelatedProductsClient({
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 lg:gap-6">
-          {[...Array(6)].map((_, index) => (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
+          {[...Array(5)].map((_, index) => (
             <div key={index} className="animate-pulse">
               <div className="bg-gradient-to-br from-gray-200 to-gray-300 rounded-xl aspect-square mb-3"></div>
               <div className="h-4 bg-gray-200 rounded mb-2"></div>
@@ -161,7 +161,7 @@ export default function RelatedProductsClient({
 
       {/* Products Grid */}
       <div className="p-6 sm:p-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 lg:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 lg:gap-6">
           {relatedProducts.map((product) => (
             <div key={product.id} className="group">
               <ProductCard
