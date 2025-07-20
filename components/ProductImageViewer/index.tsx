@@ -14,7 +14,7 @@ import 'swiper/css/zoom';
 
 import Image from 'next/image';
 import { Skeleton } from '@heroui/react';
-import { Product } from '@/types';
+import { Product, ProductImage } from '@/types';
 
 // Define the props interface for your component:
 interface ProductImageViewerProps {
@@ -77,7 +77,10 @@ export default function ProductImageViewer({
     zoomRatio: 4,
   });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, image: any) => {
+  const handleMouseMove = (
+    e: React.MouseEvent<HTMLDivElement>,
+    image: ProductImage,
+  ) => {
     // Use the highest quality image available for magnifier
     const magnifierImageSrc =
       image.url ||
@@ -135,7 +138,7 @@ export default function ProductImageViewer({
         show: true,
         x,
         y,
-        imageSrc: magnifierImageSrc,
+        imageSrc: magnifierImageSrc || '',
         mouseX: rectangleX + halfSize, // Use constrained center
         mouseY: rectangleY + halfSize, // Use constrained center
         imageRect: {
@@ -153,7 +156,7 @@ export default function ProductImageViewer({
 
   const handleMouseEnter = (
     e: React.MouseEvent<HTMLDivElement>,
-    image: any,
+    image: ProductImage,
   ) => {
     // Initialize magnifier when entering the image area
     handleMouseMove(e, image);
