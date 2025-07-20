@@ -77,10 +77,14 @@ export default function ProductImageViewer({
     zoomRatio: 4,
   });
 
-  const handleMouseMove = (
-    e: React.MouseEvent<HTMLDivElement>,
-    imageSrc: string,
-  ) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, image: any) => {
+    // Use the highest quality image available for magnifier
+    const magnifierImageSrc =
+      image.url ||
+      image.formats?.large?.url ||
+      image.formats?.medium?.url ||
+      image.formats?.small?.url;
+
     const rect = e.currentTarget.getBoundingClientRect();
     const mouseX = e.clientX;
     const mouseY = e.clientY;
@@ -131,7 +135,7 @@ export default function ProductImageViewer({
         show: true,
         x,
         y,
-        imageSrc,
+        imageSrc: magnifierImageSrc,
         mouseX: rectangleX + halfSize, // Use constrained center
         mouseY: rectangleY + halfSize, // Use constrained center
         imageRect: {
@@ -149,10 +153,10 @@ export default function ProductImageViewer({
 
   const handleMouseEnter = (
     e: React.MouseEvent<HTMLDivElement>,
-    imageSrc: string,
+    image: any,
   ) => {
     // Initialize magnifier when entering the image area
-    handleMouseMove(e, imageSrc);
+    handleMouseMove(e, image);
   };
 
   const handleMouseLeave = () => {
@@ -219,8 +223,8 @@ export default function ProductImageViewer({
             <SwiperSlide key={image.id}>
               <div
                 className="relative w-full cursor-crosshair"
-                onMouseEnter={(e) => handleMouseEnter(e, image.url)}
-                onMouseMove={(e) => handleMouseMove(e, image.url)}
+                onMouseEnter={(e) => handleMouseEnter(e, image)}
+                onMouseMove={(e) => handleMouseMove(e, image)}
                 onMouseLeave={handleMouseLeave}
               >
                 {loadingStates[image.id.toString()] !== false && (
@@ -229,8 +233,8 @@ export default function ProductImageViewer({
                 <Image
                   src={image.url} // Use original URL for highest quality
                   alt={currentProduct?.productName || 'Product Image'}
-                  width={800}
-                  height={600}
+                  width={1200}
+                  height={1200}
                   quality={100}
                   className={`w-full h-auto rounded transition-opacity duration-300 ${
                     loadingStates[image.id.toString()] !== false
@@ -245,6 +249,7 @@ export default function ProductImageViewer({
                   onError={() => handleImageError(image.id.toString())}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   priority
+                  unoptimized={false}
                 />
               </div>
             </SwiperSlide>
@@ -341,13 +346,21 @@ export default function ProductImageViewer({
             top: '50px',
           }}
         >
-          <div
-            className="w-full h-full bg-cover bg-no-repeat"
+          <Image
+            src={magnifier.imageSrc}
+            alt="Magnified view"
+            width={2400}
+            height={2400}
+            quality={100}
+            className="w-full h-full object-cover"
             style={{
-              backgroundImage: `url(${magnifier.imageSrc})`,
-              backgroundPosition: `${magnifier.x}% ${magnifier.y}%`,
-              backgroundSize: `${magnifier.zoomRatio * 100}%`,
+              objectPosition: `${magnifier.x}% ${magnifier.y}%`,
+              transform: `scale(${magnifier.zoomRatio})`,
+              transformOrigin: `${magnifier.x}% ${magnifier.y}%`,
             }}
+            sizes="600px"
+            priority
+            unoptimized={false}
           />
         </div>
       )}
