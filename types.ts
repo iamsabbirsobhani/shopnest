@@ -1,130 +1,103 @@
+// New Django API Types
 export type ProductImage = {
     id: number;
-    documentId: string;
+    image: string | null;
+    image_url: string;
+    image_source: string;
+    is_primary: boolean;
+    alt_text: string;
+    created_at: string;
+};
+
+export type ProductSize = {
+    id: number;
+    size: string;
+    stock_quantity: number;
+    is_available: boolean;
+    created_at: string;
+};
+
+export type ProductColor = {
+    id: number;
+    color: string;
+    color_code: string;
+    created_at: string;
+};
+
+export type ProductType = {
+    id: number;
+    type_name: string;
+    created_at: string;
+};
+
+export type ProductBrand = {
+    id: number;
     name: string;
-    alternativeText: string | null;
-    caption: string | null;
-    width: number;
-    height: number;
-    formats: {
-        small?: {
-            ext: string;
-            url: string;
-            hash: string;
-            mime: string;
-            name: string;
-            path: string | null;
-            size: number;
-            width: number;
-            height: number;
-            sizeInBytes: number;
-            provider_metadata: {
-                public_id: string;
-                resource_type: string;
-            };
-        };
-        medium?: {
-            ext: string;
-            url: string;
-            hash: string;
-            mime: string;
-            name: string;
-            path: string | null;
-            size: number;
-            width: number;
-            height: number;
-            sizeInBytes: number;
-            provider_metadata: {
-                public_id: string;
-                resource_type: string;
-            };
-        };
-        large?: {
-            ext: string;
-            url: string;
-            hash: string;
-            mime: string;
-            name: string;
-            path: string | null;
-            size: number;
-            width: number;
-            height: number;
-            sizeInBytes: number;
-            provider_metadata: {
-                public_id: string;
-                resource_type: string;
-            };
-        };
-        thumbnail?: {
-            ext: string;
-            url: string;
-            hash: string;
-            mime: string;
-            name: string;
-            path: string | null;
-            size: number;
-            width: number;
-            height: number;
-            sizeInBytes: number;
-            provider_metadata: {
-                public_id: string;
-                resource_type: string;
-            };
-        };
-    };
-    hash: string;
-    ext: string;
-    mime: string;
-    size: number;
-    url: string;
-    previewUrl: string | null;
-    provider: string;
-    provider_metadata: {
-        public_id: string;
-        resource_type: string;
-    };
-    createdAt: string;
-    updatedAt: string;
-    publishedAt: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type ProductCategory = {
+    id: number;
+    name: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
 };
 
 export type Product = {
-    id: string;
-    documentId: string;
-    productName: string;
-    productPrice: number;
-    productImages: ProductImage[];
-    ProductDescriptions: { children: { text: string }[] }[];
-    productBrand: { id: string; children: { text: string }[] }[];
-    productSizeAndFit: { children: { text: string }[] }[];
-    productLookAfterMe: { children: { text: string }[] }[];
-    product_type?: {
-        id: string;
-        productTypeName: string;
-    };
-    product_gender?: {
-        id: string;
-        GenderName: string;
-    };
+    id: number;
+    unique_id: string;
+    name: string;
+    price: string;
+    discount: number;
+    discounted_price: number;
+    savings: number;
+    description: string;
+    brand: number;
+    brand_name: string;
+    category: number;
+    category_name: string;
+    gender: string;
+    size_and_fit: string;
+    look_after_me: string;
+    origin_url: string;
+    is_active: boolean;
+    images: ProductImage[];
+    sizes: ProductSize[];
+    colors: ProductColor[];
+    types: ProductType[];
+    average_rating: number;
+    total_reviews: number;
+    total_views: number;
+    created_at: string;
+    updated_at: string;
+    primary_image?: ProductImage;
 };
 
-export type Size = {
-    id: string;
-    sizeName: string;
-};
-
-export type Inventory = {
-    id: string;
-    quantity: number;
-    size: Size;
-};
-
+// API Response Types
 export type ProductResponse = {
-    data: Product[];
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: Product[];
 };
 
-export type InventoryResponse = {
-    data: Inventory[];
+export type ProductDetailResponse = Product;
+
+export type CategoryResponse = {
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: ProductCategory[];
+};
+
+export type BrandResponse = {
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: ProductBrand[];
 };
 
 export type WishlistItem = {

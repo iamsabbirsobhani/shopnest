@@ -4,22 +4,11 @@ import React, { useState } from 'react';
 import { useCartActions } from '@/store/hooks';
 import { CartItem } from '@/store/reducers';
 import { ShoppingCart, Check, AlertCircle } from 'lucide-react';
-import { ProductImage } from '@/types';
+import { ProductDetailResponse, ProductSize } from '@/types';
 import { useToast } from '@/components/Toast/ToastContext';
 
 interface AddToCartButtonProps {
-  product: {
-    id: string;
-    documentId: string;
-    productName: string;
-    productPrice: number;
-    productImages: ProductImage[];
-  };
-  inventories: Array<{
-    id: string;
-    size: { sizeName: string; id: string };
-    quantity: number;
-  }>;
+  product: ProductDetailResponse;
   selectedSizeId?: string | null;
   showQuantitySelection?: boolean;
   className?: string;
@@ -27,7 +16,6 @@ interface AddToCartButtonProps {
 
 export default function AddToCartButton({
   product,
-  inventories,
   selectedSizeId,
   showQuantitySelection = true,
   className = '',
@@ -46,17 +34,21 @@ export default function AddToCartButton({
       return;
     }
 
-    const inventory = inventories.find((inv) => inv.size.id === selectedSizeId);
-    if (!inventory) {
+    const selectedSize = product.sizes.find(
+      (size) => size.id.toString() === selectedSizeId,
+    );
+    if (!selectedSize) {
       setError('Selected size not available');
       showToast('Selected size not available', 'error');
       return;
     }
 
-    if (inventory.quantity < quantity) {
-      setError(`Only ${inventory.quantity} items available in this size`);
+    if (!selectedSize.is_available || selectedSize.stock_quantity < quantity) {
+      setError(
+        `Only ${selectedSize.stock_quantity} items available in this size`,
+      );
       showToast(
-        `Only ${inventory.quantity} items available in this size`,
+        `Only ${selectedSize.stock_quantity} items available in this size`,
         'error',
       );
       return;
@@ -67,20 +59,23 @@ export default function AddToCartButton({
 
     try {
       const cartItem: CartItem = {
-        id: product.id,
-        documentId: product.documentId,
-        productName: product.productName,
-        productPrice: product.productPrice,
-        productImage: product.productImages[0]?.formats?.small?.url || '',
-        size: inventory.size.sizeName,
+        id: product.id.toString(),
+        documentId: product.unique_id,
+        productName: product.name,
+        productPrice: parseFloat(product.price),
+        productImage:
+          product.images[0]?.image_url ||
+          product.primary_image?.image_url ||
+          '',
+        size: selectedSize.size,
         quantity,
-        maxQuantity: Math.min(inventory.quantity, 10), // Max 10 items per size
+        maxQuantity: Math.min(selectedSize.stock_quantity, 10), // Max 10 items per size
       };
 
       addToCart(cartItem);
 
       // Show success toast
-      showToast(`${product.productName} added to cart!`, 'success');
+      showToast(`${product.name} added to cart!`, 'success');
 
       // Change button state
       setIsAdded(true);
@@ -175,12 +170,12 @@ export default function AddToCartButton({
       <button
         onClick={handleAddToCart}
         disabled={
-          isLoading || !selectedSizeId || inventories.length === 0 || isAdded
+          isLoading || !selectedSizeId || product.sizes.length === 0 || isAdded
         }
         className={`w-full py-2.5 sm:py-3 lg:py-4 px-4 sm:px-6 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 text-sm sm:text-base ${
           isAdded
             ? 'bg-green-600 text-white cursor-default'
-            : isLoading || !selectedSizeId || inventories.length === 0
+            : isLoading || !selectedSizeId || product.sizes.length === 0
             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
             : 'bg-green-600 hover:bg-green-700 text-white shadow-sm hover:shadow-md'
         }`}

@@ -2,8 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import ProductDetailsClient from './ProductDetailsClient';
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 type Props = {
   params: Promise<{ documentid: string }>;
@@ -14,14 +13,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { documentid } = await params;
 
   try {
-    const response = await fetch(
-      `${baseUrl}/api/products?filters[documentId][$eq]=${documentid}&populate=*`,
-      { cache: 'no-store' },
-    );
-    const data = await response.json();
-    const product = data.data?.[0];
+    const response = await fetch(`${baseUrl}/api/products/${documentid}/`, {
+      cache: 'no-store',
+    });
+    const product = await response.json();
 
-    if (!product) {
+    if (!product || !product.id) {
       return {
         title: 'Product Not Found | Buy More',
         description:
@@ -44,26 +41,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 
     // Extract product details
-    const productName = product.productName || 'Premium Product';
-    const productPrice = product.productPrice || 0;
-    const originalPrice = Math.round(productPrice * 1.2);
-    const discountPercentage = Math.round(
-      ((originalPrice - productPrice) / originalPrice) * 100,
-    );
+    const productName = product.name || 'Premium Product';
+    const productPrice = parseFloat(product.price) || 0;
+    const originalPrice =
+      product.discount > 0
+        ? Math.round(productPrice * (1 + product.discount / 100))
+        : Math.round(productPrice * 1.2);
+    const discountPercentage =
+      product.discount ||
+      Math.round(((originalPrice - productPrice) / originalPrice) * 100);
     const productDescription =
-      product.ProductDescriptions?.[0]?.children?.[0]?.text ||
+      product.description ||
       `Discover ${productName} - Premium quality fashion item with exceptional comfort and modern design.`;
-    const productGender = product.product_gender?.GenderName || '';
-    const productType = product.product_type?.productTypeName || '';
-    const productBrand =
-      product.productBrand?.[0]?.children?.[0]?.text || 'Buy More';
+    const productGender = product.gender || '';
+    const productType = product.category_name || '';
+    const productBrand = product.brand_name || 'Buy More';
 
     // Get the best quality image for social media
-    const productImage = product.productImages?.[0];
+    const productImage = product.images?.[0] || product.primary_image;
     const imageUrl =
-      productImage?.formats?.large?.url ||
-      productImage?.formats?.medium?.url ||
-      productImage?.url ||
+      productImage?.image_url ||
       'https://buymore.com/images/default-product.jpg';
 
     // Create optimized title and description
@@ -183,42 +180,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-const getProduct = async (documentId: string) => {
+const getProduct = async (productId: string) => {
   try {
-    const response = await fetch(
-      `${baseUrl}/api/products?filters[documentId][$eq]=${documentId}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
-      { cache: 'no-store' },
-    );
-    const data = await response.json();
-    return data;
+    const response = await fetch(`${baseUrl}/api/products/${productId}/`, {
+      cache: 'no-store',
+    });
+    const product = await response.json();
+    return product;
   } catch (error) {
     console.error('Error fetching product:', error);
-    return { data: [] };
-  }
-};
-
-const getInventories = async (documentId: string) => {
-  try {
-    const response = await fetch(
-      `${baseUrl}/api/inventories?filters[product][documentId][$eq]=${documentId}&populate=*`,
-      { cache: 'no-store' },
-    );
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Error fetching inventories:', error);
-    return { data: [] };
+    return null;
   }
 };
 
 export default async function ProductDetails({ params }: Props) {
   const { documentid } = await params;
   const product = await getProduct(documentid);
-  const inventories = await getInventories(documentid);
 
-  if (!product.data || product.data.length === 0) {
+  if (!product) {
     return <div>Product not found</div>;
   }
 
-  return <ProductDetailsClient product={product} inventories={inventories} />;
+  return <ProductDetailsClient product={product} />;
 }

@@ -12,7 +12,7 @@ import ProductImageViewer from '@/components/ProductImageViewer';
 import RelatedProductsClient from '@/components/RelatedProducts/RelatedProductsClient';
 import Breadcrumb from '@/components/Breadcrumb';
 import ProductReviews from '@/components/ProductReviews';
-import { ProductResponse, InventoryResponse, Inventory } from '@/types';
+import { ProductDetailResponse, ProductSize } from '@/types';
 import { useToast } from '@/components/Toast/ToastContext';
 import {
   Star,
@@ -29,23 +29,21 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 
-function ProductDetailsClient({
-  product,
-  inventories,
-}: {
-  product: ProductResponse;
-  inventories: InventoryResponse;
-}) {
+function ProductDetailsClient({ product }: { product: ProductDetailResponse }) {
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
   const { showToast } = useToast();
 
   // Calculate discount percentage
-  const originalPrice = Math.round(product.data[0].productPrice * 1.2);
-  const discountPercentage = Math.round(
-    ((originalPrice - product.data[0].productPrice) / originalPrice) * 100,
-  );
+  const productPrice = parseFloat(product.price);
+  const originalPrice =
+    product.discount > 0
+      ? Math.round(productPrice * (1 + product.discount / 100))
+      : Math.round(productPrice * 1.2);
+  const discountPercentage =
+    product.discount ||
+    Math.round(((originalPrice - productPrice) / originalPrice) * 100);
 
   // Mock data for enhanced features
   const productHighlights = [
@@ -57,8 +55,8 @@ function ProductDetailsClient({
 
   const quickStats = {
     soldToday: 47,
-    totalReviews: 1247,
-    averageRating: 4.8,
+    totalReviews: product.total_reviews || 0,
+    averageRating: product.average_rating || 0,
     returnRate: '98%',
   };
 
@@ -71,28 +69,20 @@ function ProductDetailsClient({
             items={[
               { label: 'Products', href: '/products' },
               {
-                label: product.data[0]?.product_gender?.GenderName || 'All',
-                href: `/products/${
-                  product.data[0]?.product_gender?.GenderName?.toLowerCase() ||
-                  'all'
+                label: product.gender || 'All',
+                href: `/products/${product.gender?.toLowerCase() || 'all'}`,
+              },
+              {
+                label: product.category_name || 'Category',
+                href: `/products/${product.gender?.toLowerCase() || 'all'}/${
+                  product.category_name?.toLowerCase() || 'category'
                 }`,
               },
               {
                 label:
-                  product.data[0]?.product_type?.productTypeName || 'Category',
-                href: `/products/${
-                  product.data[0]?.product_gender?.GenderName?.toLowerCase() ||
-                  'all'
-                }/${
-                  product.data[0]?.product_type?.productTypeName?.toLowerCase() ||
-                  'category'
-                }`,
-              },
-              {
-                label:
-                  product.data[0].productName.length > 25
-                    ? `${product.data[0].productName.substring(0, 25)}...`
-                    : product.data[0].productName,
+                  product.name.length > 25
+                    ? `${product.name.substring(0, 25)}...`
+                    : product.name,
               },
             ]}
           />
@@ -127,7 +117,7 @@ function ProductDetailsClient({
 
               {/* Carousel with top padding to accommodate tags */}
               <div className="pt-20">
-                <ProductImageViewer product={product.data} />
+                <ProductImageViewer product={product} />
               </div>
 
               {/* Product Highlights & Quick Info Section - Under carousel only */}
@@ -417,18 +407,18 @@ function ProductDetailsClient({
                 <div>
                   <div className="flex items-center gap-3 mb-3">
                     <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">
-                      {product.data[0]?.product_type?.productTypeName}
+                      {product.category_name}
                     </span>
                     <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
-                      {product.data[0]?.product_gender?.GenderName}
+                      {product.gender}
                     </span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-3 leading-tight">
-                    {product.data[0].productName}
+                    {product.name}
                   </h1>
                   <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
-                    Premium quality product with modern design and exceptional
-                    comfort
+                    {product.description ||
+                      'Premium quality product with modern design and exceptional comfort'}
                   </p>
                 </div>
 
@@ -436,18 +426,24 @@ function ProductDetailsClient({
                 <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-4 border border-green-100">
                   <div className="flex items-baseline gap-3 mb-2">
                     <span className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900">
-                      ${product.data[0].productPrice}
+                      ${productPrice}
                     </span>
-                    <span className="text-lg sm:text-xl lg:text-2xl text-gray-500 line-through">
-                      ${originalPrice}
-                    </span>
-                    <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-                      Save ${originalPrice - product.data[0].productPrice}
-                    </span>
+                    {product.discount > 0 && (
+                      <>
+                        <span className="text-lg sm:text-xl lg:text-2xl text-gray-500 line-through">
+                          ${originalPrice}
+                        </span>
+                        <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                          Save ${(originalPrice - productPrice).toFixed(2)}
+                        </span>
+                      </>
+                    )}
                   </div>
-                  <p className="text-sm text-gray-600">
-                    💰 Limited time offer - Ends soon!
-                  </p>
+                  {product.discount > 0 && (
+                    <p className="text-sm text-gray-600">
+                      💰 Limited time offer - Ends soon!
+                    </p>
+                  )}
                 </div>
 
                 {/* Enhanced Rating & Social Proof */}
@@ -541,37 +537,38 @@ function ProductDetailsClient({
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {inventories.data.map((inventory: Inventory) => {
-                      const sizeDisplay = inventory.size.sizeName
-                        .split('-')[0]
-                        .trim();
+                    {product.sizes.map((size: ProductSize) => {
+                      const sizeDisplay = size.size.split('-')[0].trim();
 
                       return (
                         <button
-                          key={inventory.id}
+                          key={size.id}
                           type="button"
-                          disabled={inventory.quantity === 0}
+                          disabled={
+                            !size.is_available || size.stock_quantity === 0
+                          }
                           onClick={() =>
-                            inventory.quantity > 0
-                              ? setSelectedSizeId(inventory.size.id)
+                            size.is_available && size.stock_quantity > 0
+                              ? setSelectedSizeId(size.id.toString())
                               : null
                           }
                           className={`px-4 py-3 flex items-center justify-center rounded-xl border-2 text-sm font-semibold transition-all duration-200
                             ${
-                              selectedSizeId === inventory.size.id
+                              selectedSizeId === size.id.toString()
                                 ? 'border-green-600 bg-green-50 text-green-700 shadow-lg scale-105'
                                 : 'border-gray-300 bg-white text-gray-700 hover:border-green-500 hover:bg-green-50'
                             }
                             ${
-                              inventory.quantity === 0
+                              !size.is_available || size.stock_quantity === 0
                                 ? 'opacity-50 cursor-not-allowed'
                                 : 'hover:shadow-md'
                             }
                           `}
-                          aria-label={inventory.size.sizeName}
+                          aria-label={size.size}
                         >
                           <span>{sizeDisplay}</span>
-                          {inventory.quantity === 0 && (
+                          {(!size.is_available ||
+                            size.stock_quantity === 0) && (
                             <span className="ml-2 text-xs text-red-500">
                               Out of Stock
                             </span>
@@ -585,8 +582,7 @@ function ProductDetailsClient({
                 {/* Enhanced Action Buttons */}
                 <div className="space-y-4">
                   <AddToCartButton
-                    product={product.data[0]}
-                    inventories={inventories.data}
+                    product={product}
                     selectedSizeId={selectedSizeId}
                   />
 
@@ -660,7 +656,7 @@ function ProductDetailsClient({
                         <button
                           onClick={() => {
                             try {
-                              const text = `Check out this amazing ${product.data[0].productName} at Buy More!`;
+                              const text = `Check out this amazing ${product.name} at Buy More!`;
                               const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
                                 text,
                               )}&url=${encodeURIComponent(
@@ -694,7 +690,7 @@ function ProductDetailsClient({
                         <button
                           onClick={() => {
                             try {
-                              const text = `Check out this amazing ${product.data[0].productName} at Buy More!`;
+                              const text = `Check out this amazing ${product.name} at Buy More!`;
                               const url = `https://wa.me/?text=${encodeURIComponent(
                                 text + ' ' + window.location.href,
                               )}`;
@@ -855,34 +851,11 @@ function ProductDetailsClient({
                 </AccordionSummary>
                 <AccordionDetails>
                   <div className="pt-4">
-                    {product.data.map(
-                      (product: {
-                        id: string;
-                        documentId: string;
-                        productName: string;
-                        productPrice: number;
-                        ProductDescriptions: { children: { text: string }[] }[];
-                      }) => (
-                        <div
-                          key={product.id}
-                          className="prose prose-gray max-w-none"
-                        >
-                          {product.ProductDescriptions.map(
-                            (description: { children: { text: string }[] }) =>
-                              description.children.map(
-                                (child: { text: string }, index: number) => (
-                                  <p
-                                    key={index}
-                                    className="text-sm sm:text-base text-gray-700 leading-relaxed mb-3"
-                                  >
-                                    {child.text}
-                                  </p>
-                                ),
-                              ),
-                          )}
-                        </div>
-                      ),
-                    )}
+                    <div className="prose prose-gray max-w-none">
+                      <p className="text-sm sm:text-base text-gray-700 leading-relaxed mb-3">
+                        {product.description}
+                      </p>
+                    </div>
                   </div>
                 </AccordionDetails>
               </Accordion>
@@ -893,23 +866,9 @@ function ProductDetailsClient({
                 </AccordionSummary>
                 <AccordionDetails>
                   <div className="pt-4">
-                    {product.data[0].productBrand.map(
-                      (
-                        brand: { id: string; children: { text: string }[] },
-                        index: number,
-                      ) => (
-                        <p
-                          key={index}
-                          className="text-sm sm:text-base text-gray-700"
-                        >
-                          {brand.children.map(
-                            (child: { text: string }, index: number) => (
-                              <span key={index}>{child.text}</span>
-                            ),
-                          )}
-                        </p>
-                      ),
-                    )}
+                    <p className="text-sm sm:text-base text-gray-700">
+                      {product.brand_name}
+                    </p>
                   </div>
                 </AccordionDetails>
               </Accordion>
@@ -920,31 +879,9 @@ function ProductDetailsClient({
                 </AccordionSummary>
                 <AccordionDetails>
                   <div className="pt-4">
-                    {product.data.map(
-                      (product: {
-                        id: string;
-                        documentId: string;
-                        productName: string;
-                        productPrice: number;
-                        productSizeAndFit: {
-                          children: { text: string }[];
-                        }[];
-                      }) => (
-                        <ul
-                          key={product.id}
-                          className="list-disc list-inside space-y-2 text-sm sm:text-base text-gray-700"
-                        >
-                          {product.productSizeAndFit.map(
-                            (sizeAndFit: { children: { text: string }[] }) =>
-                              sizeAndFit.children.map(
-                                (child: { text: string }, index: number) => (
-                                  <li key={index}>{child.text}</li>
-                                ),
-                              ),
-                          )}
-                        </ul>
-                      ),
-                    )}
+                    <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                      {product.size_and_fit}
+                    </p>
                   </div>
                 </AccordionDetails>
               </Accordion>
@@ -955,31 +892,9 @@ function ProductDetailsClient({
                 </AccordionSummary>
                 <AccordionDetails>
                   <div className="pt-4">
-                    {product.data.map(
-                      (product: {
-                        id: string;
-                        documentId: string;
-                        productName: string;
-                        productPrice: number;
-                        productLookAfterMe: {
-                          children: { text: string }[];
-                        }[];
-                      }) => (
-                        <p
-                          key={product.id}
-                          className="text-sm sm:text-base text-gray-700 leading-relaxed"
-                        >
-                          {product.productLookAfterMe.map(
-                            (lookAfterMe: { children: { text: string }[] }) =>
-                              lookAfterMe.children.map(
-                                (child: { text: string }, index: number) => (
-                                  <span key={index}>{child.text}</span>
-                                ),
-                              ),
-                          )}
-                        </p>
-                      ),
-                    )}
+                    <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                      {product.look_after_me}
+                    </p>
                   </div>
                 </AccordionDetails>
               </Accordion>
@@ -1152,20 +1067,19 @@ function ProductDetailsClient({
         {/* Customer Reviews Section */}
         <div className="mt-8">
           <ProductReviews
-            productId={product.data[0].documentId}
-            productName={product.data[0].productName}
+            productId={product.id.toString()}
+            productName={product.name}
           />
         </div>
 
         {/* Related Products Section */}
-        {product.data[0]?.product_type?.productTypeName &&
-          product.data[0]?.product_gender?.GenderName && (
-            <RelatedProductsClient
-              currentProductType={product.data[0].product_type.productTypeName}
-              currentProductGender={product.data[0].product_gender.GenderName}
-              currentProductId={product.data[0].documentId}
-            />
-          )}
+        {product.category_name && product.gender && (
+          <RelatedProductsClient
+            currentProductType={product.category_name}
+            currentProductGender={product.gender}
+            currentProductId={product.id.toString()}
+          />
+        )}
       </div>
     </div>
   );

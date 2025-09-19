@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import QuickViewModal from './QuickViewModal';
 import AddToCartButton from '@/components/AddToCartButton';
-import { ProductImage } from '@/types';
+import { Product } from '@/types';
 import { ChevronDown, X, Heart } from 'lucide-react';
 
 interface FavoriteItem {
@@ -23,7 +23,6 @@ export default function ProductCard({
   documentId,
   allImages = [],
   product,
-  inventories = [],
   viewMode = 'grid',
 }: {
   imgUrl: string;
@@ -31,18 +30,7 @@ export default function ProductCard({
   price: number;
   documentId: string;
   allImages?: string[];
-  product: {
-    id: string;
-    documentId: string;
-    productName: string;
-    productPrice: number;
-    productImages: ProductImage[];
-  };
-  inventories: Array<{
-    id: string;
-    size: { sizeName: string; id: string };
-    quantity: number;
-  }>;
+  product: Product;
   viewMode?: 'grid' | 'list';
 }) {
   const [imageLoading, setImageLoading] = useState(true);
@@ -301,15 +289,13 @@ export default function ProductCard({
                     Sizes:
                   </span>
                   <div className="flex gap-1">
-                    {inventories.slice(0, 6).map((inventory) => {
-                      const sizeDisplay = inventory.size.sizeName
-                        .split('-')[0]
-                        .trim();
+                    {(product.sizes ?? []).slice(0, 6).map((size) => {
+                      const sizeDisplay = size.size.split('-')[0].trim();
                       return (
                         <span
-                          key={inventory.id}
+                          key={size.id}
                           className={`px-2 py-1 text-xs font-medium rounded ${
-                            inventory.quantity > 0
+                            size.is_available && size.stock_quantity > 0
                               ? 'bg-green-100 text-green-700'
                               : 'bg-gray-100 text-gray-400'
                           }`}
@@ -318,9 +304,9 @@ export default function ProductCard({
                         </span>
                       );
                     })}
-                    {inventories.length > 6 && (
+                    {(product.sizes?.length ?? 0) > 6 && (
                       <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-700 rounded">
-                        +{inventories.length - 6} more
+                        +{(product.sizes?.length ?? 0) - 6} more
                       </span>
                     )}
                   </div>
@@ -364,7 +350,6 @@ export default function ProductCard({
                 <div className="flex-1">
                   <AddToCartButton
                     product={product}
-                    inventories={inventories}
                     selectedSizeId={selectedSizeId}
                     showQuantitySelection={false}
                     className="w-full"
@@ -423,35 +408,35 @@ export default function ProductCard({
               {/* Size Rectangles */}
               <div className="relative mb-3">
                 <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1">
-                  {inventories.map((inventory) => {
+                  {(product.sizes ?? []).map((size) => {
                     // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
-                    const sizeDisplay = inventory.size.sizeName
-                      .split('-')[0]
-                      .trim();
+                    const sizeDisplay = size.size.split('-')[0].trim();
 
                     return (
                       <button
-                        key={inventory.id}
+                        key={size.id}
                         type="button"
-                        disabled={inventory.quantity === 0}
+                        disabled={
+                          !size.is_available || size.stock_quantity === 0
+                        }
                         onClick={() =>
-                          inventory.quantity > 0
-                            ? setSelectedSizeId(inventory.size.id)
+                          size.is_available && size.stock_quantity > 0
+                            ? setSelectedSizeId(size.id.toString())
                             : null
                         }
                         className={`flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
                           ${
-                            selectedSizeId === inventory.size.id
+                            selectedSizeId === size.id.toString()
                               ? 'border-green-600 bg-green-50 text-green-700'
                               : 'border-gray-300 bg-white text-gray-700'
                           }
                           ${
-                            inventory.quantity === 0
+                            !size.is_available || size.stock_quantity === 0
                               ? 'opacity-50 cursor-not-allowed'
                               : 'hover:border-green-500 hover:bg-green-50'
                           }
                         `}
-                        aria-label={inventory.size.sizeName}
+                        aria-label={size.size}
                       >
                         {sizeDisplay}
                       </button>
@@ -464,7 +449,7 @@ export default function ProductCard({
                 <div className="absolute right-0 top-0 bottom-1 w-4 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
 
                 {/* View All Sizes Button */}
-                {inventories.length > 6 && (
+                {(product.sizes?.length ?? 0) > 6 && (
                   <button
                     onClick={() => setShowAllSizes(true)}
                     className="absolute -top-1 -right-1 bg-blue-500 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full font-medium transition-colors duration-200 flex items-center gap-1"
@@ -478,7 +463,6 @@ export default function ProductCard({
               {/* Add to Cart Button */}
               <AddToCartButton
                 product={product}
-                inventories={inventories}
                 selectedSizeId={selectedSizeId}
                 showQuantitySelection={false}
                 className="mb-0"
@@ -500,7 +484,6 @@ export default function ProductCard({
         price={price}
         allImages={allImages}
         product={product}
-        inventories={inventories}
       />
 
       {/* All Sizes Modal */}
@@ -523,19 +506,18 @@ export default function ProductCard({
             {/* Sizes Grid */}
             <div className="p-4 overflow-y-auto max-h-[60vh]">
               <div className="grid grid-cols-4 gap-3">
-                {inventories.map((inventory) => {
-                  const sizeDisplay = inventory.size.sizeName
-                    .split('-')[0]
-                    .trim();
-                  const isSelected = selectedSizeId === inventory.size.id;
-                  const isOutOfStock = inventory.quantity === 0;
+                {product.sizes.map((size) => {
+                  const sizeDisplay = size.size.split('-')[0].trim();
+                  const isSelected = selectedSizeId === size.id.toString();
+                  const isOutOfStock =
+                    !size.is_available || size.stock_quantity === 0;
 
                   return (
                     <button
-                      key={inventory.id}
+                      key={size.id}
                       onClick={() => {
                         if (!isOutOfStock) {
-                          setSelectedSizeId(inventory.size.id);
+                          setSelectedSizeId(size.id.toString());
                           setShowAllSizes(false);
                         }
                       }}
@@ -555,9 +537,9 @@ export default function ProductCard({
                             Out of Stock
                           </div>
                         )}
-                        {!isOutOfStock && inventory.quantity <= 5 && (
+                        {!isOutOfStock && size.stock_quantity <= 5 && (
                           <div className="text-xs text-orange-600 mt-1">
-                            Only {inventory.quantity} left
+                            Only {size.stock_quantity} left
                           </div>
                         )}
                       </div>

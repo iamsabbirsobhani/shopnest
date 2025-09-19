@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ProductImage } from '@/types';
+import { Product, ProductResponse } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import {
   Filter,
@@ -25,23 +25,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
-
-interface ProductData {
-  id: string;
-  documentId: string;
-  productName: string;
-  productPrice: number;
-  productImages: ProductImage[];
-  product_gender?: { GenderName: string };
-  product_type?: { productTypeName: string };
-  inventories: Array<{
-    id: string;
-    size: { sizeName: string; id: string };
-    quantity: number;
-  }>;
-}
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 interface FilterState {
   gender: string[];
@@ -130,13 +114,15 @@ const featuredCategories = [
 const PRODUCTS_PER_PAGE = 20;
 
 export default function AllProductsPage() {
-  const [products, setProducts] = useState<ProductData[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<ProductData[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [hasPreviousPage, setHasPreviousPage] = useState(false);
   const [filters, setFilters] = useState<FilterState>({
     gender: [],
     category: [],
@@ -153,108 +139,54 @@ export default function AllProductsPage() {
     inStock: false,
   });
 
-  // Fetch all products
+  // Fetch products for current page
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          `${baseUrl}/api/products?populate=productImages&populate=product_gender&populate=product_type`,
-          { cache: 'no-store' },
-        );
-        const data = await response.json();
+        const url = `${baseUrl}/api/products/?page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+        console.log('Fetching products from:', url);
 
-        // Fetch inventories for each product
-        const productsWithInventories = await Promise.all(
-          data.data?.map(async (product: ProductData) => {
-            const inventoriesResponse = await fetch(
-              `${baseUrl}/api/inventories?filters[product][documentId][$eq]=${product.documentId}&populate=*`,
-              { cache: 'no-store' },
-            );
-            const inventories = await inventoriesResponse.json();
-            return {
-              ...product,
-              inventories: inventories.data || [],
-            };
-          }) || [],
-        );
+        const response = await fetch(url, {
+          cache: 'no-store',
+        });
 
-        setProducts(productsWithInventories);
-        setFilteredProducts(productsWithInventories);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data: ProductResponse = await response.json();
+
+        console.log(`Page ${currentPage} response:`, {
+          count: data.count,
+          results: data.results?.length || 0,
+          next: data.next,
+          previous: data.previous,
+        });
+
+        const pageProducts = data.results || [];
+        setProducts(pageProducts);
+        setTotalCount(data.count || 0);
+        setHasNextPage(!!data.next);
+        setHasPreviousPage(!!data.previous);
       } catch (error) {
         console.error('Error fetching products:', error);
+        setProducts([]);
+        setTotalCount(0);
+        setHasNextPage(false);
+        setHasPreviousPage(false);
       } finally {
         setLoading(false);
       }
     };
 
     fetchProducts();
-  }, []);
+  }, [currentPage]);
 
-  // Apply filters and search
-  useEffect(() => {
-    let filtered = [...products];
-
-    // Search filter
-    if (searchQuery) {
-      filtered = filtered.filter((product) =>
-        product.productName.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
-    }
-
-    // Gender filter
-    if (filters.gender.length > 0) {
-      filtered = filtered.filter(
-        (product) =>
-          product.product_gender &&
-          filters.gender.includes(product.product_gender.GenderName),
-      );
-    }
-
-    // Category filter
-    if (filters.category.length > 0) {
-      filtered = filtered.filter(
-        (product) =>
-          product.product_type &&
-          filters.category.includes(product.product_type.productTypeName),
-      );
-    }
-
-    // Price filter
-    filtered = filtered.filter(
-      (product) =>
-        product.productPrice >= filters.priceRange[0] &&
-        product.productPrice <= filters.priceRange[1],
-    );
-
-    // Sort products
-    switch (filters.sortBy) {
-      case 'price-low-high':
-        filtered.sort((a, b) => a.productPrice - b.productPrice);
-        break;
-      case 'price-high-low':
-        filtered.sort((a, b) => b.productPrice - a.productPrice);
-        break;
-      case 'name-a-z':
-        filtered.sort((a, b) => a.productName.localeCompare(b.productName));
-        break;
-      case 'name-z-a':
-        filtered.sort((a, b) => b.productName.localeCompare(a.productName));
-        break;
-      default:
-        // Keep original order for newest
-        break;
-    }
-
-    setFilteredProducts(filtered);
-    setCurrentPage(1); // Reset to first page when filters change
-  }, [products, searchQuery, filters]);
-
-  // Pagination logic
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  // Server-side pagination logic
+  const totalPages = Math.ceil(totalCount / PRODUCTS_PER_PAGE);
   const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
-  const endIndex = startIndex + PRODUCTS_PER_PAGE;
-  const currentProducts = filteredProducts.slice(startIndex, endIndex);
+  const endIndex = Math.min(startIndex + PRODUCTS_PER_PAGE, totalCount);
 
   const getActiveFiltersCount = () => {
     return (
@@ -371,9 +303,7 @@ export default function AllProductsPage() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
         {/* Page Info */}
         <div className="text-sm text-gray-600">
-          Showing {startIndex + 1} to{' '}
-          {Math.min(endIndex, filteredProducts.length)} of{' '}
-          {filteredProducts.length} products
+          Showing {startIndex + 1} to {endIndex} of {totalCount} products
         </div>
 
         {/* Pagination Controls */}
@@ -385,7 +315,7 @@ export default function AllProductsPage() {
                 setCurrentPage((prev) => Math.max(prev - 1, 1));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              disabled={currentPage === 1}
+              disabled={!hasPreviousPage}
               className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -425,7 +355,7 @@ export default function AllProductsPage() {
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              disabled={currentPage === totalPages}
+              disabled={!hasNextPage}
               className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Next
@@ -808,7 +738,7 @@ export default function AllProductsPage() {
               </div>
             ) : (
               <>
-                {currentProducts.length > 0 ? (
+                {products.length > 0 ? (
                   <>
                     <div
                       className={`grid gap-6 ${
@@ -819,29 +749,19 @@ export default function AllProductsPage() {
                           : 'grid-cols-1'
                       }`}
                     >
-                      {currentProducts.map((product: ProductData) => (
+                      {products.map((product) => (
                         <ProductCard
                           key={product.id}
                           imgUrl={
-                            product.productImages[1]?.formats?.small?.url ||
-                            product.productImages[0]?.formats?.small?.url ||
+                            product.primary_image?.image_url ||
+                            product.images[0]?.image_url ||
                             ''
                           }
-                          title={product.productName}
-                          price={product.productPrice}
-                          documentId={product.documentId}
-                          allImages={product.productImages.map(
-                            (img: ProductImage) =>
-                              img.formats?.small?.url || img.url,
-                          )}
-                          product={{
-                            id: product.id,
-                            documentId: product.documentId,
-                            productName: product.productName,
-                            productPrice: product.productPrice,
-                            productImages: product.productImages,
-                          }}
-                          inventories={product.inventories}
+                          title={product.name}
+                          price={parseFloat(product.price)}
+                          documentId={product.id.toString()}
+                          allImages={product.images.map((img) => img.image_url)}
+                          product={product}
                           viewMode={viewMode}
                         />
                       ))}

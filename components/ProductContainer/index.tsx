@@ -9,7 +9,7 @@ import ProductCard from '../ProductCard';
 import ProductFilters from '../ProductFilters';
 import FilterToggle from '../ProductFilters/FilterToggle';
 import ShowcaseNotice from '../ProductFilters/ShowcaseNotice';
-import { ProductImage } from '@/types';
+import { Product, ProductResponse } from '@/types';
 import { useEffect, useState } from 'react';
 import {
   Filter,
@@ -28,71 +28,47 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_API_URL || 'https://apistorehub.azurewebsites.net';
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-const getProducts = async (gender: string, category?: string) => {
-  try {
-    let url = `${baseUrl}/api/products?populate=productImages&populate=product_gender&populate=product_type`;
-
-    // Add gender filter
-    if (gender === 'Male') {
-      // For Male category, show products tagged as Male OR Unisex
-      url += `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Unisex`;
-    } else if (gender === 'Female') {
-      // For Female category, show products tagged as Female OR Unisex
-      url += `&filters[product_gender][GenderName][$in][0]=Female&filters[product_gender][GenderName][$in][1]=Unisex`;
-    } else {
-      // For Unisex category, show only Unisex products
-      url += `&filters[product_gender][GenderName][$eq]=Unisex`;
-    }
-
-    // Add category filter if provided
-    if (category) {
-      url += `&filters[product_type][productTypeName][$eqi]=${category}`;
-    }
-
-    console.log('API URL:', url); // Debug log
-
-    const response = await fetch(url, { cache: 'no-store' });
-    const data = await response.json();
-    console.log('API Response:', data); // Debug log
-    return data;
-  } catch (error) {
-    console.error('Error fetching products:', error);
-    return { data: [] }; // Fallback to avoid crashes
-  }
-};
-
-// Get inventories for a product
-const getInventories = async (documentId: string) => {
-  try {
-    const res = await fetch(
-      `${baseUrl}/api/inventories?filters[product][documentId][$eq]=${documentId}&populate=*`,
-      { cache: 'no-store' },
-    );
-    const inventories = await res.json();
-    return inventories.data || [];
-  } catch (error) {
-    console.error('Error fetching inventories:', error);
-    return [];
-  }
-};
+// (old getProducts helper removed; fetching now happens inline with the correct endpoints)
 
 // Get all categories
 const getCategories = async () => {
   try {
-    const url = `${baseUrl}/api/product-types?populate=*`;
+    const url = `${baseUrl}/api/categories/`;
 
     console.log('Categories API URL:', url); // Debug log
 
     const response = await fetch(url, { cache: 'no-store' });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const contentType = response.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      const text = await response.text();
+      console.error('Non-JSON response:', text);
+      throw new Error('API returned non-JSON response');
+    }
+
     const data = await response.json();
     console.log('Categories API Response:', data); // Debug log
-    return data;
+
+    // Handle different response formats
+    if (Array.isArray(data)) {
+      return data;
+    } else if (data.results && Array.isArray(data.results)) {
+      return data.results;
+    } else if (data.data && Array.isArray(data.data)) {
+      return data.data;
+    } else {
+      console.warn('Unexpected categories response format:', data);
+      return [];
+    }
   } catch (error) {
     console.error('Error fetching categories:', error);
-    return { data: [] };
+    return [];
   }
 };
 
@@ -102,22 +78,9 @@ interface ProductContainerProps {
   showCategoryFilter?: boolean;
 }
 
-interface ProductData {
-  id: string;
-  documentId: string;
-  productName: string;
-  productPrice: number;
-  productImages: ProductImage[];
-  inventories: Array<{
-    id: string;
-    size: { sizeName: string; id: string };
-    quantity: number;
-  }>;
-}
-
 interface CategoryData {
-  id: string;
-  productTypeName: string;
+  id: number;
+  name: string;
 }
 
 interface FilterState {
@@ -186,16 +149,23 @@ const getSeasonalPromotions = (gender: string) => [
   },
 ];
 
+const PRODUCTS_PER_PAGE = 20;
+
 export default function ProductContainer({
   gender,
   category,
   showCategoryFilter = false,
 }: ProductContainerProps) {
-  const [products, setProducts] = useState<ProductData[]>([]);
-  const [categories, setCategories] = useState<{ data?: CategoryData[] }>({});
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<CategoryData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [hasPreviousPage, setHasPreviousPage] = useState(false);
   const [activeFilters, setActiveFilters] = useState<FilterState>({
     priceRange: [0, 1000],
     sizes: [],
@@ -211,8 +181,15 @@ export default function ProductContainer({
     inStock: false,
   });
 
+  // Set mounted to true on client side
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Add CSS custom properties for responsive design
   useEffect(() => {
+    if (!mounted) return;
+
     const updateViewportUnits = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -239,46 +216,100 @@ export default function ProductContainer({
     updateViewportUnits();
     window.addEventListener('resize', updateViewportUnits);
     return () => window.removeEventListener('resize', updateViewportUnits);
-  }, []);
+  }, [mounted]);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const productsData = await getProducts(gender, category);
+        // 1) Fetch categories first (needed to resolve category name -> id)
         const categoriesData = await getCategories();
+        const safeCategories: CategoryData[] = Array.isArray(categoriesData)
+          ? categoriesData
+          : [];
+        setCategories(safeCategories);
 
-        setCategories(categoriesData);
+        // 2) Normalize gender for API
+        const normalizeGender = (g: string) =>
+          g === 'Male' ? 'men' : g === 'Female' ? 'women' : 'unisex';
+        const genderParam = normalizeGender(gender);
 
-        // Fetch inventories for each product
-        const productsWithInventoriesData = await Promise.all(
-          productsData.data?.map(
-            async (product: {
-              id: string;
-              documentId: string;
-              productName: string;
-              productPrice: number;
-              productImages: ProductImage[];
-            }) => {
-              const inventories = await getInventories(product.documentId);
-              return {
-                ...product,
-                inventories,
-              };
-            },
-          ) || [],
-        );
+        // 3) If category provided, resolve to category id (case-insensitive)
+        let productsUrl = '';
+        if (category) {
+          const match = safeCategories.find(
+            (c) => c.name.toLowerCase() === category.toLowerCase(),
+          );
+          if (match) {
+            // Endpoint: /api/categories/{categoryId}/products/?gender=
+            productsUrl = `${baseUrl}/api/categories/${
+              match.id
+            }/products/?gender=${encodeURIComponent(
+              genderParam,
+            )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+          } else {
+            // Fallback: fetch by gender only if category name not found
+            productsUrl = `${baseUrl}/api/products/?gender=${encodeURIComponent(
+              genderParam,
+            )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+          }
+        } else {
+          // Gender listing page
+          productsUrl = `${baseUrl}/api/products/?gender=${encodeURIComponent(
+            genderParam,
+          )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+        }
 
-        setProducts(productsWithInventoriesData);
+        console.log('Products API URL:', productsUrl);
+
+        // Fetch only current page products
+        const response: Response = await fetch(productsUrl, {
+          cache: 'no-store',
+        });
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          const text = await response.text();
+          console.error('Non-JSON products response:', text);
+          throw new Error('Products API returned non-JSON response');
+        }
+        const data: ProductResponse = await response.json();
+
+        console.log(`Page ${currentPage} response:`, {
+          count: data.count,
+          results: data.results?.length || 0,
+          next: data.next,
+          previous: data.previous,
+        });
+
+        // Set products and pagination info
+        const pageProducts: Product[] = Array.isArray(data?.results)
+          ? data.results
+          : Array.isArray(data)
+          ? data
+          : [];
+
+        setProducts(pageProducts);
+        setTotalCount(data.count || 0);
+        setHasNextPage(!!data.next);
+        setHasPreviousPage(!!data.previous);
       } catch (error) {
         console.error('Error fetching data:', error);
+        // Set empty arrays on error to prevent crashes
+        setCategories([]);
+        setProducts([]);
+        setTotalCount(0);
+        setHasNextPage(false);
+        setHasPreviousPage(false);
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [gender, category]);
+  }, [gender, category, currentPage]);
 
   const genderDisplay =
     gender === 'Female' ? 'Women' : gender === 'Male' ? 'Men' : 'Unisex';
@@ -287,6 +318,7 @@ export default function ProductContainer({
 
   const handleFiltersChange = (filters: FilterState) => {
     setActiveFilters(filters);
+    setCurrentPage(1); // Reset to first page when filters change
   };
 
   const clearAllFilters = () => {
@@ -304,7 +336,13 @@ export default function ProductContainer({
       freeShipping: false,
       inStock: false,
     });
+    setCurrentPage(1); // Reset to first page when filters are cleared
   };
+
+  // Server-side pagination logic
+  const totalPages = Math.ceil(totalCount / PRODUCTS_PER_PAGE);
+  const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
+  const endIndex = Math.min(startIndex + PRODUCTS_PER_PAGE, totalCount);
 
   const getActiveFiltersCount = () => {
     // Ensure all properties exist with fallback values
@@ -340,6 +378,49 @@ export default function ProductContainer({
 
   const quickStats = getQuickStats(gender);
   const seasonalPromotions = getSeasonalPromotions(gender);
+
+  // Debug log for categories and products
+  console.log(
+    'Categories state:',
+    categories,
+    'Type:',
+    typeof categories,
+    'Is Array:',
+    Array.isArray(categories),
+  );
+  console.log(
+    'Products state:',
+    products,
+    'Count:',
+    products.length,
+    'Type:',
+    typeof products,
+    'Is Array:',
+    Array.isArray(products),
+  );
+
+  if (!mounted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show loading state while data is being fetched
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading products...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -546,37 +627,37 @@ export default function ProductContainer({
                 </svg>
                 All
               </MuiLink>
-              {categories.data?.map((cat: CategoryData) => (
-                <MuiLink
-                  key={cat.id}
-                  href={`/products/${genderSlug}/${cat.productTypeName.toLowerCase()}`}
-                  className={`flex items-center gap-2 px-5 py-3 sm:py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap min-h-[48px] sm:min-h-auto
+              {Array.isArray(categories) &&
+                categories.map((cat: CategoryData) => (
+                  <MuiLink
+                    key={cat.id}
+                    href={`/products/${genderSlug}/${cat.name.toLowerCase()}`}
+                    className={`flex items-center gap-2 px-5 py-3 sm:py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap min-h-[48px] sm:min-h-auto
                       ${
-                        category?.toLowerCase() ===
-                        cat.productTypeName.toLowerCase()
+                        category?.toLowerCase() === cat.name.toLowerCase()
                           ? 'bg-green-600 text-white shadow-md'
                           : 'bg-white text-gray-700 hover:bg-green-50 border-gray-200'
                       }
                     `}
-                >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-green-500 mr-1">
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 6h16M4 12h16M4 18h16"
-                      />
-                    </svg>
-                  </span>
-                  {cat.productTypeName}
-                </MuiLink>
-              ))}
+                  >
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-green-500 mr-1">
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 6h16M4 12h16M4 18h16"
+                        />
+                      </svg>
+                    </span>
+                    {cat.name}
+                  </MuiLink>
+                ))}
             </div>
           </div>
         )}
@@ -668,24 +749,14 @@ export default function ProductContainer({
 
           {/* Products Grid */}
           <div className="flex-1 min-w-0">
-            {loading ? (
-              <div
-                className={`grid gap-3 sm:gap-4 lg:gap-6 ${
-                  viewMode === 'grid'
-                    ? showFilters
-                      ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
-                      : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
-                    : 'grid-cols-1'
-                }`}
-              >
-                {[...Array(10)].map((_, index) => (
-                  <div
-                    key={index}
-                    className={`bg-gray-200 animate-pulse rounded-lg ${
-                      viewMode === 'grid' ? 'aspect-[3/4]' : 'h-32'
-                    }`}
-                  />
-                ))}
+            {products.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="text-gray-500 text-lg mb-4">
+                  No products found
+                </div>
+                <div className="text-gray-400 text-sm">
+                  Try adjusting your filters or check back later
+                </div>
               </div>
             ) : (
               <div
@@ -697,31 +768,25 @@ export default function ProductContainer({
                     : 'grid-cols-1'
                 }`}
               >
-                {products.map((product: ProductData) => (
-                  <ProductCard
-                    key={product.id}
-                    imgUrl={
-                      product.productImages[1]?.formats?.small?.url ||
-                      product.productImages[0]?.formats?.small?.url ||
-                      ''
-                    }
-                    title={product.productName}
-                    price={product.productPrice}
-                    documentId={product.documentId}
-                    allImages={product.productImages.map(
-                      (img: ProductImage) => img.formats?.small?.url || img.url,
-                    )}
-                    product={{
-                      id: product.id,
-                      documentId: product.documentId,
-                      productName: product.productName,
-                      productPrice: product.productPrice,
-                      productImages: product.productImages,
-                    }}
-                    inventories={product.inventories}
-                    viewMode={viewMode}
-                  />
-                ))}
+                {Array.isArray(products) &&
+                  products.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      imgUrl={
+                        product.primary_image?.image_url ||
+                        product.images?.[0]?.image_url ||
+                        ''
+                      }
+                      title={product.name}
+                      price={parseFloat(product.price)}
+                      documentId={product.id.toString()}
+                      allImages={(product.images ?? []).map(
+                        (img) => img.image_url,
+                      )}
+                      product={product}
+                      viewMode={viewMode}
+                    />
+                  ))}
               </div>
             )}
 
@@ -736,6 +801,133 @@ export default function ProductContainer({
                     ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
                     : `No products available for ${genderDisplay.toLowerCase()}`}
                 </p>
+              </div>
+            )}
+
+            {/* Pagination Controls */}
+            {!loading && totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 mt-8">
+                {/* Previous Button */}
+                <button
+                  onClick={() => {
+                    setCurrentPage((prev) => Math.max(prev - 1, 1));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  disabled={!hasPreviousPage}
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 19l-7-7 7-7"
+                    />
+                  </svg>
+                  Previous
+                </button>
+
+                {/* Page Numbers */}
+                <div className="flex items-center gap-1">
+                  {(() => {
+                    const pages = [];
+                    const maxVisiblePages = 5;
+
+                    if (totalPages <= maxVisiblePages) {
+                      // Show all pages if total is small
+                      for (let i = 1; i <= totalPages; i++) {
+                        pages.push(i);
+                      }
+                    } else {
+                      // Show smart pagination with ellipsis
+                      if (currentPage <= 3) {
+                        // Near start
+                        for (let i = 1; i <= 4; i++) {
+                          pages.push(i);
+                        }
+                        pages.push('...');
+                        pages.push(totalPages);
+                      } else if (currentPage >= totalPages - 2) {
+                        // Near end
+                        pages.push(1);
+                        pages.push('...');
+                        for (let i = totalPages - 3; i <= totalPages; i++) {
+                          pages.push(i);
+                        }
+                      } else {
+                        // Middle
+                        pages.push(1);
+                        pages.push('...');
+                        for (
+                          let i = currentPage - 1;
+                          i <= currentPage + 1;
+                          i++
+                        ) {
+                          pages.push(i);
+                        }
+                        pages.push('...');
+                        pages.push(totalPages);
+                      }
+                    }
+
+                    return pages.map((page, index) => (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          if (typeof page === 'number') {
+                            setCurrentPage(page);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }
+                        }}
+                        className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                          currentPage === page
+                            ? 'bg-green-600 text-white'
+                            : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
+                        }`}
+                        disabled={page === '...'}
+                      >
+                        {page}
+                      </button>
+                    ));
+                  })()}
+                </div>
+
+                {/* Next Button */}
+                <button
+                  onClick={() => {
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  disabled={!hasNextPage}
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              </div>
+            )}
+
+            {/* Products Count Info */}
+            {!loading && products.length > 0 && (
+              <div className="text-center text-sm text-gray-500 mt-4">
+                Showing {startIndex + 1}-{endIndex} of {totalCount} products
               </div>
             )}
           </div>

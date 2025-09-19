@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import Image from 'next/image';
 import AddToCartButton from '@/components/AddToCartButton';
-import { ProductImage } from '@/types';
+import { Product } from '@/types';
 
 interface QuickViewModalProps {
   open: boolean;
@@ -12,18 +12,7 @@ interface QuickViewModalProps {
   title: string;
   price: number;
   allImages?: string[]; // Array of all product images
-  product: {
-    id: string;
-    documentId: string;
-    productName: string;
-    productPrice: number;
-    productImages: ProductImage[];
-  };
-  inventories: Array<{
-    id: string;
-    size: { sizeName: string; id: string };
-    quantity: number;
-  }>;
+  product: Product;
 }
 
 export default function QuickViewModal({
@@ -34,7 +23,6 @@ export default function QuickViewModal({
   price,
   allImages = [],
   product,
-  inventories,
 }: QuickViewModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -380,35 +368,35 @@ export default function QuickViewModal({
                   Select Size
                 </label>
                 <div className="flex gap-1.5">
-                  {inventories.map((inventory) => {
+                  {product.sizes.map((size) => {
                     // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
-                    const sizeDisplay = inventory.size.sizeName
-                      .split('-')[0]
-                      .trim();
+                    const sizeDisplay = size.size.split('-')[0].trim();
 
                     return (
                       <button
-                        key={inventory.id}
+                        key={size.id}
                         type="button"
-                        disabled={inventory.quantity === 0}
+                        disabled={
+                          !size.is_available || size.stock_quantity === 0
+                        }
                         onClick={() =>
-                          inventory.quantity > 0
-                            ? setSelectedSizeId(inventory.size.id)
+                          size.is_available && size.stock_quantity > 0
+                            ? setSelectedSizeId(size.id.toString())
                             : null
                         }
                         className={`w-7 h-7 flex items-center justify-center rounded-md border-2 text-xs font-semibold transition-all
                           ${
-                            selectedSizeId === inventory.size.id
+                            selectedSizeId === size.id.toString()
                               ? 'border-green-600 bg-green-50 text-green-700'
                               : 'border-gray-300 bg-white text-gray-700'
                           }
                           ${
-                            inventory.quantity === 0
+                            !size.is_available || size.stock_quantity === 0
                               ? 'opacity-50 cursor-not-allowed'
                               : 'hover:border-green-500 hover:bg-green-50'
                           }
                         `}
-                        aria-label={inventory.size.sizeName}
+                        aria-label={size.size}
                       >
                         {sizeDisplay}
                       </button>
@@ -420,7 +408,6 @@ export default function QuickViewModal({
               {/* Add to Cart Button */}
               <AddToCartButton
                 product={product}
-                inventories={inventories}
                 selectedSizeId={selectedSizeId}
                 className="mb-0"
               />

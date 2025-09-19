@@ -14,12 +14,11 @@ import 'swiper/css/zoom';
 
 import Image from 'next/image';
 import { Skeleton } from '@heroui/react';
-import { Product, ProductImage } from '@/types';
+import { ProductDetailResponse, ProductImage } from '@/types';
 
 // Define the props interface for your component:
 interface ProductImageViewerProps {
-  // Example shape: product = [{ productImages: [...], productName: ... }]
-  product: Product[];
+  product: ProductDetailResponse;
 }
 
 export default function ProductImageViewer({
@@ -32,9 +31,8 @@ export default function ProductImageViewer({
   }>({});
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  // Optional: Destructure the product array for simpler usage:
-  const currentProduct = product?.[0];
-  const images = currentProduct?.productImages || [];
+  // Get images from the product
+  const images = product?.images || [];
 
   const handleImageLoad = (imageId: string) => {
     setLoadingStates((prev) => ({ ...prev, [imageId]: false }));
@@ -82,11 +80,7 @@ export default function ProductImageViewer({
     image: ProductImage,
   ) => {
     // Use the highest quality image available for magnifier
-    const magnifierImageSrc =
-      image.url ||
-      image.formats?.large?.url ||
-      image.formats?.medium?.url ||
-      image.formats?.small?.url;
+    const magnifierImageSrc = image.image_url || image.image_source;
 
     const rect = e.currentTarget.getBoundingClientRect();
     const mouseX = e.clientX;
@@ -176,12 +170,8 @@ export default function ProductImageViewer({
               <Skeleton className="w-20 h-20 rounded" />
             )}
             <Image
-              src={
-                image.formats?.medium?.url ||
-                image.formats?.small?.url ||
-                image.url
-              }
-              alt={currentProduct?.productName || 'Product Image'}
+              src={image.image_url}
+              alt={image.alt_text || product?.name || 'Product Image'}
               width={80}
               height={80}
               quality={95}
@@ -234,8 +224,8 @@ export default function ProductImageViewer({
                   <Skeleton className="w-full h-96 rounded" />
                 )}
                 <Image
-                  src={image.url} // Use original URL for highest quality
-                  alt={currentProduct?.productName || 'Product Image'}
+                  src={image.image_url} // Use image_url for highest quality
+                  alt={image.alt_text || product?.name || 'Product Image'}
                   width={1200}
                   height={1200}
                   quality={100}

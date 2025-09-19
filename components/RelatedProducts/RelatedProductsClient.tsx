@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import ProductCard from '../ProductCard';
-import { ProductImage } from '@/types';
+import { Product, ProductResponse } from '@/types';
 import { Sparkles, TrendingUp, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,25 +12,12 @@ interface RelatedProductsClientProps {
   currentProductId: string;
 }
 
-interface RelatedProduct {
-  id: string;
-  documentId: string;
-  productName: string;
-  productPrice: number;
-  productImages: ProductImage[];
-  inventories: Array<{
-    id: string;
-    size: { sizeName: string; id: string };
-    quantity: number;
-  }>;
-}
-
 export default function RelatedProductsClient({
   currentProductType,
   currentProductGender,
   currentProductId,
 }: RelatedProductsClientProps) {
-  const [relatedProducts, setRelatedProducts] = useState<RelatedProduct[]>([]);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,49 +28,29 @@ export default function RelatedProductsClient({
         // Build gender filter for related products
         let genderFilter = '';
 
-        if (currentProductGender === 'Male') {
-          // For Male category, show products tagged as Male OR Unisex
-          genderFilter = `&filters[product_gender][GenderName][$in][0]=Male&filters[product_gender][GenderName][$in][1]=Unisex`;
-        } else if (currentProductGender === 'Female') {
-          // For Female category, show products tagged as Female OR Unisex
-          genderFilter = `&filters[product_gender][GenderName][$in][0]=Female&filters[product_gender][GenderName][$in][1]=Unisex`;
+        if (currentProductGender.toLowerCase() === 'men') {
+          // For men category, show products tagged as men OR unisex
+          genderFilter = `&gender=men`;
+        } else if (currentProductGender.toLowerCase() === 'women') {
+          // For women category, show products tagged as women OR unisex
+          genderFilter = `&gender=women`;
         } else {
-          // For Unisex category, show only Unisex products
-          genderFilter = `&filters[product_gender][GenderName][$eq]=Unisex`;
+          // For unisex category, show only unisex products
+          genderFilter = `&gender=unisex`;
         }
 
-        // Fetch related products
+        // Fetch related products using the new Django API
+        // Fetch more products initially to ensure we have enough to filter from
         const productsResponse = await fetch(
-          `https://apistorehub.azurewebsites.net/api/products?sort=productName&filters[product_type][productTypeName][$eq]=${currentProductType}${genderFilter}&populate[productImages]=true&populate[product_gender]=true&populate[product_type]=true`,
+          `http://localhost:8000/api/products/?category_name=${encodeURIComponent(
+            currentProductType,
+          )}${genderFilter}&page_size=50`,
         );
-        const productsData = await productsResponse.json();
-
-        // Fetch inventories for each product
-        const productsWithInventories = await Promise.all(
-          productsData.data.map(
-            async (product: {
-              id: string;
-              documentId: string;
-              productName: string;
-              productPrice: number;
-              productImages: ProductImage[];
-            }) => {
-              const inventoriesResponse = await fetch(
-                `https://apistorehub.azurewebsites.net/api/inventories?filters[product][documentId][$eq]=${product.documentId}&populate=*`,
-              );
-              const inventoriesData = await inventoriesResponse.json();
-
-              return {
-                ...product,
-                inventories: inventoriesData.data || [],
-              };
-            },
-          ),
-        );
+        const productsData: ProductResponse = await productsResponse.json();
 
         // Filter out the current product and limit to 5 products
-        const filteredProducts = productsWithInventories
-          .filter((product) => product.documentId !== currentProductId)
+        const filteredProducts = productsData.results
+          .filter((product) => product.id.toString() !== currentProductId)
           .slice(0, 5);
 
         setRelatedProducts(filteredProducts);
@@ -170,24 +137,15 @@ export default function RelatedProductsClient({
             <div key={product.id} className="group">
               <ProductCard
                 imgUrl={
-                  product.productImages[1]?.formats?.small?.url ||
-                  product.productImages[0]?.formats?.small?.url ||
+                  product.primary_image?.image_url ||
+                  product.images[0]?.image_url ||
                   ''
                 }
-                title={product.productName}
-                price={product.productPrice}
-                documentId={product.documentId}
-                allImages={product.productImages.map(
-                  (img: ProductImage) => img.formats?.small?.url || img.url,
-                )}
-                product={{
-                  id: product.id,
-                  documentId: product.documentId,
-                  productName: product.productName,
-                  productPrice: product.productPrice,
-                  productImages: product.productImages,
-                }}
-                inventories={product.inventories}
+                title={product.name}
+                price={parseFloat(product.price)}
+                documentId={product.id.toString()}
+                allImages={product.images.map((img) => img.image_url)}
+                product={product}
               />
             </div>
           ))}
