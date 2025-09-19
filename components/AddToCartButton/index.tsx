@@ -34,7 +34,7 @@ export default function AddToCartButton({
       return;
     }
 
-    const selectedSize = product.sizes.find(
+    const selectedSize = (product.sizes ?? []).find(
       (size) => size.id.toString() === selectedSizeId,
     );
     if (!selectedSize) {
@@ -64,7 +64,7 @@ export default function AddToCartButton({
         productName: product.name,
         productPrice: parseFloat(product.price),
         productImage:
-          product.images[0]?.image_url ||
+          product.images?.[0]?.image_url ||
           product.primary_image?.image_url ||
           '',
         size: selectedSize.size,
@@ -170,12 +170,15 @@ export default function AddToCartButton({
       <button
         onClick={handleAddToCart}
         disabled={
-          isLoading || !selectedSizeId || product.sizes.length === 0 || isAdded
+          isLoading ||
+          !selectedSizeId ||
+          (product.sizes ?? []).length === 0 ||
+          isAdded
         }
         className={`w-full py-2.5 sm:py-3 lg:py-4 px-4 sm:px-6 rounded-lg font-semibold transition-all flex items-center justify-center gap-2 text-sm sm:text-base ${
           isAdded
             ? 'bg-green-600 text-white cursor-default'
-            : isLoading || !selectedSizeId || product.sizes.length === 0
+            : isLoading || !selectedSizeId || (product.sizes ?? []).length === 0
             ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
             : 'bg-green-600 hover:bg-green-700 text-white shadow-sm hover:shadow-md'
         }`}

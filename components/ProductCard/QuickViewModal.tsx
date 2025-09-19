@@ -368,7 +368,7 @@ export default function QuickViewModal({
                   Select Size
                 </label>
                 <div className="flex gap-1.5">
-                  {product.sizes.map((size) => {
+                  {(product.sizes ?? []).map((size) => {
                     // Extract size name before hyphen (e.g., "3XL" from "3XL - Chest")
                     const sizeDisplay = size.size.split('-')[0].trim();
 

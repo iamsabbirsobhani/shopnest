@@ -537,7 +537,7 @@ function ProductDetailsClient({ product }: { product: ProductDetailResponse }) {
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {product.sizes.map((size: ProductSize) => {
+                    {(product.sizes ?? []).map((size: ProductSize) => {
                       const sizeDisplay = size.size.split('-')[0].trim();
 
                       return (

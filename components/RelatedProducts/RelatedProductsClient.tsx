@@ -138,13 +138,13 @@ export default function RelatedProductsClient({
               <ProductCard
                 imgUrl={
                   product.primary_image?.image_url ||
-                  product.images[0]?.image_url ||
+                  product.images?.[0]?.image_url ||
                   ''
                 }
                 title={product.name}
                 price={parseFloat(product.price)}
                 documentId={product.id.toString()}
-                allImages={product.images.map((img) => img.image_url)}
+                allImages={(product.images ?? []).map((img) => img.image_url)}
                 product={product}
               />
             </div>

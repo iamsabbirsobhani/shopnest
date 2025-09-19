@@ -149,7 +149,7 @@ const getSeasonalPromotions = (gender: string) => [
   },
 ];
 
-const PRODUCTS_PER_PAGE = 20;
+const PRODUCTS_PER_PAGE = 12; // Reduced for faster loading
 
 export default function ProductContainer({
   gender,
@@ -234,47 +234,122 @@ export default function ProductContainer({
           g === 'Male' ? 'men' : g === 'Female' ? 'women' : 'unisex';
         const genderParam = normalizeGender(gender);
 
-        // 3) If category provided, resolve to category id (case-insensitive)
+        // 3) If category provided, decode and use category ID directly
         let productsUrl = '';
         if (category) {
-          const match = safeCategories.find(
-            (c) => c.name.toLowerCase() === category.toLowerCase(),
+          // Decode URL-encoded category parameter
+          const decodedCategory = decodeURIComponent(category);
+          console.log('Raw category:', category);
+          console.log('Decoded category:', decodedCategory);
+          console.log(
+            'Available categories:',
+            safeCategories.map((c) => ({ id: c.id, name: c.name })),
           );
-          if (match) {
+
+          // Validate that the category ID exists
+          const categoryExists = safeCategories.some(
+            (c) => c.id.toString() === decodedCategory,
+          );
+
+          if (categoryExists) {
+            console.log('Category ID exists, using category-specific endpoint');
             // Endpoint: /api/categories/{categoryId}/products/?gender=
-            productsUrl = `${baseUrl}/api/categories/${
-              match.id
-            }/products/?gender=${encodeURIComponent(
+            productsUrl = `${baseUrl}/api/categories/${decodedCategory}/products/?gender=${encodeURIComponent(
               genderParam,
             )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+            console.log('Using category-specific URL:', productsUrl);
           } else {
-            // Fallback: fetch by gender only if category name not found
+            console.log('Category ID not found, using fallback');
+            // Fallback: fetch by gender only if category ID not found
             productsUrl = `${baseUrl}/api/products/?gender=${encodeURIComponent(
               genderParam,
             )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+            console.log('Using fallback URL:', productsUrl);
           }
         } else {
           // Gender listing page
           productsUrl = `${baseUrl}/api/products/?gender=${encodeURIComponent(
             genderParam,
           )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+          console.log('Using gender-only URL:', productsUrl);
         }
 
         console.log('Products API URL:', productsUrl);
 
-        // Fetch only current page products
-        const response: Response = await fetch(productsUrl, {
-          cache: 'no-store',
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+        // Fetch only current page products with timeout and retry logic
+        let response: Response;
+        let finalProductsUrl = productsUrl;
+
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => {
+            console.log('Request timeout - aborting fetch');
+            controller.abort();
+          }, 10000); // Reduced back to 10 seconds
+
+          response = await fetch(finalProductsUrl, {
+            cache: 'no-store',
+            signal: controller.signal,
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+          });
+
+          clearTimeout(timeoutId);
+
+          if (controller.signal.aborted) {
+            throw new Error('Request was aborted');
+          }
+        } catch (error) {
+          // If category-specific endpoint fails, try general products endpoint
+          if (category && finalProductsUrl.includes('/categories/')) {
+            console.log(
+              'Category endpoint failed, trying general products endpoint',
+            );
+            finalProductsUrl = `${baseUrl}/api/products/?gender=${encodeURIComponent(
+              genderParam,
+            )}&page=${currentPage}&page_size=${PRODUCTS_PER_PAGE}`;
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+            response = await fetch(finalProductsUrl, {
+              cache: 'no-store',
+              signal: controller.signal,
+              headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+              },
+            });
+
+            clearTimeout(timeoutId);
+          } else {
+            throw error;
+          }
         }
+
+        console.log('Products API Response Status:', response.status);
+        console.log(
+          'Products API Response Headers:',
+          Object.fromEntries(response.headers.entries()),
+        );
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Products API Error Response:', errorText);
+          throw new Error(
+            `HTTP error! status: ${response.status} - ${errorText}`,
+          );
+        }
+
         const contentType = response.headers.get('content-type');
         if (!contentType || !contentType.includes('application/json')) {
           const text = await response.text();
           console.error('Non-JSON products response:', text);
           throw new Error('Products API returned non-JSON response');
         }
+
         const data: ProductResponse = await response.json();
 
         console.log(`Page ${currentPage} response:`, {
@@ -282,6 +357,7 @@ export default function ProductContainer({
           results: data.results?.length || 0,
           next: data.next,
           previous: data.previous,
+          firstProduct: data.results?.[0]?.name || 'No products',
         });
 
         // Set products and pagination info
@@ -297,6 +373,22 @@ export default function ProductContainer({
         setHasPreviousPage(!!data.previous);
       } catch (error) {
         console.error('Error fetching data:', error);
+
+        // Handle different types of errors
+        if (error instanceof Error) {
+          if (error.name === 'AbortError') {
+            console.error(
+              'Request timed out after 15 seconds - API is taking too long to respond',
+            );
+          } else if (error.message.includes('fetch failed')) {
+            console.error('Network error - check if Django server is running');
+          } else if (error.message.includes('Request was aborted')) {
+            console.error('Request was cancelled - API is taking too long');
+          } else {
+            console.error('API error:', error.message);
+          }
+        }
+
         // Set empty arrays on error to prevent crashes
         setCategories([]);
         setProducts([]);
@@ -315,6 +407,17 @@ export default function ProductContainer({
     gender === 'Female' ? 'Women' : gender === 'Male' ? 'Men' : 'Unisex';
   const genderSlug =
     gender === 'Female' ? 'women' : gender === 'Male' ? 'men' : 'unisex';
+
+  // Helper function to get decoded category and find category name
+  const getDecodedCategory = () =>
+    category ? decodeURIComponent(category) : null;
+  const getCategoryName = () => {
+    const decodedCategory = getDecodedCategory();
+    if (!decodedCategory) return null;
+    return (
+      categories.find((c) => c.id.toString() === decodedCategory)?.name || null
+    );
+  };
 
   const handleFiltersChange = (filters: FilterState) => {
     setActiveFilters(filters);
@@ -416,7 +519,14 @@ export default function ProductContainer({
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading products...</p>
+          <p className="text-gray-600">
+            {category
+              ? `Loading ${getCategoryName() || 'category'} products...`
+              : 'Loading products...'}
+          </p>
+          <p className="text-gray-400 text-sm mt-2">
+            This may take a few seconds...
+          </p>
         </div>
       </div>
     );
@@ -431,12 +541,12 @@ export default function ProductContainer({
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium mb-4">
               <Sparkles className="w-4 h-4" />
               {category
-                ? `${category} Collection`
+                ? `${getCategoryName() || 'Category'} Collection`
                 : `${genderDisplay}'s Fashion`}
             </div>
             <h1 className="text-4xl sm:text-5xl font-bold mb-4">
               {category
-                ? `${category} for ${genderDisplay}`
+                ? `${getCategoryName() || 'Category'} for ${genderDisplay}`
                 : `${genderDisplay}'s Collection`}
             </h1>
             <p className="text-xl opacity-90 max-w-2xl mx-auto mb-8">
@@ -560,11 +670,11 @@ export default function ProductContainer({
             {category && (
               <MuiLink
                 color="primary"
-                href={`/products/${genderSlug}/${category.toLowerCase()}`}
+                href={`/products/${genderSlug}/${category}`}
                 className="hover:text-green-600 transition-colors duration-200"
               >
                 <span className="text-sm text-gray-600 hover:text-green-600 capitalize">
-                  {category}
+                  {getCategoryName() || getDecodedCategory() || category}
                 </span>
               </MuiLink>
             )}
@@ -631,10 +741,10 @@ export default function ProductContainer({
                 categories.map((cat: CategoryData) => (
                   <MuiLink
                     key={cat.id}
-                    href={`/products/${genderSlug}/${cat.name.toLowerCase()}`}
+                    href={`/products/${genderSlug}/${cat.id}`}
                     className={`flex items-center gap-2 px-5 py-3 sm:py-2 rounded-full text-base font-semibold transition-all duration-200 shadow-sm border-2 border-transparent whitespace-nowrap min-h-[48px] sm:min-h-auto
                       ${
-                        category?.toLowerCase() === cat.name.toLowerCase()
+                        getDecodedCategory() === cat.id.toString()
                           ? 'bg-green-600 text-white shadow-md'
                           : 'bg-white text-gray-700 hover:bg-green-50 border-gray-200'
                       }
@@ -755,7 +865,11 @@ export default function ProductContainer({
                   No products found
                 </div>
                 <div className="text-gray-400 text-sm">
-                  Try adjusting your filters or check back later
+                  {category
+                    ? `No ${
+                        getCategoryName() || 'category'
+                      } products available for ${genderDisplay.toLowerCase()}`
+                    : `Try adjusting your filters or check back later`}
                 </div>
               </div>
             ) : (
@@ -787,20 +901,6 @@ export default function ProductContainer({
                       viewMode={viewMode}
                     />
                   ))}
-              </div>
-            )}
-
-            {/* No Products Message */}
-            {!loading && (!products || products.length === 0) && (
-              <div className="text-center py-12">
-                <div className="text-gray-500 text-lg mb-2">
-                  No products found
-                </div>
-                <p className="text-gray-400 text-sm">
-                  {category
-                    ? `No ${category} products available for ${genderDisplay.toLowerCase()}`
-                    : `No products available for ${genderDisplay.toLowerCase()}`}
-                </p>
               </div>
             )}
 
