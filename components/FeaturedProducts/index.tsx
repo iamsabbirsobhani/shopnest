@@ -18,7 +18,7 @@ interface FavoriteItem {
 const featuredProducts = [
   {
     id: 1,
-    documentId: 'g2625fsbgj9tx4hu11n1fbtv',
+    documentId: '1341',
     name: 'Premium Cotton T-Shirt',
     price: 29.99,
     originalPrice: 39.99,
@@ -31,7 +31,7 @@ const featuredProducts = [
   },
   {
     id: 2,
-    documentId: 'ul6o2nrhcaun4j8xlvjdal7z',
+    documentId: '982',
     name: 'Slim Fit Jeans',
     price: 79.99,
     originalPrice: 99.99,
@@ -44,7 +44,7 @@ const featuredProducts = [
   },
   {
     id: 3,
-    documentId: 'hif6u5pefmxeuwg3s8y07cj9',
+    documentId: '1612',
     name: 'Casual Blazer',
     price: 129.99,
     originalPrice: 159.99,
@@ -57,7 +57,7 @@ const featuredProducts = [
   },
   {
     id: 4,
-    documentId: 'v7n1tt3d4vc5sf5zo364gzff',
+    documentId: '1098',
     name: 'Summer Dress',
     price: 59.99,
     originalPrice: 79.99,

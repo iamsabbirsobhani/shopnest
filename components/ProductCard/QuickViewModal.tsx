@@ -48,13 +48,69 @@ export default function QuickViewModal({
   });
   // Add state for selected size
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
+  // Add state for full product data
+  const [fullProductData, setFullProductData] = useState<Product | null>(null);
+  const [loadingFullProduct, setLoadingFullProduct] = useState(false);
+
+  // Function to fetch full product data
+  const fetchFullProductData = async () => {
+    if (loadingFullProduct || fullProductData) return;
+
+    setLoadingFullProduct(true);
+    try {
+      const response = await fetch(
+        `http://localhost:8000/api/products/${product.id}/`,
+        {
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+
+      if (response.ok) {
+        const fullProduct = await response.json();
+        setFullProductData(fullProduct);
+      }
+    } catch (error) {
+      // Silently handle error - fallback to available images
+    } finally {
+      setLoadingFullProduct(false);
+    }
+  };
 
   // Use allImages if provided, otherwise use single imgUrl - wrapped in useMemo
   const images = useMemo(() => {
-    return allImages.length > 0 ? allImages : [imgUrl];
-  }, [allImages, imgUrl]);
+    // Try multiple sources for images
+    let imageList: string[] = [];
 
-  const currentImage = images[currentImageIndex];
+    // Priority: fullProductData.images > allImages > product.images > primary_image > imgUrl
+    if (fullProductData?.images && fullProductData.images.length > 0) {
+      imageList = fullProductData.images
+        .map((img) => img.image_url)
+        .filter((url) => url);
+    } else if (allImages.length > 0) {
+      imageList = allImages;
+    } else if (product.images && product.images.length > 0) {
+      imageList = product.images
+        .map((img) => img.image_url)
+        .filter((url) => url);
+    } else if (product.primary_image?.image_url) {
+      imageList = [product.primary_image.image_url];
+    } else if (imgUrl) {
+      imageList = [imgUrl];
+    }
+
+    // Ensure we always have at least one image
+    if (imageList.length === 0 && imgUrl) {
+      imageList = [imgUrl];
+    }
+
+    return imageList;
+  }, [allImages, imgUrl, product.images, fullProductData]);
+
+  const currentImage = images[currentImageIndex] || images[0] || imgUrl;
 
   // Close on ESC
   useEffect(() => {
@@ -96,8 +152,23 @@ export default function QuickViewModal({
         initialThumbnailLoading[index] = true;
       });
       setThumbnailLoading(initialThumbnailLoading);
+
+      // Fetch full product data if we don't have all images
+      if (
+        allImages.length <= 1 &&
+        (!product.images || product.images.length <= 1)
+      ) {
+        fetchFullProductData();
+      }
     }
-  }, [open, images]);
+  }, [open, images, allImages.length, product.images]);
+
+  // Ensure currentImageIndex is within bounds
+  useEffect(() => {
+    if (currentImageIndex >= images.length && images.length > 0) {
+      setCurrentImageIndex(0);
+    }
+  }, [currentImageIndex, images.length]);
 
   // Reset loading state when image changes
   useEffect(() => {
@@ -286,7 +357,7 @@ export default function QuickViewModal({
               </div>
 
               {/* Thumbnail Carousel */}
-              {images.length > 1 && (
+              {images.length > 0 && (
                 <div className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-2">
                   {images.map((image, index) => (
                     <button
