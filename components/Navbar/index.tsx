@@ -14,7 +14,6 @@ import {
   ShoppingBag,
   Home,
   Users,
-  Baby,
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -523,12 +522,6 @@ export default function Navbar() {
               href="/"
               className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
             >
-              Kids
-            </Link>
-            <Link
-              href="/"
-              className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-            >
               Home
             </Link>
           </div>
@@ -672,20 +665,6 @@ export default function Navbar() {
                       <Users className="w-4 h-4 text-blue-600" />
                     </div>
                     <span className="font-medium">Men</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </Link>
-
-                <Link
-                  href="/"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                  onClick={closeMobileMenu}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <Baby className="w-4 h-4 text-purple-600" />
-                    </div>
-                    <span className="font-medium">Kids</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
                 </Link>
