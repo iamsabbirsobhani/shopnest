@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   User,
   Heart,
@@ -27,8 +27,10 @@ interface DemoUser {
 }
 
 export default function ProfileClient() {
+  const router = useRouter();
   const [demoUser, setDemoUser] = useState<DemoUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     // Check for URL parameters (when redirected from login)
@@ -211,6 +213,17 @@ export default function ProfileClient() {
                   <Link
                     key={index}
                     href={item.href}
+                    onClick={(e) => {
+                      // Store return URL when navigating to favorites from profile
+                      if (item.href === '/favorites') {
+                        e.preventDefault();
+                        sessionStorage.setItem(
+                          'favoritesReturnUrl',
+                          '/user/profile/details',
+                        );
+                        router.push('/favorites');
+                      }
+                    }}
                     className={`flex items-center gap-3 p-3 rounded-xl transition-all duration-200 group ${
                       item.active
                         ? 'bg-blue-50 text-blue-700 border border-blue-200'
@@ -268,13 +281,22 @@ export default function ProfileClient() {
             {/* Profile Overview Card */}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-6">
-                <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0">
-                  <Image
-                    src={demoUser.avatar}
-                    alt={demoUser.name}
-                    fill
-                    className="rounded-full object-cover"
-                  />
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+                  {!avatarError &&
+                  demoUser.avatar &&
+                  demoUser.avatar.trim() !== '' ? (
+                    <img
+                      src={demoUser.avatar}
+                      alt={demoUser.name}
+                      className="w-full h-full rounded-full object-cover"
+                      onError={() => setAvatarError(true)}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-semibold text-lg sm:text-xl">
+                      {demoUser.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">

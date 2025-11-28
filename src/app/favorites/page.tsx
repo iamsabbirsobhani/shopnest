@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -25,15 +26,60 @@ interface FavoriteItem {
 }
 
 export default function FavoritesPage() {
+  const router = useRouter();
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [removingItem, setRemovingItem] = useState<string | null>(null);
   const [addingToCart, setAddingToCart] = useState<string | null>(null);
+  const [backUrl, setBackUrl] = useState<string | null>(null);
   const { addToCart } = useCartActions();
   const { showToast } = useToast();
 
   useEffect(() => {
     loadFavorites();
+
+    // Get the stored return URL from sessionStorage
+    const storedUrl = sessionStorage.getItem('favoritesReturnUrl');
+
+    if (storedUrl) {
+      setBackUrl(storedUrl);
+    } else {
+      // Fallback: try to determine from referrer
+      try {
+        if (document.referrer) {
+          const referrerUrl = new URL(document.referrer);
+          const currentOrigin = window.location.origin;
+
+          // Only use referrer if it's from the same origin
+          if (referrerUrl.origin === currentOrigin) {
+            const referrerPath = referrerUrl.pathname;
+
+            // Check if coming from profile
+            if (referrerPath.includes('/user/profile')) {
+              setBackUrl('/user/profile/details');
+            }
+            // Check if coming from product details
+            else if (referrerPath.includes('/product/details/')) {
+              setBackUrl(referrerPath);
+            }
+            // Check if coming from products page
+            else if (referrerPath.includes('/products/')) {
+              setBackUrl(referrerPath);
+            }
+            // Default to home
+            else {
+              setBackUrl('/');
+            }
+          } else {
+            setBackUrl('/');
+          }
+        } else {
+          setBackUrl('/');
+        }
+      } catch {
+        setBackUrl('/');
+      }
+    }
 
     // Listen for favorites changes
     const handleFavoritesChange = () => {
@@ -133,13 +179,50 @@ export default function FavoritesPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link
-                href="/"
+              <button
+                onClick={() => {
+                  // Get the stored URL (in case state hasn't updated)
+                  const storedUrl =
+                    sessionStorage.getItem('favoritesReturnUrl');
+                  const urlToUse = backUrl || storedUrl;
+
+                  // Clear the stored URL before navigating
+                  sessionStorage.removeItem('favoritesReturnUrl');
+
+                  if (
+                    urlToUse &&
+                    urlToUse !== '/favorites' &&
+                    urlToUse !== window.location.pathname
+                  ) {
+                    router.push(urlToUse);
+                  } else {
+                    // Fallback to browser back
+                    if (window.history.length > 1) {
+                      router.back();
+                    } else {
+                      router.push('/');
+                    }
+                  }
+                }}
                 className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
               >
                 <ArrowLeft className="w-5 h-5" />
-                <span>Back to Shop</span>
-              </Link>
+                <span>
+                  {(
+                    backUrl || sessionStorage.getItem('favoritesReturnUrl')
+                  )?.includes('/user/profile')
+                    ? 'Back to Profile'
+                    : (
+                        backUrl || sessionStorage.getItem('favoritesReturnUrl')
+                      )?.includes('/product/details')
+                    ? 'Back to Product'
+                    : (
+                        backUrl || sessionStorage.getItem('favoritesReturnUrl')
+                      )?.includes('/products')
+                    ? 'Back to Products'
+                    : 'Back to Shop'}
+                </span>
+              </button>
             </div>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">

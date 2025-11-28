@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import AuthenticatedOptions from './components/options/AuthenticatedOptions';
 import CartButton from '@/components/CartButton';
 import { useEffect, useState } from 'react';
@@ -17,12 +18,22 @@ import {
 } from 'lucide-react';
 
 export default function Navbar() {
+  const router = useRouter();
   const [user, setUser] = useState<{ email?: string; name?: string } | null>(
     null,
   );
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [favoritesCount, setFavoritesCount] = useState(0);
+
+  const handleFavoritesClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // Store current page as return URL
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('favoritesReturnUrl', window.location.pathname);
+      router.push('/favorites');
+    }
+  };
 
   useEffect(() => {
     // Check for demo user data in localStorage
@@ -210,9 +221,10 @@ export default function Navbar() {
                 </Link>
               )}
 
-              <Link
+              <a
                 href="/favorites"
-                className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors relative"
+                onClick={handleFavoritesClick}
+                className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors relative cursor-pointer"
               >
                 <Heart className="w-4 h-4" />
                 <span>Favourites</span>
@@ -221,7 +233,7 @@ export default function Navbar() {
                     {favoritesCount > 99 ? '99+' : favoritesCount}
                   </span>
                 )}
-              </Link>
+              </a>
 
               <CartButton />
             </div>
@@ -386,10 +398,21 @@ export default function Navbar() {
                     </Link>
                   )}
 
-                  <Link
+                  <a
                     href="/favorites"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                    onClick={closeMobileMenu}
+                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group cursor-pointer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      closeMobileMenu();
+                      // Store current page as return URL
+                      if (typeof window !== 'undefined') {
+                        sessionStorage.setItem(
+                          'favoritesReturnUrl',
+                          window.location.pathname,
+                        );
+                        router.push('/favorites');
+                      }
+                    }}
                   >
                     <div className="flex items-center space-x-3">
                       <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center relative">
@@ -403,7 +426,7 @@ export default function Navbar() {
                       <span className="font-medium">Favourites</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </Link>
+                  </a>
                 </div>
               </div>
 
@@ -540,13 +563,14 @@ export default function Navbar() {
               </Link>
             )}
 
-            <Link
+            <a
               href="/favorites"
-              className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
+              onClick={handleFavoritesClick}
+              className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors cursor-pointer"
             >
               <Heart className="w-4 h-4" />
               <span>Favourites</span>
-            </Link>
+            </a>
 
             <CartButton />
           </div>
@@ -711,10 +735,21 @@ export default function Navbar() {
                   </Link>
                 )}
 
-                <Link
+                <a
                   href="/favorites"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                  onClick={closeMobileMenu}
+                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group cursor-pointer"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    closeMobileMenu();
+                    // Store current page as return URL
+                    if (typeof window !== 'undefined') {
+                      sessionStorage.setItem(
+                        'favoritesReturnUrl',
+                        window.location.pathname,
+                      );
+                      router.push('/favorites');
+                    }
+                  }}
                 >
                   <div className="flex items-center space-x-3">
                     <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
@@ -723,7 +758,7 @@ export default function Navbar() {
                     <span className="font-medium">Favourites</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </Link>
+                </a>
               </div>
             </div>
 
