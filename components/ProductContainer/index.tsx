@@ -889,14 +889,16 @@ export default function ProductContainer({
                       imgUrl={
                         product.primary_image?.image_url ||
                         product.images?.[0]?.image_url ||
-                        ''
+                        `https://via.placeholder.com/400x600/cccccc/ffffff?text=${encodeURIComponent(
+                          product.name || 'Product',
+                        )}`
                       }
                       title={product.name}
                       price={parseFloat(product.price)}
                       documentId={product.id.toString()}
-                      allImages={(product.images ?? []).map(
-                        (img) => img.image_url,
-                      )}
+                      allImages={(product.images ?? [])
+                        .map((img) => img.image_url)
+                        .filter((url) => url && url.trim() !== '')}
                       product={product}
                       viewMode={viewMode}
                     />

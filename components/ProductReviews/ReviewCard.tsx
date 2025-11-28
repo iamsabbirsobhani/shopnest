@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { useState } from 'react';
 import { Star, ThumbsUp, ThumbsDown, Flag, Calendar } from 'lucide-react';
 
 interface ReviewCardProps {
@@ -21,6 +21,7 @@ interface ReviewCardProps {
 }
 
 export default function ReviewCard({ review }: ReviewCardProps) {
+  const [imageError, setImageError] = useState(false);
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -63,13 +64,20 @@ export default function ReviewCard({ review }: ReviewCardProps) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-4">
-        <div className="relative w-12 h-12 rounded-full flex-shrink-0">
-          <Image
-            src={review.userAvatar}
-            alt={review.userName}
-            fill
-            className="rounded-full object-cover"
-          />
+        <div className="relative w-12 h-12 rounded-full flex-shrink-0 bg-gray-100 flex items-center justify-center overflow-hidden">
+          {!imageError && review.userAvatar ? (
+            <img
+              src={review.userAvatar}
+              alt={review.userName}
+              className="w-full h-full rounded-full object-cover"
+              onError={() => setImageError(true)}
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-semibold text-sm">
+              {review.userName.charAt(0).toUpperCase()}
+            </div>
+          )}
         </div>
 
         <div className="flex-1">

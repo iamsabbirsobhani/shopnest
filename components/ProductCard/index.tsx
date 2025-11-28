@@ -153,7 +153,7 @@ export default function ProductCard({
             <div className="w-full h-full bg-gray-200 animate-pulse rounded-none" />
           )}
 
-          {!imageError ? (
+          {!imageError && imgUrl && imgUrl.trim() !== '' ? (
             <Image
               src={imgUrl}
               alt={title}

@@ -39,17 +39,45 @@ export default function RelatedProductsClient({
           genderFilter = `&gender=unisex`;
         }
 
-        // Fetch related products using the new Django API
-        // Fetch more products initially to ensure we have enough to filter from
+        // Fetch related products using Next.js API
+        // Use category ID instead of category_name - need to find category ID from name
+        // For now, fetch by gender and filter client-side
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
         const productsResponse = await fetch(
-          `http://localhost:8000/api/products/?category_name=${encodeURIComponent(
-            currentProductType,
-          )}${genderFilter}&page_size=50`,
+          `${baseUrl}/api/products/?${genderFilter.substring(1)}&page_size=50`,
+          {
+            cache: 'no-store',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+            },
+          },
         );
+
+        if (!productsResponse.ok) {
+          throw new Error(
+            `Failed to fetch products: ${productsResponse.status}`,
+          );
+        }
+
         const productsData: ProductResponse = await productsResponse.json();
 
+        // Filter out the current product and filter by category if needed
+        // Note: currentProductType might be a category name, so we filter client-side
+        let filteredProducts = productsData.results || [];
+
+        // Filter by category name if currentProductType is provided
+        if (currentProductType) {
+          filteredProducts = filteredProducts.filter(
+            (product) =>
+              product.category_name?.toLowerCase() ===
+                currentProductType.toLowerCase() ||
+              product.category?.toString() === currentProductType,
+          );
+        }
+
         // Filter out the current product and limit to 5 products
-        const filteredProducts = productsData.results
+        filteredProducts = filteredProducts
           .filter((product) => product.id.toString() !== currentProductId)
           .slice(0, 5);
 

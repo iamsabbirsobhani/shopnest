@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import ProductDetailsClient from './ProductDetailsClient';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
-const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+// Use Next.js API routes (relative path) instead of Django backend
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
 interface ProductDetailsWrapperProps {
   productId: string;
@@ -39,7 +40,13 @@ const getProduct = async (productId: string) => {
       return null;
     }
 
-    const product = await response.json();
+    const responseData = await response.json();
+    console.log('API Response:', responseData);
+
+    // Handle both wrapped response format { success: true, data: product } and direct product
+    const product = responseData.data || responseData;
+
+    console.log('Product extracted:', product);
     console.log('Product fetched successfully:', product?.name);
     console.log('Product data:', product);
     console.log('Product type:', typeof product);
@@ -51,6 +58,7 @@ const getProduct = async (productId: string) => {
     if (!product || !product.id) {
       console.error('Product validation failed in getProduct');
       console.error('Product:', product);
+      console.error('Response data:', responseData);
       return null;
     }
 

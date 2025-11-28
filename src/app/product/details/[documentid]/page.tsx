@@ -2,7 +2,8 @@ import React from 'react';
 import { Metadata } from 'next';
 import ProductDetailsWrapper from './ProductDetailsWrapper';
 
-const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+// Use Next.js API routes (relative path) instead of Django backend
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
 type Props = {
   params: Promise<{ documentid: string }>;
@@ -25,7 +26,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       });
 
       if (response.ok) {
-        product = await response.json();
+        const responseData = await response.json();
+        // Handle wrapped response format { success: true, data: product }
+        product = responseData.data || responseData;
         console.log(
           'Product fetched successfully for metadata:',
           product?.name,

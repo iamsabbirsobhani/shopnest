@@ -24,8 +24,12 @@ export async function GET(
             .from('store_product')
             .select(`
         *,
-        brand:store_brand(id, name),
-        category:store_category(id, name)
+        brand:store_brand(id, name, description),
+        category:store_category(id, name, description),
+        images:store_productimage(id, image, image_url, is_primary, alt_text, created_at),
+        sizes:store_productsize(id, size, stock_quantity, is_available, created_at),
+        colors:store_productcolor(id, color, color_code, created_at),
+        types:store_producttype(id, type_name, created_at)
       `)
             .eq('id', productId)
             .single();
@@ -45,9 +49,52 @@ export async function GET(
             }, { status: 500 });
         }
 
+        // Transform product to match frontend expectations (same as list endpoint)
+        const priceNum = typeof product.price === 'string' ? parseFloat(product.price) : Number(product.price);
+        const discountAmount = (priceNum * product.discount) / 100;
+        const discountedPrice = priceNum - discountAmount;
+        const savings = discountAmount;
+
+        // Find primary image
+        const primaryImage = product.images?.find((img: any) => img.is_primary) || product.images?.[0];
+
+        const transformedProduct = {
+            id: product.id,
+            unique_id: product.unique_id,
+            name: product.name,
+            price: product.price.toString(),
+            discount: product.discount,
+            discounted_price: Math.round(discountedPrice * 100) / 100,
+            savings: Math.round(savings * 100) / 100,
+            description: product.description,
+            brand: product.brand_id,
+            brand_name: product.brand?.name || '',
+            category: product.category_id,
+            category_name: product.category?.name || '',
+            gender: product.gender,
+            size_and_fit: product.size_and_fit,
+            look_after_me: product.look_after_me,
+            origin_url: product.origin_url,
+            is_active: product.is_active,
+            images: product.images || [],
+            sizes: product.sizes || [],
+            colors: product.colors || [],
+            types: product.types || [],
+            average_rating: 0,
+            total_reviews: 0,
+            total_views: 0,
+            created_at: product.created_at,
+            updated_at: product.updated_at,
+            primary_image: primaryImage
+        };
+
         return NextResponse.json<ApiResponse<Product>>({
             success: true,
-            data: product,
+            data: transformedProduct,
+        }, {
+            headers: {
+                'Content-Type': 'application/json',
+            },
         });
 
     } catch (error) {
