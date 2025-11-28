@@ -28,7 +28,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 
-const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
 // (old getProducts helper removed; fetching now happens inline with the correct endpoints)
 
