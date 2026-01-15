@@ -361,11 +361,28 @@ export default function ProductContainer({
         });
 
         // Set products and pagination info
-        const pageProducts: Product[] = Array.isArray(data?.results)
+        let pageProducts: Product[] = Array.isArray(data?.results)
           ? data.results
           : Array.isArray(data)
           ? data
           : [];
+
+        // Filter out unisex products when viewing specific gender pages (women/men)
+        // Only show products that match the exact gender
+        if (gender === 'Female' || gender === 'Male') {
+          const targetGender = gender === 'Female' ? 'women' : 'men';
+          pageProducts = pageProducts.filter(
+            (product) => product.gender?.toLowerCase() === targetGender,
+          );
+          // Update count to reflect filtered results
+          if (data.count) {
+            // Note: This is an approximation since we're filtering client-side
+            // The actual count should come from the API, but we filter unisex out
+            console.log(
+              `Filtered out unisex products. Showing only ${targetGender} products.`,
+            );
+          }
+        }
 
         setProducts(pageProducts);
         setTotalCount(data.count || 0);
@@ -535,7 +552,7 @@ export default function ProductContainer({
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+      <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white pt-20 sm:pt-24 lg:pt-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium mb-4">

@@ -237,7 +237,7 @@ export default function QuickViewModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-all p-2 sm:p-4">
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/40 backdrop-blur-sm transition-all p-2 sm:p-4">
       <div
         ref={modalRef}
         tabIndex={-1}
@@ -322,7 +322,7 @@ export default function QuickViewModal({
                 {/* Dotted Rectangle Overlay */}
                 {magnifier.show && !imageLoading && (
                   <div
-                    className="fixed border-2 border-dashed border-blue-500 bg-blue-500 bg-opacity-10 pointer-events-none z-30"
+                    className="fixed border-2 border-dashed border-blue-500 bg-blue-500 bg-opacity-10 pointer-events-none z-[10001]"
                     style={{
                       left: `${
                         magnifier.imageRect!.left +
@@ -343,7 +343,7 @@ export default function QuickViewModal({
                 {/* Magnifier Window */}
                 {magnifier.show && magnifier.imageRect && !imageLoading && (
                   <div
-                    className="fixed w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] lg:w-[300px] lg:h-[300px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-40 pointer-events-none"
+                    className="fixed w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] lg:w-[300px] lg:h-[300px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-[10002] pointer-events-none"
                     style={{
                       left: (() => {
                         const rightEdge =

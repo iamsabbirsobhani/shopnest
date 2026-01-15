@@ -70,7 +70,7 @@ export default function HeroSection() {
   ];
 
   return (
-    <section className="relative min-h-[90vh] sm:min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <section className="relative min-h-[90vh] sm:min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 z-0">
       {/* Animated Background Gradient */}
       <div
         className="absolute inset-0 opacity-30 transition-opacity duration-1000"
@@ -132,14 +132,14 @@ export default function HeroSection() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 lg:pt-28 pb-12 sm:pb-20">
         <div className="max-w-7xl mx-auto">
           {/* Brand Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="flex justify-center mb-6 sm:mb-8"
+            className="flex justify-center mt-8 sm:mt-12 lg:mt-16 mb-6 sm:mb-8"
           >
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-sm sm:text-base font-medium text-white">
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />

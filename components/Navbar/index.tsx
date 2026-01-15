@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import AuthenticatedOptions from './components/options/AuthenticatedOptions';
 import CartButton from '@/components/CartButton';
 import { useEffect, useState } from 'react';
@@ -12,7 +13,6 @@ import {
   Menu,
   Search,
   Sparkles,
-  ShoppingBag,
   Home,
   Users,
   Grid3x3,
@@ -30,6 +30,7 @@ export default function Navbar() {
   const [favoritesCount, setFavoritesCount] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const handleFavoritesClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -38,6 +39,10 @@ export default function Navbar() {
       router.push('/favorites');
     }
   };
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -158,7 +163,7 @@ export default function Navbar() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-[9997] transition-all duration-300 ${
         scrolled
           ? 'bg-white/80 backdrop-blur-xl shadow-lg border-b border-gray-200/50'
           : 'bg-white/95 backdrop-blur-md shadow-sm'
@@ -182,24 +187,91 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logo/Brand */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
+          <Link href="/" className="flex items-center group">
             <motion.div
-              whileHover={{ scale: 1.1, rotate: 5 }}
+              whileHover={{ scale: 1.05 }}
               className="relative"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition-opacity" />
-              <div className="relative bg-gradient-to-r from-purple-600 to-pink-600 p-2 sm:p-2.5 rounded-xl">
-                <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-              </div>
+              <svg
+                width="220"
+                height="54"
+                viewBox="0 0 500 120"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-10 sm:h-12 md:h-14 w-auto"
+              >
+                <defs>
+                  <linearGradient
+                    id="brandGradient"
+                    x1="0"
+                    y1="0"
+                    x2="100"
+                    y2="100"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop stopColor="#FF4D4D" />
+                    <stop offset="1" stopColor="#F9CB28" />
+                  </linearGradient>
+                  <linearGradient
+                    id="leafGradient"
+                    x1="0"
+                    y1="0"
+                    x2="100"
+                    y2="100"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop stopColor="#10B981" />
+                    <stop offset="1" stopColor="#34D399" />
+                  </linearGradient>
+                </defs>
+                <g transform="translate(20, 10)">
+                  <path
+                    d="M25 35 C 25 20, 35 10, 50 10 C 65 10, 75 20, 75 35 L 75 70 C 75 85, 65 95, 50 95 C 35 95, 25 85, 25 70 Z"
+                    fill="url(#brandGradient)"
+                  />
+                  <path
+                    d="M35 35 C 35 15, 65 15, 65 35"
+                    stroke="white"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M60 20 Q 75 10, 85 25 Q 70 35, 60 20 Z"
+                    fill="url(#leafGradient)"
+                  />
+                  <path
+                    d="M40 65 Q 50 75 60 65"
+                    stroke="white"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeOpacity="0.4"
+                  />
+                </g>
+                <g transform="translate(110, 72)">
+                  <text
+                    fontFamily="sans-serif"
+                    fontWeight="800"
+                    fontSize="64"
+                    fill="#1F2937"
+                    letterSpacing="-2"
+                  >
+                    Shop
+                  </text>
+                  <text
+                    x="165"
+                    fontFamily="sans-serif"
+                    fontWeight="600"
+                    fontSize="64"
+                    fill="#4B5563"
+                    letterSpacing="-2"
+                  >
+                    Nest
+                  </text>
+                  <circle cx="300" cy="-5" r="5" fill="#F59E0B" />
+                </g>
+              </svg>
             </motion.div>
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 bg-clip-text text-transparent leading-tight">
-                ShopNest
-              </span>
-              <span className="hidden sm:block text-[10px] text-gray-500 font-medium">
-                Your Fashion Destination
-              </span>
-            </div>
           </Link>
 
           {/* Desktop Navigation */}
@@ -325,39 +397,113 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeMobileMenu}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
-            />
+      {/* Mobile Menu - Rendered via Portal */}
+      {mounted &&
+        typeof window !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isMobileMenuOpen && (
+              <>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={closeMobileMenu}
+                  className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9998] lg:hidden"
+                />
 
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 lg:hidden overflow-y-auto"
-            >
+                <motion.div
+                  initial={{ x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '100%' }}
+                  transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                  className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-[9999] lg:hidden overflow-y-auto"
+                  style={{ isolation: 'isolate' }}
+                >
               {/* Mobile Menu Header */}
               <div className="sticky top-0 bg-white border-b border-gray-200 p-6 z-10">
                 <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-2 rounded-xl">
-                      <ShoppingBag className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-extrabold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                        ShopNest
-                      </h2>
-                      <p className="text-xs text-gray-500">Menu</p>
-                    </div>
-                  </div>
+                  <Link href="/" onClick={closeMobileMenu}>
+                    <svg
+                      width="180"
+                      height="45"
+                      viewBox="0 0 500 120"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-8 w-auto"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="brandGradientMobile"
+                          x1="0"
+                          y1="0"
+                          x2="100"
+                          y2="100"
+                          gradientUnits="userSpaceOnUse"
+                        >
+                          <stop stopColor="#FF4D4D" />
+                          <stop offset="1" stopColor="#F9CB28" />
+                        </linearGradient>
+                        <linearGradient
+                          id="leafGradientMobile"
+                          x1="0"
+                          y1="0"
+                          x2="100"
+                          y2="100"
+                          gradientUnits="userSpaceOnUse"
+                        >
+                          <stop stopColor="#10B981" />
+                          <stop offset="1" stopColor="#34D399" />
+                        </linearGradient>
+                      </defs>
+                      <g transform="translate(20, 10)">
+                        <path
+                          d="M25 35 C 25 20, 35 10, 50 10 C 65 10, 75 20, 75 35 L 75 70 C 75 85, 65 95, 50 95 C 35 95, 25 85, 25 70 Z"
+                          fill="url(#brandGradientMobile)"
+                        />
+                        <path
+                          d="M35 35 C 35 15, 65 15, 65 35"
+                          stroke="white"
+                          strokeWidth="8"
+                          strokeLinecap="round"
+                          fill="none"
+                        />
+                        <path
+                          d="M60 20 Q 75 10, 85 25 Q 70 35, 60 20 Z"
+                          fill="url(#leafGradientMobile)"
+                        />
+                        <path
+                          d="M40 65 Q 50 75 60 65"
+                          stroke="white"
+                          strokeWidth="6"
+                          strokeLinecap="round"
+                          strokeOpacity="0.4"
+                        />
+                      </g>
+                      <g transform="translate(110, 72)">
+                        <text
+                          fontFamily="sans-serif"
+                          fontWeight="800"
+                          fontSize="64"
+                          fill="#1F2937"
+                          letterSpacing="-2"
+                        >
+                          Shop
+                        </text>
+                        <text
+                          x="165"
+                          fontFamily="sans-serif"
+                          fontWeight="600"
+                          fontSize="64"
+                          fill="#4B5563"
+                          letterSpacing="-2"
+                        >
+                          Nest
+                        </text>
+                        <circle cx="300" cy="-5" r="5" fill="#F59E0B" />
+                      </g>
+                    </svg>
+                  </Link>
                   <button
                     onClick={closeMobileMenu}
                     className="p-2 rounded-xl hover:bg-gray-100 transition-colors"
@@ -511,10 +657,12 @@ export default function Navbar() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          </>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </motion.nav>
   );
 }

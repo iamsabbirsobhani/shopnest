@@ -297,7 +297,7 @@ export default function ProductImageViewer({
       {/* Dotted Rectangle Overlay */}
       {magnifier.show && (
         <div
-          className="fixed pointer-events-none z-40"
+          className="fixed pointer-events-none z-[9999]"
           style={{
             left: `${magnifier.mouseX - 60}px`,
             top: `${magnifier.mouseY - 60}px`,
@@ -322,7 +322,7 @@ export default function ProductImageViewer({
       {/* Magnifier Window */}
       {magnifier.show && magnifier.imageRect && (
         <div
-          className="fixed w-[600px] h-[600px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-50 pointer-events-none"
+          className="fixed w-[600px] h-[600px] border border-gray-300 bg-white shadow-lg rounded overflow-hidden z-[10000] pointer-events-none"
           style={{
             left: (() => {
               const rightEdge =
