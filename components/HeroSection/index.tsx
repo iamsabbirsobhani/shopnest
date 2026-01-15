@@ -3,7 +3,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { ArrowRight, ShoppingBag, Sparkles, TrendingUp, Zap, Shield, Truck } from 'lucide-react';
+import {
+  ArrowRight,
+  ShoppingBag,
+  Sparkles,
+  TrendingUp,
+  Zap,
+  Shield,
+  Truck,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function HeroSection() {
@@ -15,7 +23,8 @@ export default function HeroSection() {
       image: '/hero/1.png',
       title: 'Discover Your Style',
       subtitle: 'Curated Collections for Every Occasion',
-      description: 'From everyday essentials to statement pieces, find everything you need to express your unique style.',
+      description:
+        'From everyday essentials to statement pieces, find everything you need to express your unique style.',
       cta: 'Shop Now',
       link: '/products',
       badge: 'New Collection',
@@ -25,7 +34,8 @@ export default function HeroSection() {
       image: '/hero/2.png',
       title: 'Quality Meets Fashion',
       subtitle: 'Premium Products, Affordable Prices',
-      description: 'Experience the perfect blend of quality craftsmanship and contemporary design at unbeatable prices.',
+      description:
+        'Experience the perfect blend of quality craftsmanship and contemporary design at unbeatable prices.',
       cta: 'Explore',
       link: '/all-products',
       badge: 'Best Deals',
@@ -62,7 +72,7 @@ export default function HeroSection() {
   return (
     <section className="relative min-h-[90vh] sm:min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Animated Background Gradient */}
-      <div 
+      <div
         className="absolute inset-0 opacity-30 transition-opacity duration-1000"
         style={{
           background: `radial-gradient(circle at ${mousePosition.x}% ${mousePosition.y}%, rgba(139, 92, 246, 0.3), transparent 50%)`,
@@ -71,10 +81,12 @@ export default function HeroSection() {
 
       {/* Animated Grid Pattern */}
       <div className="absolute inset-0 opacity-10">
-        <div 
+        <div
           className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:50px_50px]"
           style={{
-            transform: `translate(${mousePosition.x * 0.02}px, ${mousePosition.y * 0.02}px)`,
+            transform: `translate(${mousePosition.x * 0.02}px, ${
+              mousePosition.y * 0.02
+            }px)`,
           }}
         />
       </div>
@@ -132,7 +144,9 @@ export default function HeroSection() {
             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-sm sm:text-base font-medium text-white">
               <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="font-bold text-lg sm:text-xl">ShopNest</span>
-              <span className="hidden sm:inline">— Your Fashion Destination</span>
+              <span className="hidden sm:inline">
+                — Your Fashion Destination
+              </span>
             </div>
           </motion.div>
 
@@ -213,7 +227,9 @@ export default function HeroSection() {
                   className="flex items-center gap-2 sm:gap-3 bg-white/5 backdrop-blur-md border border-white/10 px-4 sm:px-6 py-3 sm:py-4 rounded-full"
                 >
                   <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${feature.color}`} />
-                  <span className="text-white text-sm sm:text-base font-medium">{feature.text}</span>
+                  <span className="text-white text-sm sm:text-base font-medium">
+                    {feature.text}
+                  </span>
                 </motion.div>
               );
             })}
@@ -240,7 +256,7 @@ export default function HeroSection() {
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent" />
-                  
+
                   {/* Badge Overlay */}
                   <div className="absolute top-4 sm:top-6 right-4 sm:right-6">
                     <motion.div
@@ -250,7 +266,9 @@ export default function HeroSection() {
                       className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-full shadow-lg flex items-center gap-2"
                     >
                       <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
-                      <span className="font-bold text-sm sm:text-base">{currentHero.badge}</span>
+                      <span className="font-bold text-sm sm:text-base">
+                        {currentHero.badge}
+                      </span>
                     </motion.div>
                   </div>
                 </div>
