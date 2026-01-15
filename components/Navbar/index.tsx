@@ -1,21 +1,24 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthenticatedOptions from './components/options/AuthenticatedOptions';
 import CartButton from '@/components/CartButton';
 import { useEffect, useState } from 'react';
 import {
-  // Menu,
   X,
   User,
   Heart,
-  ChevronRight,
+  Menu,
+  Search,
+  Sparkles,
   ShoppingBag,
   Home,
   Users,
+  Grid3x3,
+  ChevronDown,
 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Navbar() {
   const router = useRouter();
@@ -25,10 +28,11 @@ export default function Navbar() {
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [favoritesCount, setFavoritesCount] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const handleFavoritesClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    // Store current page as return URL
     if (typeof window !== 'undefined') {
       sessionStorage.setItem('favoritesReturnUrl', window.location.pathname);
       router.push('/favorites');
@@ -36,14 +40,20 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    // Check for demo user data in localStorage
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
     const checkDemoUser = () => {
       if (typeof window !== 'undefined') {
         const demoUser = localStorage.getItem('demoUser');
         if (demoUser) {
           try {
             const userData = JSON.parse(demoUser);
-            // Ensure the user data has the required fields
             if (userData.email) {
               setUser(userData);
             } else {
@@ -62,7 +72,6 @@ export default function Navbar() {
 
     checkDemoUser();
 
-    // Listen for storage changes (when user logs in/out)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'demoUser') {
         checkDemoUser();
@@ -71,17 +80,14 @@ export default function Navbar() {
 
     window.addEventListener('storage', handleStorageChange);
 
-    // Also listen for custom events for same-tab updates
     const handleUserChange = () => {
       checkDemoUser();
     };
 
-    // Listen for close mobile menu event
     const handleCloseMobileMenu = () => {
       setIsMobileMenuOpen(false);
     };
 
-    // Check favorites count
     const checkFavoritesCount = () => {
       if (typeof window !== 'undefined') {
         try {
@@ -118,7 +124,6 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
   };
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -131,698 +136,385 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
-  if (loading) {
-    return (
-      <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        {/* Top Bar - Hidden on mobile */}
-        <div className="hidden md:block bg-gray-50 border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center py-2 text-xs text-gray-600">
-              <div className="flex space-x-4 sm:space-x-6">
-                <Link
-                  href="/"
-                  className="hover:text-green-600 transition-colors"
-                >
-                  Sustainability
-                </Link>
-                <Link
-                  href="/"
-                  className="hover:text-green-600 transition-colors"
-                >
-                  Customer Service
-                </Link>
-                <Link
-                  href="/"
-                  className="hover:text-green-600 transition-colors"
-                >
-                  Newsletter
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
+  const navLinks = [
+    { href: '/products/women', label: 'Women', icon: Users, color: 'pink' },
+    { href: '/products/men', label: 'Men', icon: Users, color: 'blue' },
+    { href: '/all-products', label: 'All Products', icon: Grid3x3, color: 'purple' },
+    { href: '/', label: 'Home', icon: Home, color: 'orange' },
+  ];
 
-        {/* Main Navigation */}
+  const getColorClasses = (color: string) => {
+    const colors: Record<string, string> = {
+      pink: 'bg-pink-500/10 text-pink-600 border-pink-200',
+      blue: 'bg-blue-500/10 text-blue-600 border-blue-200',
+      purple: 'bg-purple-500/10 text-purple-600 border-purple-200',
+      orange: 'bg-orange-500/10 text-orange-600 border-orange-200',
+    };
+    return colors[color] || colors.purple;
+  };
+
+  return (
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5 }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-white/80 backdrop-blur-xl shadow-lg border-b border-gray-200/50'
+          : 'bg-white/95 backdrop-blur-md shadow-sm'
+      }`}
+    >
+      {/* Top Announcement Bar */}
+      <div className="hidden lg:block bg-gradient-to-r from-purple-600 via-pink-500 to-rose-500 text-white py-2">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-3 sm:py-4">
-            {/* Logo */}
-            <div className="flex-shrink-0">
-              <Link href="/" className="block">
-                <Image
-                  src="/images/buy-more-logo-2px.png"
-                  alt="Buy More Logo"
-                  width={120}
-                  height={60}
-                  className="h-8 sm:h-10 w-auto"
-                  priority
-                />
-              </Link>
+          <div className="flex items-center justify-center gap-6 text-xs sm:text-sm">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-3 h-3" />
+              <span>Free Shipping on Orders Over $50</span>
             </div>
-
-            {/* Desktop Navigation - Hidden on mobile */}
-            <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
-              <Link
-                href="/products/women"
-                className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-              >
-                Women
-              </Link>
-              <Link
-                href="/products/men"
-                className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-              >
-                Men
-              </Link>
-              <Link
-                href="/all-products"
-                className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-              >
-                All Products
-              </Link>
-              <Link
-                href="/"
-                className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-              >
-                Home
-              </Link>
-            </div>
-
-            {/* Desktop Actions - Hidden on mobile */}
-            <div className="hidden md:flex items-center space-x-4">
-              {user?.email ? (
-                <AuthenticatedOptions />
-              ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-                >
-                  <User className="w-4 h-4" />
-                  <span>Sign In</span>
-                </Link>
-              )}
-
-              <a
-                href="/favorites"
-                onClick={handleFavoritesClick}
-                className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors relative cursor-pointer"
-              >
-                <Heart className="w-4 h-4" />
-                <span>Favourites</span>
-                {favoritesCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                    {favoritesCount > 99 ? '99+' : favoritesCount}
-                  </span>
-                )}
-              </a>
-
-              <CartButton />
-            </div>
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center space-x-3">
-              <CartButton />
-              <button
-                onClick={toggleMobileMenu}
-                className="relative p-2 rounded-xl hover:bg-gray-100 text-gray-700 hover:text-green-600 transition-all duration-300 group"
-                aria-label="Toggle mobile menu"
-              >
-                <div className="relative w-6 h-6">
-                  <span
-                    className={`absolute top-0 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                      isMobileMenuOpen
-                        ? 'rotate-45 translate-y-2.5'
-                        : 'translate-y-0'
-                    }`}
-                  ></span>
-                  <span
-                    className={`absolute top-2 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                      isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
-                    }`}
-                  ></span>
-                  <span
-                    className={`absolute top-4 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                      isMobileMenuOpen
-                        ? '-rotate-45 -translate-y-2.5'
-                        : 'translate-y-0'
-                    }`}
-                  ></span>
-                </div>
-              </button>
-            </div>
+            <span className="hidden xl:inline">|</span>
+            <span className="hidden xl:inline">New Collection Available Now</span>
           </div>
         </div>
+      </div>
 
-        {/* Mobile Menu Overlay */}
-        <div
-          className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 md:hidden ${
-            isMobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
-          onClick={closeMobileMenu}
-        ></div>
-
-        {/* Mobile Menu */}
-        <div
-          className={`fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-out md:hidden ${
-            isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-        >
-          {/* Mobile Menu Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-100">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold text-gray-900">Menu</h2>
-                <p className="text-xs text-gray-500">Explore our collection</p>
-              </div>
-            </div>
-            <button
-              onClick={closeMobileMenu}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+      {/* Main Navbar */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20">
+          {/* Logo/Brand */}
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
+            <motion.div
+              whileHover={{ scale: 1.1, rotate: 5 }}
+              className="relative"
             >
-              <X className="w-5 h-5 text-gray-500" />
-            </button>
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition-opacity" />
+              <div className="relative bg-gradient-to-r from-purple-600 to-pink-600 p-2 sm:p-2.5 rounded-xl">
+                <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+              </div>
+            </motion.div>
+            <div className="flex flex-col">
+              <span className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 bg-clip-text text-transparent leading-tight">
+                ShopNest
+              </span>
+              <span className="hidden sm:block text-[10px] text-gray-500 font-medium">
+                Your Fashion Destination
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-1">
+            {navLinks.map((link, index) => {
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="group relative px-4 py-2 rounded-xl transition-all duration-200 hover:bg-gray-50"
+                >
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="flex items-center gap-2"
+                  >
+                    <Icon className="w-4 h-4 text-gray-600 group-hover:text-purple-600 transition-colors" />
+                    <span className="text-sm font-semibold text-gray-700 group-hover:text-purple-600 transition-colors">
+                      {link.label}
+                    </span>
+                  </motion.div>
+                  <motion.div
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-600 scale-x-0 group-hover:scale-x-100 transition-transform origin-left"
+                    layoutId="navbar-indicator"
+                  />
+                </Link>
+              );
+            })}
           </div>
 
-          {/* Mobile Menu Content */}
-          <div className="flex flex-col h-full">
-            <div className="flex-1 overflow-y-auto">
-              {/* Main Navigation */}
-              <div className="p-6">
-                <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                  Shop
-                </h3>
-                <div className="space-y-1">
-                  <Link
-                    href="/products/women"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                    onClick={closeMobileMenu}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-pink-100 rounded-lg flex items-center justify-center">
-                        <Users className="w-4 h-4 text-pink-600" />
-                      </div>
-                      <span className="font-medium">Women</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </Link>
+          {/* Desktop Actions */}
+          <div className="hidden lg:flex items-center gap-3">
+            {/* Search Button */}
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className="p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-purple-600 transition-all duration-200"
+              aria-label="Search"
+            >
+              <Search className="w-5 h-5" />
+            </motion.button>
 
-                  <Link
-                    href="/products/men"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                    onClick={closeMobileMenu}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <Users className="w-4 h-4 text-blue-600" />
-                      </div>
-                      <span className="font-medium">Men</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </Link>
+            {/* User Account */}
+            {user?.email ? (
+              <AuthenticatedOptions />
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 hover:text-purple-600 transition-all duration-200 group"
+              >
+                <User className="w-5 h-5" />
+                <span className="text-sm font-semibold">Sign In</span>
+              </Link>
+            )}
 
-                  <Link
-                    href="/all-products"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                    onClick={closeMobileMenu}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                        <ShoppingBag className="w-4 h-4 text-green-600" />
-                      </div>
-                      <span className="font-medium">All Products</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </Link>
+            {/* Favorites */}
+            <motion.a
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              href="/favorites"
+              onClick={handleFavoritesClick}
+              className="relative p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-600 hover:text-red-500 transition-all duration-200 cursor-pointer"
+            >
+              <Heart className="w-5 h-5" />
+              {favoritesCount > 0 && (
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -top-1 -right-1 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold shadow-lg"
+                >
+                  {favoritesCount > 99 ? '99+' : favoritesCount}
+                </motion.span>
+              )}
+            </motion.a>
 
-                  <Link
-                    href="/"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                    onClick={closeMobileMenu}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                        <Home className="w-4 h-4 text-orange-600" />
-                      </div>
-                      <span className="font-medium">Home</span>
+            {/* Cart */}
+            <CartButton />
+          </div>
+
+          {/* Mobile Actions */}
+          <div className="flex lg:hidden items-center gap-2">
+            <CartButton />
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={toggleMobileMenu}
+              className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 transition-colors"
+              aria-label="Toggle menu"
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
+            </motion.button>
+          </div>
+        </div>
+      </div>
+
+      {/* Search Bar */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="hidden lg:block overflow-hidden border-t border-gray-200"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search for products, brands, and more..."
+                  className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  autoFocus
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Menu Overlay */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closeMobileMenu}
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+            />
+
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 lg:hidden overflow-y-auto"
+            >
+              {/* Mobile Menu Header */}
+              <div className="sticky top-0 bg-white border-b border-gray-200 p-6 z-10">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-2 rounded-xl">
+                      <ShoppingBag className="w-5 h-5 text-white" />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </Link>
+                    <div>
+                      <h2 className="text-lg font-extrabold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        ShopNest
+                      </h2>
+                      <p className="text-xs text-gray-500">Menu</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={closeMobileMenu}
+                    className="p-2 rounded-xl hover:bg-gray-100 transition-colors"
+                  >
+                    <X className="w-5 h-5 text-gray-500" />
+                  </button>
+                </div>
+
+                {/* Mobile Search */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search products..."
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                  />
                 </div>
               </div>
 
-              {/* User Actions */}
-              <div className="px-6 pb-6">
-                <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                  Account
-                </h3>
-                <div className="space-y-1">
-                  {user?.email ? (
-                    <div className="p-3 rounded-xl bg-green-50 border border-green-100">
-                      <AuthenticatedOptions />
-                    </div>
-                  ) : (
-                    <Link
-                      href="/login"
-                      className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                      onClick={closeMobileMenu}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                          <User className="w-4 h-4 text-green-600" />
-                        </div>
-                        <span className="font-medium">Sign In</span>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                    </Link>
-                  )}
+              {/* Mobile Menu Content */}
+              <div className="p-6 space-y-6">
+                {/* Navigation Links */}
+                <div>
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
+                    Shop
+                  </h3>
+                  <div className="space-y-2">
+                    {navLinks.map((link, index) => {
+                      const Icon = link.icon;
+                      return (
+                        <motion.div
+                          key={link.href}
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                        >
+                          <Link
+                            href={link.href}
+                            onClick={closeMobileMenu}
+                            className={`flex items-center gap-3 p-4 rounded-xl border transition-all duration-200 hover:scale-[1.02] ${getColorClasses(
+                              link.color,
+                            )}`}
+                          >
+                            <div className={`p-2 rounded-lg ${getColorClasses(link.color)}`}>
+                              <Icon className="w-5 h-5" />
+                            </div>
+                            <span className="font-semibold flex-1">{link.label}</span>
+                            <ChevronDown className="w-4 h-4 rotate-[-90deg] opacity-50" />
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                  <a
-                    href="/favorites"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group cursor-pointer"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      closeMobileMenu();
-                      // Store current page as return URL
-                      if (typeof window !== 'undefined') {
-                        sessionStorage.setItem(
-                          'favoritesReturnUrl',
-                          window.location.pathname,
-                        );
-                        router.push('/favorites');
-                      }
-                    }}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center relative">
-                        <Heart className="w-4 h-4 text-red-600" />
+                {/* Account Section */}
+                <div>
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
+                    Account
+                  </h3>
+                  <div className="space-y-2">
+                    {user?.email ? (
+                      <div className="p-4 rounded-xl bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200">
+                        <AuthenticatedOptions />
+                      </div>
+                    ) : (
+                      <Link
+                        href="/login"
+                        onClick={closeMobileMenu}
+                        className="flex items-center gap-3 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-all duration-200"
+                      >
+                        <div className="p-2 rounded-lg bg-green-100 text-green-600">
+                          <User className="w-5 h-5" />
+                        </div>
+                        <span className="font-semibold">Sign In</span>
+                        <ChevronDown className="w-4 h-4 rotate-[-90deg] opacity-50 ml-auto" />
+                      </Link>
+                    )}
+
+                    <a
+                      href="/favorites"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        closeMobileMenu();
+                        if (typeof window !== 'undefined') {
+                          sessionStorage.setItem(
+                            'favoritesReturnUrl',
+                            window.location.pathname,
+                          );
+                          router.push('/favorites');
+                        }
+                      }}
+                      className="flex items-center gap-3 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-all duration-200 relative cursor-pointer"
+                    >
+                      <div className="p-2 rounded-lg bg-red-100 text-red-600 relative">
+                        <Heart className="w-5 h-5" />
                         {favoritesCount > 0 && (
                           <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">
                             {favoritesCount > 9 ? '9+' : favoritesCount}
                           </span>
                         )}
                       </div>
-                      <span className="font-medium">Favourites</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </a>
+                      <span className="font-semibold">Favourites</span>
+                      <ChevronDown className="w-4 h-4 rotate-[-90deg] opacity-50 ml-auto" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Support Links */}
+                <div>
+                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">
+                    Support
+                  </h3>
+                  <div className="space-y-2">
+                    {['Sustainability', 'Customer Service', 'Newsletter'].map(
+                      (item, index) => (
+                        <Link
+                          key={item}
+                          href="/"
+                          onClick={closeMobileMenu}
+                          className="block p-3 rounded-xl hover:bg-gray-50 transition-colors text-sm text-gray-600"
+                        >
+                          {item}
+                        </Link>
+                      ),
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Support Links */}
-              <div className="px-6 pb-6">
-                <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                  Support
-                </h3>
-                <div className="space-y-1">
-                  <Link
-                    href="/"
-                    className="block p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 text-sm"
-                    onClick={closeMobileMenu}
-                  >
-                    Sustainability
-                  </Link>
-                  <Link
-                    href="/"
-                    className="block p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 text-sm"
-                    onClick={closeMobileMenu}
-                  >
-                    Customer Service
-                  </Link>
-                  <Link
-                    href="/"
-                    className="block p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 text-sm"
-                    onClick={closeMobileMenu}
-                  >
-                    Newsletter
-                  </Link>
+              {/* Mobile Menu Footer */}
+              <div className="sticky bottom-0 bg-gradient-to-r from-purple-50 to-pink-50 border-t border-gray-200 p-6 mt-auto">
+                <div className="text-center">
+                  <p className="text-xs text-gray-600 mb-3 font-medium">
+                    Need help? We're here 24/7
+                  </p>
+                  <div className="flex justify-center gap-4">
+                    <a
+                      href="mailto:support@shopnest.com"
+                      className="text-xs text-purple-600 hover:text-purple-700 font-semibold"
+                    >
+                      Email
+                    </a>
+                    <span className="text-gray-300">|</span>
+                    <a
+                      href="tel:+1-800-SHOPNEST"
+                      className="text-xs text-purple-600 hover:text-purple-700 font-semibold"
+                    >
+                      Call Us
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            {/* Mobile Menu Footer */}
-            <div className="p-6 border-t border-gray-100 bg-gray-50">
-              <div className="text-center">
-                <p className="text-xs text-gray-500 mb-2">
-                  Need help? Contact us 24/7
-                </p>
-                <div className="flex justify-center space-x-4 text-xs">
-                  <a
-                    href="mailto:support@buymore.com"
-                    className="text-green-600 hover:text-green-700"
-                  >
-                    Email Support
-                  </a>
-                  <a
-                    href="tel:+1-800-BUYMORE"
-                    className="text-green-600 hover:text-green-700"
-                  >
-                    Call Us
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </nav>
-    );
-  }
-
-  return (
-    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-      {/* Top Bar - Hidden on mobile */}
-      <div className="hidden md:block bg-gray-50 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-2 text-xs text-gray-600">
-            <div className="flex space-x-4 sm:space-x-6">
-              <Link href="/" className="hover:text-green-600 transition-colors">
-                Sustainability
-              </Link>
-              <Link href="/" className="hover:text-green-600 transition-colors">
-                Customer Service
-              </Link>
-              <Link href="/" className="hover:text-green-600 transition-colors">
-                Newsletter
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-3 sm:py-4">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <Link href="/" className="block">
-              <Image
-                src="/images/buy-more-logo-2px.png"
-                alt="Buy More Logo"
-                width={120}
-                height={60}
-                className="h-8 sm:h-10 w-auto"
-                priority
-              />
-            </Link>
-          </div>
-
-          {/* Desktop Navigation - Hidden on mobile */}
-          <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
-            <Link
-              href="/products/women"
-              className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-            >
-              Women
-            </Link>
-            <Link
-              href="/products/men"
-              className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-            >
-              Men
-            </Link>
-            <Link
-              href="/all-products"
-              className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-            >
-              All Products
-            </Link>
-            <Link
-              href="/"
-              className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-            >
-              Home
-            </Link>
-          </div>
-
-          {/* Desktop Actions - Hidden on mobile */}
-          <div className="hidden md:flex items-center space-x-4">
-            {user?.email ? (
-              <AuthenticatedOptions />
-            ) : (
-              <Link
-                href="/login"
-                className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors"
-              >
-                <User className="w-4 h-4" />
-                <span>Sign In</span>
-              </Link>
-            )}
-
-            <a
-              href="/favorites"
-              onClick={handleFavoritesClick}
-              className="flex items-center space-x-1 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors cursor-pointer"
-            >
-              <Heart className="w-4 h-4" />
-              <span>Favourites</span>
-            </a>
-
-            <CartButton />
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center space-x-3">
-            <CartButton />
-            <button
-              onClick={toggleMobileMenu}
-              className="relative p-2 rounded-xl hover:bg-gray-100 text-gray-700 hover:text-green-600 transition-all duration-300 group"
-              aria-label="Toggle mobile menu"
-            >
-              <div className="relative w-6 h-6">
-                <span
-                  className={`absolute top-0 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                    isMobileMenuOpen
-                      ? 'rotate-45 translate-y-2.5'
-                      : 'translate-y-0'
-                  }`}
-                ></span>
-                <span
-                  className={`absolute top-2 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                    isMobileMenuOpen ? 'opacity-0' : 'opacity-100'
-                  }`}
-                ></span>
-                <span
-                  className={`absolute top-4 left-0 w-6 h-0.5 bg-current transform transition-all duration-300 ${
-                    isMobileMenuOpen
-                      ? '-rotate-45 -translate-y-2.5'
-                      : 'translate-y-0'
-                  }`}
-                ></span>
-              </div>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Menu Overlay */}
-      <div
-        className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 md:hidden ${
-          isMobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={closeMobileMenu}
-      ></div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-out md:hidden ${
-          isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        {/* Mobile Menu Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">Menu</h2>
-              <p className="text-xs text-gray-500">Explore our collection</p>
-            </div>
-          </div>
-          <button
-            onClick={closeMobileMenu}
-            className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-          >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
-        </div>
-
-        {/* Mobile Menu Content */}
-        <div className="flex flex-col h-full">
-          <div className="flex-1 overflow-y-auto">
-            {/* Main Navigation */}
-            <div className="p-6">
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                Shop
-              </h3>
-              <div className="space-y-1">
-                <Link
-                  href="/products/women"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                  onClick={closeMobileMenu}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-pink-100 rounded-lg flex items-center justify-center">
-                      <Users className="w-4 h-4 text-pink-600" />
-                    </div>
-                    <span className="font-medium">Women</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </Link>
-
-                <Link
-                  href="/products/men"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                  onClick={closeMobileMenu}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <Users className="w-4 h-4 text-blue-600" />
-                    </div>
-                    <span className="font-medium">Men</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </Link>
-
-                <Link
-                  href="/all-products"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                  onClick={closeMobileMenu}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                      <ShoppingBag className="w-4 h-4 text-green-600" />
-                    </div>
-                    <span className="font-medium">All Products</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </Link>
-
-                <Link
-                  href="/"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                  onClick={closeMobileMenu}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                      <Home className="w-4 h-4 text-orange-600" />
-                    </div>
-                    <span className="font-medium">Home</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </Link>
-              </div>
-            </div>
-
-            {/* User Actions */}
-            <div className="px-6 pb-6">
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                Account
-              </h3>
-              <div className="space-y-1">
-                {user?.email ? (
-                  <div className="p-3 rounded-xl bg-green-50 border border-green-100">
-                    <AuthenticatedOptions />
-                  </div>
-                ) : (
-                  <Link
-                    href="/login"
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group"
-                    onClick={closeMobileMenu}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                        <User className="w-4 h-4 text-green-600" />
-                      </div>
-                      <span className="font-medium">Sign In</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                  </Link>
-                )}
-
-                <a
-                  href="/favorites"
-                  className="flex items-center justify-between p-3 rounded-xl hover:bg-green-50 hover:text-green-700 transition-all duration-200 group cursor-pointer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    closeMobileMenu();
-                    // Store current page as return URL
-                    if (typeof window !== 'undefined') {
-                      sessionStorage.setItem(
-                        'favoritesReturnUrl',
-                        window.location.pathname,
-                      );
-                      router.push('/favorites');
-                    }
-                  }}
-                >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
-                      <Heart className="w-4 h-4 text-red-600" />
-                    </div>
-                    <span className="font-medium">Favourites</span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
-                </a>
-              </div>
-            </div>
-
-            {/* Support Links */}
-            <div className="px-6 pb-6">
-              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
-                Support
-              </h3>
-              <div className="space-y-1">
-                <Link
-                  href="/"
-                  className="block p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 text-sm"
-                  onClick={closeMobileMenu}
-                >
-                  Sustainability
-                </Link>
-                <Link
-                  href="/"
-                  className="block p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 text-sm"
-                  onClick={closeMobileMenu}
-                >
-                  Customer Service
-                </Link>
-                <Link
-                  href="/"
-                  className="block p-3 rounded-xl hover:bg-gray-50 transition-all duration-200 text-sm"
-                  onClick={closeMobileMenu}
-                >
-                  Newsletter
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile Menu Footer */}
-          <div className="p-6 border-t border-gray-100 bg-gray-50">
-            <div className="text-center">
-              <p className="text-xs text-gray-500 mb-2">
-                Need help? Contact us 24/7
-              </p>
-              <div className="flex justify-center space-x-4 text-xs">
-                <a
-                  href="mailto:support@buymore.com"
-                  className="text-green-600 hover:text-green-700"
-                >
-                  Email Support
-                </a>
-                <a
-                  href="tel:+1-800-BUYMORE"
-                  className="text-green-600 hover:text-green-700"
-                >
-                  Call Us
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </motion.nav>
   );
 }

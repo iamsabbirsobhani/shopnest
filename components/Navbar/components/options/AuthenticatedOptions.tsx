@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { LogOut, User } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function AuthenticatedOptions() {
   function signOut() {
@@ -24,27 +25,29 @@ export default function AuthenticatedOptions() {
   };
 
   return (
-    <>
-      {/* Sign Out Button */}
-      <button
-        onClick={() => signOut()}
-        className="flex items-center space-x-1 sm:space-x-2 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors duration-200 group"
-      >
-        <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
-        <span className="hidden sm:inline">Sign Out</span>
-        <span className="sm:hidden">Logout</span>
-      </button>
-
+    <div className="flex items-center gap-2">
       {/* Profile Link */}
-      <Link
-        href="/user/profile/details"
-        onClick={handleProfileClick}
-        className="flex items-center space-x-1 sm:space-x-2 text-sm font-medium text-gray-700 hover:text-green-600 transition-colors duration-200 group"
+      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+        <Link
+          href="/user/profile/details"
+          onClick={handleProfileClick}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 hover:text-purple-600 transition-all duration-200 group"
+        >
+          <User className="w-5 h-5" />
+          <span className="text-sm font-semibold">Profile</span>
+        </Link>
+      </motion.div>
+
+      {/* Sign Out Button */}
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={() => signOut()}
+        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-red-50 to-pink-50 hover:from-red-100 hover:to-pink-100 text-red-600 hover:text-red-700 transition-all duration-200 group border border-red-200"
       >
-        <User className="w-4 h-4 sm:w-5 sm:h-5" />
-        <span className="hidden sm:inline">Profile</span>
-        <span className="sm:hidden">Account</span>
-      </Link>
-    </>
+        <LogOut className="w-5 h-5" />
+        <span className="text-sm font-semibold">Sign Out</span>
+      </motion.button>
+    </div>
   );
 }
